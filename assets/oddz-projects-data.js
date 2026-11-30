@@ -929,6 +929,29 @@ window.ODDZ_PROJECTS = Object.freeze([
     "url": "/journal/recipe-links.html",
     "link": "개발일지",
     "dateBasis": "첫 버전 구상 기록"
+  },
+  {
+    "id": "pj-43",
+    "no": "PJ 43",
+    "icon": "/assets/icons/pj-43.png",
+    "stage": "done",
+    "type": "Web",
+    "name": "100장의 연말정산 · 사진 액자",
+    "date": "2026.11.30",
+    "desc": "한 해를 사진 100장으로 정리해 폴라로이드 액자 한 장으로 만드는 사이트.",
+    "feat": "촬영 날짜순 자동 정렬, 칸마다 날짜·한 줄 메모, 월별 보기, 하트·원·트리 등 배치 모양, 휴대폰 공유·저장",
+    "current": "첫 공개 · 사진은 브라우저 안에만 저장하고 위치 정보는 지움",
+    "next": "실제 휴대폰에서 공유·저장 흐름 확인",
+    "tags": [
+      "사진",
+      "연말",
+      "웹"
+    ],
+    "url": "/journal/year-in-100-photos.html",
+    "link": "사이트·개발일지",
+    "dateBasis": "기획·구현 및 첫 공개 기록",
+    "app": "https://photos.oddz.click/",
+    "appLabel": "사이트 열기"
   }
 ]);
 

@@ -32,6 +32,7 @@
     'pj-40': { note: '정답 셀만 보면 놓치기 쉬운 계산 순서를, 한 단계씩 멈춰서 볼 수 있게 했다.', links: [journal('computer-skills')] },
     'pj-41': { note: '쌓인 저장 목록에서 먼저 정리 대상을 골라 확인하는 흐름을 만들었다.', links: [journal('social-saves')] },
     'pj-42': { note: '다시 만들어 볼 요리를 찾기 쉽게, 링크와 짧은 메모를 모으려는 구상이다.', links: [journal('recipe-links')] },
+    'pj-43': { note: '즉석사진 100장을 끼우는 액자를 웹으로 옮겼다. 사진은 기기 밖으로 나가지 않는다.', links: [journal('year-in-100-photos'), source('year-in-100-photos')] },
   };
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="한 해를 사진 100장으로 정리해 폴라로이드 액자 한 장으로 만드는 사이트를 만들고 photos.oddz.click에 공개했다.">
+  <title>100장의 연말정산 · 개발일지 · oddz</title>
+  <script src="../assets/project-theme.js?v=20261112"></script>
+  <link rel="stylesheet" href="../assets/project-detail.css?v=20261112">
+  <link rel="stylesheet" href="journal.css?v=20261111">
+  <script defer src="journal.js"></script>
+</head>
+<body>
+  <header><a class="wordmark" data-home-link="top" href="../index.html">odd<span>z</span></a><nav><a data-home-link="work" href="../index.html#work">프로젝트</a> <a data-journal-index href="../journal/">개발일지</a></nav></header>
+  <main><article class="journal-article">
+    <header class="journal-intro">
+      <span class="eyebrow">PJ 43 · Web · 완성</span>
+      <div class="project-title"><img src="../assets/icons/pj-43.png" width="72" height="72" alt=""><h1>100장의 연말정산</h1></div>
+      <p class="lead">가계부 대신 사진으로 돌아보는 한 해</p>
+      <p class="article-date"><time datetime="2026-11-30">2026.11.30</time></p>
+    </header>
+    <section class="journal-section"><h2>즉석사진 100장 액자에서 시작</h2><p>흰 칸마다 즉석사진을 끼워 넣는 액자를 웹으로 옮겼다. 처음엔 100칸이 모두 검은 필름 뒷면이고, 사진을 넣으면 그 칸이 뒤집히며 폴라로이드가 된다. 사진은 촬영 날짜(EXIF) 순서로 자리를 잡고, 칸을 누르면 날짜와 한 줄 메모를 고칠 수 있다.</p></section>
+    <section class="journal-section"><h2>사진은 기기 밖으로 나가지 않게</h2><p>서버 없이 브라우저 저장소(IndexedDB)에만 사진을 둔다. 넣는 순간 사진을 캔버스에 다시 그려 저장하기 때문에 위치 정보를 포함한 원본 EXIF는 남지 않는다. 촬영 날짜만 먼저 읽어 두는 작은 파서를 따로 만들었다.</p></section>
+    <section class="journal-section"><h2>모양과 저장 방식</h2><p>정사각 말고도 하트·원·트리·가로 띠로 배치를 바꿀 수 있다. 모양마다 정확히 100칸이 되도록 직접 그렸다. 처음엔 PNG로 내려받게 했는데, 휴대폰에서는 사진 앱이 아니라 파일 폴더로 가고 용량도 컸다. 그래서 휴대폰에서는 공유 창을 열어 사진 앱 저장이나 메신저 전송으로 바로 이어지게 하고, 형식은 JPG로 바꿨다.</p></section>
+    <section class="journal-section"><h2>지금까지 한 일</h2><p>photos.oddz.click에 공개했다. 다음은 실제 휴대폰에서 공유와 저장이 잘 되는지 확인하는 일이다.</p></section>
+    <div class="end-links"><a data-journal-index href="index.html">← 다른 개발일지</a> <a class="button" href="https://photos.oddz.click/">100장의 연말정산 열기 ↗</a></div>
+  </article></main>
+  <footer>oddz · 심심하면 만들어요.</footer>
+</body>
+</html>
