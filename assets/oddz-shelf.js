@@ -176,7 +176,42 @@
       more.setAttribute('aria-expanded', String(open));
     });
     banner.classList.remove('is-open');
-    banner.replaceChildren(mk('span', 'oddz-shelf__halo'), big, head, desc, more, actions);
+    // 화면 창: 테마 모양 안의 네모 칸에 실제 화면(shot, 없으면 아이콘으로 만든 임시 그림), 밑에 아이콘 + 이름·소개
+    const shot = mk('div', 'oddz-shelf__shot');
+    const pic = mk('img');
+    pic.decoding = 'async';
+    let loadShot = null;
+    if (typeof p.shot === 'string' && /^\/assets\/shots\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(p.shot)) {
+      pic.alt = `${main} 화면`;
+      shot.append(pic);
+      // 창이 화면에 놓인 뒤 실제 비율을 재서, 그 비율에 가장 가깝게 찍어 둔 화면을 고른다 (shots/r089 · r100 · r114 · r124)
+      loadShot = () => {
+        const box = shot.getBoundingClientRect();
+        const ar = box.width / box.height || 1;
+        const fit = [['r089', 0.89], ['r100', 1], ['r114', 1.14], ['r124', 1.24], ['r135', 1.35], ['r155', 1.55], ['r172', 1.72]].reduce((a, b) => (Math.abs(b[1] - ar) < Math.abs(a[1] - ar) ? b : a))[0];
+        pic.onerror = () => { pic.onerror = null; pic.src = new URL(p.shot, location.origin).href; }; // 비율별 화면이 없으면 기본 화면
+        // 창보다 훨씬 넓은 화면(PC 캡처 등)은 자르지 않고 통째로 담고, 남는 자리는 같은 화면을 흐리게 깐다
+        pic.onload = () => {
+          if (pic.naturalWidth / pic.naturalHeight > ar * 1.08) {
+            shot.classList.add('is-wide');
+            shot.style.setProperty('--shot', `url("${pic.src}")`);
+          }
+        };
+        pic.src = new URL(p.shot.replace('/shots/', `/shots/${fit}/`), location.origin).href;
+      };
+    } else {
+      shot.classList.add('is-art');
+      shot.style.setProperty('--icon', `url("${icon(p)}")`);
+      pic.src = icon(p);
+      pic.alt = '';
+      shot.append(pic, mk('span', 'oddz-shelf__feat', p.feat || ''));
+    }
+    const text = mk('div', 'oddz-shelf__text');
+    text.append(head, desc, more);
+    const info = mk('div', 'oddz-shelf__info');
+    info.append(big, text, actions);
+    banner.replaceChildren(shot, info);
+    loadShot?.();
     more.hidden = full === short && desc.scrollHeight <= desc.clientHeight + 1;
     items.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     count.textContent = `${i + 1} / ${shown.length}`;
