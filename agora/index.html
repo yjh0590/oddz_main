@@ -10,7 +10,7 @@
   <meta name="description" content="질문을 광장에 던지면 동서양 철학자들이 한 줄씩 답합니다.">
   <title>AGORA · 철학자들의 광장</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" type="module"></script>
+  <script src="app.js?v=2" type="module"></script>
 </head>
 <body>
   <canvas id="scene" class="scene" aria-hidden="true"></canvas>
@@ -27,7 +27,6 @@
         <form id="unlock-form">
           <label for="secret" id="secret-label">비밀번호</label>
           <input id="secret" type="password" autocomplete="current-password" required>
-          <label class="remember"><input id="remember" type="checkbox" checked> 이 기기 기억하기</label>
           <button type="submit">문 열기</button>
           <p id="unlock-error" class="error" role="alert"></p>
         </form>

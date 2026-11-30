@@ -5,18 +5,21 @@ import { startScene } from './scene.js';
 import { PORTRAITS } from './portraits/credits.js';
 import { BY_ID } from './philosophers.js';
 
-const STORE_KEY = 'agora.apiKey';
+const LEGACY_KEY_STORAGE = 'agora.apiKey';
 const HISTORY_KEY = 'agora.history';
 const HISTORY_MAX = 20;
 
 const $ = (id) => document.getElementById(id);
-let apiKey = null;
+let apiKey = NEEDS_KEY ? null : 'none';
 let running = null;
 const scene = startScene($('scene'));
 
 function safeStorage(fn, fallback) {
   try { return fn(localStorage); } catch { return fallback; }
 }
+
+// Older versions kept the plaintext API key in this origin's storage.
+safeStorage((s) => s.removeItem(LEGACY_KEY_STORAGE));
 
 /* 잠금 */
 function showUnlock() {
@@ -26,12 +29,12 @@ function showUnlock() {
   if (LOCKED_KEY) {
     $('secret-label').textContent = '비밀번호';
     $('secret').autocomplete = 'current-password';
-    $('unlock-help').textContent = '혼자 쓰는 광장이에요. 정해 둔 비밀번호를 입력해 주세요.';
+    $('unlock-help').textContent = '정해 둔 비밀번호를 입력해 주세요. 잠금을 풀어도 API 키는 페이지를 사용하는 동안에만 유지돼요.';
   } else {
     $('secret-label').textContent = 'Anthropic API 키';
     $('secret').autocomplete = 'off';
     $('secret').placeholder = 'sk-ant-...';
-    $('unlock-help').textContent = '키는 이 브라우저 안에만 저장되고, Anthropic 외에는 어디로도 보내지 않아요.';
+    $('unlock-help').textContent = 'API 키는 페이지를 사용하는 동안에만 유지돼요. 질문을 보내면 키와 질문이 Anthropic으로 전송돼요.';
   }
   $('secret').focus();
 }
@@ -67,16 +70,28 @@ $('unlock-form').addEventListener('submit', async (e) => {
     }
     apiKey = value;
   }
-  if ($('remember').checked) safeStorage((s) => s.setItem(STORE_KEY, apiKey));
   $('secret').value = '';
   showAsk();
   $('question').focus();
 });
 
 $('lock').addEventListener('click', () => {
-  safeStorage((s) => s.removeItem(STORE_KEY));
+  running?.abort();
   apiKey = null;
   showUnlock();
+});
+
+// A page restored by Back/Forward should require a new key as well.
+window.addEventListener('pagehide', () => {
+  if (!NEEDS_KEY) return;
+  running?.abort();
+  apiKey = null;
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && NEEDS_KEY) {
+    $('secret').value = '';
+    showUnlock();
+  }
 });
 
 /* 질문 */
@@ -208,7 +223,9 @@ async function run(question) {
     add(el('li', 'msg note error', err instanceof OracleError ? err.message : '알 수 없는 문제가 생겼어요. 다시 물어봐 주세요.'));
     add(againMsg(question));
     if (err.cause === 401 || err.cause === 403) {
-      safeStorage((s) => s.removeItem(STORE_KEY));
+      apiKey = null;
+      $('unlock-error').textContent = 'API 키를 확인하고 다시 입력해 주세요.';
+      showUnlock();
     }
   } finally {
     if (running === controller) {
@@ -275,6 +292,5 @@ $('credit-list').replaceChildren(...Object.entries(PORTRAITS).map(([id, c]) => {
 }));
 
 /* 시작 */
-apiKey = NEEDS_KEY ? safeStorage((s) => s.getItem(STORE_KEY), null) : 'none';
 if (apiKey) showAsk();
 else showUnlock();

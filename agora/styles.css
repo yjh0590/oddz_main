@@ -130,7 +130,6 @@ button:disabled { opacity: .5; cursor: progress; }
 .link { background: none; color: inherit; padding: 4px 0; min-height: 0; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { background: none; opacity: .8; }
 
-.remember { display: flex; gap: 8px; align-items: center; margin: 12px 0; font-size: 14px; color: var(--light-soft); }
 .error { color: var(--light); font-weight: 700; min-height: 1.4em; margin: 10px 0 0; font-size: 14px; }
 .fineprint { font-size: 13px; color: var(--light-soft); margin: 6px 0 0; }
 
