@@ -934,6 +934,7 @@ window.ODDZ_PROJECTS = Object.freeze([
     "id": "pj-43",
     "no": "PJ 43",
     "icon": "/assets/icons/pj-43.png",
+    "shot": "/assets/shots/pj-43.jpg",
     "stage": "done",
     "type": "Web",
     "name": "100장의 연말정산 · 사진 액자",

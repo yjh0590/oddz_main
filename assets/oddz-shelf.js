@@ -176,12 +176,16 @@
       more.setAttribute('aria-expanded', String(open));
     });
     banner.classList.remove('is-open');
-    // 화면 창: 테마 모양 안의 네모 칸에 실제 화면(shot, 없으면 아이콘으로 만든 임시 그림), 밑에 아이콘 + 이름·소개
+    // 모양이 곧 창: 흐린 바탕(glow)이 모양 전체를 그 작품 화면 색으로 채우고, 그 위에 가장자리를 녹인 실제 화면(shot), 맨 아래 이름표(info)
+    // 흐린 바탕은 shots/blur/의 아주 작은 그림을 늘려 쓴다 (CSS blur 필터보다 훨씬 가볍다)
+    const glow = mk('span', 'oddz-shelf__glow');
+    const hasShot = typeof p.shot === 'string' && /^\/assets\/shots\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(p.shot);
+    glow.style.setProperty('--glow', `url("${hasShot ? new URL(p.shot.replace('/shots/', '/shots/blur/'), location.origin).href : icon(p)}")`);
     const shot = mk('div', 'oddz-shelf__shot');
     const pic = mk('img');
     pic.decoding = 'async';
     let loadShot = null;
-    if (typeof p.shot === 'string' && /^\/assets\/shots\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(p.shot)) {
+    if (hasShot) {
       pic.alt = `${main} 화면`;
       shot.append(pic);
       // 창이 화면에 놓인 뒤 실제 비율을 재서, 그 비율에 가장 가깝게 찍어 둔 화면을 고른다 (shots/r089 · r100 · r114 · r124)
@@ -210,7 +214,7 @@
     text.append(head, desc, more);
     const info = mk('div', 'oddz-shelf__info');
     info.append(big, text, actions);
-    banner.replaceChildren(shot, info);
+    banner.replaceChildren(glow, shot, info);
     loadShot?.();
     more.hidden = full === short && desc.scrollHeight <= desc.clientHeight + 1;
     items.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
