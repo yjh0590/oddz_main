@@ -151,15 +151,18 @@
     if (sub) title.append(mk('span', 'oddz-shelf__sub', sub));
     head.append(mk('span', 'oddz-shelf__tag', p.stage === 'doing' ? `${p.no} · ${words.doing}` : p.no), title);
     const actions = mk('div', 'oddz-shelf__actions');
-    // 사이트·다운로드가 있으면 큰 버튼은 그리로, 상세·개발일지는 옆의 작은 링크로
+    // 버튼 줄: 정보 칸 밑, 같은 너비. 큰 버튼은 작품 문구 그대로(사이트 ↗ · 파일 ↓), 링크가 없으면 '개발일지 보기' / '소개 보기'
+    // 개발일지·소개 페이지가 따로 있으면 큰 버튼 오른쪽에 작은 버튼으로
     const app = appOf(p);
-    const go = mk('a', 'oddz-shelf__btn', app ? `${p.appLabel || '열기'} ${app.file ? '↓' : '↗'}` : `${p.link || '보기'} ↗`);
+    const pageWord = typeof p.url === 'string' && p.url.startsWith('/journal/') ? '개발일지' : '소개';
+    const go = mk('a', 'oddz-shelf__btn', app ? `${p.appLabel || (app.file ? '내려받기' : '열기')} ${app.file ? '↓' : '↗'}` : `${pageWord} 보기 ↗`);
     go.href = app ? app.href : link(p);
+    go.setAttribute('aria-label', `${main} ${app ? (p.appLabel || (app.file ? '내려받기' : '열기')) : pageWord}`);
     if (app?.external) { go.target = '_blank'; go.rel = 'noopener noreferrer'; }
     if (app?.file && app.href.startsWith(location.origin)) go.download = '';
     actions.append(go);
     if (app && p.url) {
-      const more = mk('a', 'oddz-shelf__detail', p.url.startsWith('/journal/') ? '개발일지' : '자세히');
+      const more = mk('a', 'oddz-shelf__detail', pageWord);
       more.href = link(p);
       actions.append(more);
     }
@@ -213,8 +216,11 @@
     const text = mk('div', 'oddz-shelf__text');
     text.append(head, desc, more);
     const info = mk('div', 'oddz-shelf__info');
-    info.append(big, text, actions);
-    banner.replaceChildren(glow, shot, info);
+    info.append(big, text);
+    // 모양(배너) 안에는 사진만. 소개란과 버튼 줄은 모양 밖, 액자 안 아래쪽에 차례로 둔다
+    banner.replaceChildren(glow, shot);
+    frame.querySelectorAll(':scope > .oddz-shelf__info, :scope > .oddz-shelf__actions').forEach((n) => n.remove());
+    frame.append(info, actions);
     loadShot?.();
     more.hidden = full === short && desc.scrollHeight <= desc.clientHeight + 1;
     items.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
@@ -296,8 +302,15 @@
     if (vertical) list.scrollTo({ top: b.offsetTop - list.clientHeight / 2 + b.offsetHeight / 2, behavior: smooth });
     else list.scrollTo({ left: b.parentElement.offsetLeft, behavior: smooth });
     target = i;
+    // scrollend가 없는 브라우저(iOS Safari 등)에서도 목적지가 풀리도록 시간이 지나면 놓아 준다
+    clearTimeout(release);
+    release = setTimeout(() => { target = -1; }, 700);
     show(i);
   };
+  let release = 0;
+  // 손가락·마우스로 목록을 직접 잡으면 그 즉시 사용자가 고른 칸을 따라간다
+  list.addEventListener('pointerdown', () => { target = -1; }, { passive: true });
+  list.addEventListener('touchstart', () => { target = -1; }, { passive: true });
   list.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); });
   up.addEventListener('click', () => go(current - 1));
   down.addEventListener('click', () => go(current + 1));
@@ -332,6 +345,8 @@
   const pad = () => {
     const vertical = getComputedStyle(list).flexDirection !== 'row';
     list.style.paddingBlock = vertical ? `${Math.max(0, (list.clientHeight - items[0].parentElement.offsetHeight) / 2)}px` : '';
+    // 가로 목록(휴대폰): 끝 칸도 왼쪽 끝(현재 칸 자리)까지 넘길 수 있게 오른쪽 여백을 둔다
+    list.style.paddingInlineEnd = vertical ? '' : `${Math.max(0, list.clientWidth - items[0].parentElement.offsetWidth)}px`;
     list.scrollTop = 0;
     list.scrollLeft = 0;
   };
