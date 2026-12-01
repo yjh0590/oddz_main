@@ -1098,3 +1098,17 @@ html[data-oddz-theme] .oddz-shelf .oddz-shelf__banner>.oddz-shelf__actions .oddz
 html[data-oddz-theme=cloth].oddz-has-shelf header .wordmark{padding:6px 14px;border:1px solid rgba(42,47,61,.2);border-radius:10px;background:rgba(244,239,228,.92)}
 /* v4: 먹물은 아이콘이 흑백이라 같은 흐림(.45)에서 거의 안 보인다. 현재가 아닌 칸을 덜 흐리게 */
 [data-oddz-theme=ink] .oddz-shelf__list button:not([aria-current=true]){opacity:.72}
+/* v4: 블러 없이 또렷하게
+   - 화면이 없는 작품: 아이콘을 늘린 흐린 바탕 대신 테마 판 색 + 또렷한 아이콘
+   - 화면 사진: 가장자리를 녹이던(fade) 마스크를 빼고 그대로 보여 준다 (사진은 모양 비율로 따로 찍어 둠) */
+.oddz-shelf__banner:has(>.oddz-shelf__shot.is-art)>.oddz-shelf__glow{background:var(--plate,#1e1e24)}
+.oddz-shelf__banner:has(>.oddz-shelf__shot.is-art)>.oddz-shelf__glow::after{opacity:.6}
+html[data-oddz-theme] .oddz-shelf .oddz-shelf__shot>img{-webkit-mask:none;mask:none}
+html[data-oddz-theme] .oddz-shelf .oddz-shelf__shot.is-art>img{height:min(38%,128px);box-shadow:0 14px 30px -10px rgba(0,0,0,.45)}
+html[data-oddz-theme] .oddz-shelf .oddz-shelf__feat{max-width:22em;font-size:clamp(.8rem,2.8cqmin,1rem);line-height:1.5}
+/* v4: 화면이 없는 작품 카드 — 아이콘을 크게, 뒤에 테마 색 조명 한 줄기 (흐림 없음) */
+.oddz-shelf__banner:has(>.oddz-shelf__shot.is-art)>.oddz-shelf__glow{background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--home-accent) 22%,transparent),transparent 58%),var(--plate,#1e1e24)}
+html[data-oddz-theme] .oddz-shelf .oddz-shelf__shot.is-art{gap:18px}
+html[data-oddz-theme] .oddz-shelf .oddz-shelf__shot.is-art>img{width:clamp(88px,26cqmin,150px);height:auto}
+/* v4: 사진 둘레는 작은 그림을 늘린 흐린 바탕 대신, 그 화면 가장자리 색 한 가지(--glow-color, JS가 계산)로 채운다 */
+.oddz-shelf__banner>.oddz-shelf__glow{background:var(--glow-color,var(--plate,#1e1e24))}

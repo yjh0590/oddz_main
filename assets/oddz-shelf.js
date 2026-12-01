@@ -186,7 +186,25 @@
     // 흐린 바탕은 shots/blur/의 아주 작은 그림을 늘려 쓴다 (CSS blur 필터보다 훨씬 가볍다)
     const glow = mk('span', 'oddz-shelf__glow');
     const hasShot = typeof p.shot === 'string' && /^\/assets\/shots\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(p.shot);
-    glow.style.setProperty('--glow', `url("${hasShot ? new URL(p.shot.replace('/shots/', '/shots/blur/'), location.origin).href : icon(p)}")`);
+    // 화면이 없는 작품은 아이콘을 늘려 깔지 않는다 (흐릿해 보임). 바탕은 CSS가 테마 판 색으로 채운다
+    // 화면이 있는 작품은 사진 둘레를 그 화면 가장자리 색 한 가지로 채운다: 작은 그림(shots/blur/)의 테두리 픽셀 평균
+    if (hasShot) {
+      const tiny = new Image();
+      tiny.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = tiny.naturalWidth; c.height = tiny.naturalHeight;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(tiny, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let y = 0; y < c.height; y++) for (let k = 0; k < c.width; k++) {
+          if (y && k && y < c.height - 1 && k < c.width - 1) continue; // 테두리만
+          const o = (y * c.width + k) * 4; r += d[o]; g += d[o + 1]; b += d[o + 2]; n++;
+        }
+        if (n) glow.style.setProperty('--glow-color', `rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
+      };
+      tiny.src = new URL(p.shot.replace('/shots/', '/shots/blur/'), location.origin).href;
+    }
     const shot = mk('div', 'oddz-shelf__shot');
     const pic = mk('img');
     pic.decoding = 'async';
