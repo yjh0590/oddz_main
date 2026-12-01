@@ -140,9 +140,12 @@
   const firstSentence = (t) => String(t || '').split(/(?<=[.!?])\s/)[0];
 
   let current = -1;
+  let shotObserver = null; // 지금 작품 사진 창의 크기 감시 (작품을 바꾸면 끊는다)
   const show = (i) => {
     if (i === current) return;
     current = i;
+    shotObserver?.disconnect();
+    shotObserver = null;
     const p = shown[i];
     const big = emblem(p, 'oddz-shelf__icon');
     const head = mk('div', 'oddz-shelf__head');
@@ -191,19 +194,26 @@
     if (hasShot) {
       pic.alt = `${main} 화면`;
       shot.append(pic);
-      // 창이 화면에 놓인 뒤 실제 비율을 재서, 그 비율에 가장 가깝게 찍어 둔 화면을 고른다 (shots/r089 · r100 · r114 · r124)
+      // 창의 실제 비율에 가장 가깝게 찍어 둔 화면을 고른다 (shots/r089 ~ r172).
+      // 창 크기가 바뀌면(창 늘리기·휴대폰 돌리기) 다시 골라 끼운다.
+      let ar = 1, picked = '';
+      const original = new URL(p.shot, location.origin).href;
+      pic.onerror = () => { if (pic.src !== original) pic.src = original; }; // 비율별 화면이 없으면 기본 화면 (기본 화면도 없으면 멈춤)
+      // 창보다 훨씬 넓은 화면(PC 캡처 등)은 자르지 않고 통째로 담고, 남는 자리는 같은 화면을 흐리게 깐다
+      const fitWide = () => {
+        const wide = pic.naturalWidth / pic.naturalHeight > ar * 1.08;
+        shot.classList.toggle('is-wide', wide);
+        if (wide) shot.style.setProperty('--shot', `url("${pic.src}")`);
+        else shot.style.removeProperty('--shot');
+      };
+      pic.onload = fitWide;
       loadShot = () => {
         const box = shot.getBoundingClientRect();
-        const ar = box.width / box.height || 1;
+        if (!box.width || !box.height) return;
+        ar = box.width / box.height;
         const fit = [['r089', 0.89], ['r100', 1], ['r114', 1.14], ['r124', 1.24], ['r135', 1.35], ['r155', 1.55], ['r172', 1.72]].reduce((a, b) => (Math.abs(b[1] - ar) < Math.abs(a[1] - ar) ? b : a))[0];
-        pic.onerror = () => { pic.onerror = null; pic.src = new URL(p.shot, location.origin).href; }; // 비율별 화면이 없으면 기본 화면
-        // 창보다 훨씬 넓은 화면(PC 캡처 등)은 자르지 않고 통째로 담고, 남는 자리는 같은 화면을 흐리게 깐다
-        pic.onload = () => {
-          if (pic.naturalWidth / pic.naturalHeight > ar * 1.08) {
-            shot.classList.add('is-wide');
-            shot.style.setProperty('--shot', `url("${pic.src}")`);
-          }
-        };
+        if (fit === picked) { if (pic.complete && pic.naturalWidth) fitWide(); return; }
+        picked = fit;
         pic.src = new URL(p.shot.replace('/shots/', `/shots/${fit}/`), location.origin).href;
       };
     } else {
@@ -221,7 +231,11 @@
     banner.replaceChildren(glow, shot);
     frame.querySelectorAll(':scope > .oddz-shelf__info, :scope > .oddz-shelf__actions').forEach((n) => n.remove());
     frame.append(info, actions);
-    loadShot?.();
+    if (loadShot) {
+      loadShot();
+      shotObserver = new ResizeObserver(loadShot);
+      shotObserver.observe(shot);
+    }
     more.hidden = full === short && desc.scrollHeight <= desc.clientHeight + 1;
     items.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     count.textContent = `${i + 1} / ${shown.length}`;
