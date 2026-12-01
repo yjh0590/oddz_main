@@ -1031,3 +1031,36 @@ html[data-oddz-theme] .oddz-shelf .oddz-shelf__banner>.oddz-shelf__actions .oddz
   html[data-oddz-theme] .oddz-shelf .oddz-shelf__frame>.oddz-shelf__actions .oddz-shelf__detail{display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border:1px solid var(--board-line);
     border-radius:max(var(--card-radius,12px),8px);background:var(--board-bg);background-color:var(--plate,#1e1e24);color:var(--home-text);font-weight:700;font-size:.8rem;text-decoration:none}
 }
+
+/* ---------- 톱니 공방 기준으로 모든 테마 맞추기 (PC) ----------
+   소개란·버튼 줄: 톱니와 같은 너비(톱니 지름의 76%)로 모양 밑 가운데. 액자는 아래쪽 고정이라 테마를 바꿔도 같은 자리.
+   모양은 위로 조금 키워 톱니와 비슷한 크기로. */
+@media (min-width:821px){
+  html[data-oddz-theme] .oddz-shelf{--plate-w:calc((var(--shelf-h) * 1.1 - var(--info-h,62px) - var(--bar-h,36px) - var(--gap1,10px) - var(--gap2,6px)) * .76)}
+  html[data-oddz-theme] .oddz-shelf .oddz-shelf__stage>.oddz-shelf__frame{align-self:end}
+  html[data-oddz-theme] .oddz-shelf{--card-scale:1.06}
+  html[data-oddz-theme=machine] .oddz-shelf{--card-scale:1.1}
+  html[data-oddz-theme] .oddz-shelf .oddz-shelf__frame>.oddz-shelf__info,
+  html[data-oddz-theme] .oddz-shelf .oddz-shelf__frame>.oddz-shelf__actions{left:50%;right:auto;width:var(--plate-w);translate:-50% 0}
+  /* 아래 간격도 톱니와 같게 (테마별로 띄우던 값 정리) */
+  html[data-oddz-theme] .oddz-shelf{--gap1:10px}
+  html[data-oddz-theme=fog] .oddz-shelf{--gap1:22px}
+}
+/* 위로 튀어나온 장식(깃대·N/S 극·병마개·이름표)이 로고 줄에 닿지 않게 그 테마만 덜 키운다 */
+@media (min-width:821px){
+  html[data-oddz-theme=game-sunset] .oddz-shelf{--card-scale:.99}
+  html[data-oddz-theme=magnet] .oddz-shelf{--card-scale:.97}
+  html[data-oddz-theme=sparkle] .oddz-shelf{--card-scale:1.02}
+  html[data-oddz-theme=game-water] .oddz-shelf{--card-scale:1.02}
+}
+/* 장식이 로고 줄에 닿던 테마 더 줄이기 + 모양과 오른쪽 목록 간격을 모든 테마에서 같게 */
+@media (min-width:821px){
+  html[data-oddz-theme=game-sunset] .oddz-shelf{--card-scale:.9}
+  html[data-oddz-theme=magnet] .oddz-shelf{--card-scale:.9}
+  html[data-oddz-theme] .oddz-shelf{--stack:calc(var(--info-h,62px) + var(--bar-h,36px) + var(--gap1,10px) + var(--gap2,6px))}
+  html[data-oddz-theme] .oddz-shelf .oddz-shelf__stage{grid-template-columns:min(calc((var(--shelf-h) * var(--card-scale,1) - var(--stack)) * var(--card-ar,1)),calc(100% - 380px)) clamp(270px,20vw,300px);
+    justify-content:center;column-gap:clamp(56px,5vw,88px)}
+  html[data-oddz-theme] .oddz-shelf .oddz-shelf__stage>.oddz-shelf__frame{justify-self:center}
+}
+@media (min-width:821px){ html[data-oddz-theme=magnet] .oddz-shelf{--card-scale:.84} }
+@media (min-width:821px){ html[data-oddz-theme=magnet] .oddz-shelf{--card-scale:.9} }
