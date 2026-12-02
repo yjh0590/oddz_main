@@ -597,9 +597,8 @@ main > .hero.has-shelf{position:absolute!important;width:1px!important;height:1p
   html.oddz-has-shelf:not(.oddz-view-work) .oddz-shelf{--shelf-h:clamp(340px,calc(100dvh - var(--shelf-chrome,165px)),680px);padding-bottom:12px}
   html.oddz-has-shelf:not(.oddz-view-work) .oddz-shelf__more{margin-top:14px}
 }
-/* 휴대폰도 진열대 화면은 스크롤을 막는다. 배너는 비율을 지킨 채 남는 높이(탭·목록·안내 몫 --shelf-rest를 뺀 만큼)에 맞춰 줄어든다 */
+/* 휴대폰은 진열대 화면도 스크롤할 수 있다 (화면이 짧으면 아래 버튼이 잘리므로 잠그지 않는다) */
 @media (max-width:820px){
-  html.oddz-has-shelf:not(.oddz-view-work),html.oddz-has-shelf:not(.oddz-view-work) body{height:100%;overflow:hidden;overscroll-behavior:none}
   html.oddz-has-shelf:not(.oddz-view-work) .oddz-shelf__frame{width:min(100%,calc((100dvh - var(--shelf-rest,400px)) * var(--shelf-ar,5 / 6)));margin-inline:auto}
   :is([data-oddz-theme=bubbles],[data-oddz-theme=hum],[data-oddz-theme=machine],[data-oddz-theme=ink]) .oddz-shelf{--shelf-ar:1}
   [data-oddz-theme=magnet] .oddz-shelf__banner{--safe:40% 14% 6%}
@@ -1134,8 +1133,4 @@ html[data-oddz-theme=oz] .oddz-shelf .oddz-shelf__banner>.oddz-shelf__glow::afte
 /* v4: 휴대폰 — 사진 카드를 화면 높이에 맞춰 줄이지 않고 화면 너비 가득 (소개란·버튼 줄도 같은 너비) */
 @media (max-width:820px){
   html.oddz-has-shelf:not(.oddz-view-work) .oddz-shelf .oddz-shelf__frame{width:100%}
-  /* 너비는 가득, 높이는 남는 만큼만: 나머지(--shelf-rest, JS가 실제로 잼)를 뺀 높이라 아래 버튼까지 한 화면에 든다.
-     공간이 넉넉하면 원래 비율(5:6)보다 길어지지 않고, 사진은 창 비율에 맞는 컷(r089~r172)을 JS가 다시 고른다 */
-  html.oddz-has-shelf:not(.oddz-view-work) .oddz-shelf .oddz-shelf__banner{aspect-ratio:auto;flex:none;
-    height:clamp(160px,calc(100dvh - var(--shelf-rest,510px)),calc((100vw - 12vw) * 1.2))}
 }

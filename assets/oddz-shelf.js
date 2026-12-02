@@ -419,18 +419,6 @@
     };
     addEventListener('hashchange', sync);
     sync();
-    // 휴대폰: 배너를 뺀 나머지(머리글·소개란·버튼·탭·목록·안내)의 실제 높이를 재서 --shelf-rest로 넘긴다.
-    // 고정 어림값(510px)이면 짧은 화면에서 맨 아래 버튼이 잘렸다. 배너만 줄어들고 나머지는 한 화면에 들어온다.
-    const fit = () => {
-      if (!matchMedia('(max-width:820px)').matches || root.classList.contains('oddz-view-work')) return;
-      const rest = more.getBoundingClientRect().bottom + scrollY + 12 - banner.getBoundingClientRect().height;
-      shelf.style.setProperty('--shelf-rest', `${Math.ceil(rest)}px`);
-    };
-    const refit = () => requestAnimationFrame(fit);
-    addEventListener('resize', refit);
-    addEventListener('hashchange', refit);
-    document.fonts?.ready.then(refit);
-    refit();
     // #work로 바로 들어오면 브라우저가 불러온 뒤 다시 그 위치로 굴리므로 머리글이 보이게 맨 위로
     addEventListener('load', () => { if (location.hash === '#work') scrollTo(0, 0); });
   }
