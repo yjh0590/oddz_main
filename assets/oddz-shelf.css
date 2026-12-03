@@ -1277,3 +1277,7 @@ html[data-oddz-theme] .oddz-shelf .oddz-shelf__banner>.oddz-shelf__shot.is-art>i
 html[data-oddz-theme] .oddz-shelf .oddz-shelf__banner{--art-size:.72;--art-pad:15%}
 html:is([data-oddz-theme=hum],[data-oddz-theme=bubbles],[data-oddz-theme=ink],[data-oddz-theme=ripple],[data-oddz-theme=game-water],[data-oddz-theme=oz]) .oddz-shelf .oddz-shelf__banner{--art-size:.68;--art-pad:18%}
 html[data-oddz-theme=olympus] .oddz-shelf .oddz-shelf__banner{--art-pad:7%}
+/* 넘김 점: 보이는 점은 8px 그대로, 누르는 영역은 24px (WCAG 2.2 최소 크기). 투명 테두리로 영역만 넓힌다 */
+.oddz-shelf__banner>.oddz-shelf__dots{gap:0;padding:0 4px}
+.oddz-shelf__dots button{box-sizing:content-box;border:8px solid transparent;background-clip:padding-box}
+.oddz-shelf__dots button[aria-current=true]{width:20px}

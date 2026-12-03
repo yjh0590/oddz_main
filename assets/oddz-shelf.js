@@ -50,7 +50,9 @@
     const file = /\.(zip|exe|msi|dmg)$/i.test(url.pathname);
     return { href: url.href, file, external: url.origin !== location.origin && !file };
   };
-  const icon = (p) => (typeof p.icon === 'string' && /^\/assets\/icons\/[a-z0-9-]+\.png$/.test(p.icon) ? new URL(p.icon, location.origin).href : '');
+  // 사진·아이콘 주소 뒤에 붙이는 버전 (데이터 파일의 ODDZ_ASSET_VERSION). 사진을 바꿔도 브라우저가 옛 사진을 쓰지 않게
+  const V = typeof window.ODDZ_ASSET_VERSION === 'string' && /^[\w.-]+$/.test(window.ODDZ_ASSET_VERSION) ? `?v=${window.ODDZ_ASSET_VERSION}` : '';
+  const icon = (p) => (typeof p.icon === 'string' && /^\/assets\/icons\/[a-z0-9-]+\.png$/.test(p.icon) ? new URL(p.icon, location.origin).href + V : '');
   const mk = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -203,7 +205,7 @@
         }
         if (n) glow.style.setProperty('--glow-color', `rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
       };
-      tiny.src = new URL(p.shot.replace('/shots/', '/shots/blur/'), location.origin).href;
+      tiny.src = new URL(p.shot.replace('/shots/', '/shots/blur/'), location.origin).href + V;
     }
     // 넘겨 보기: 첫 장은 아이콘(''), 옆으로 넘기면 실제 화면들 (shot, 그다음 shots 배열)
     const slides = ['', ...(hasShot ? [p.shot, ...(Array.isArray(p.shots) ? p.shots.filter(valid) : [])] : [])];
@@ -215,7 +217,7 @@
     // 창 크기가 바뀌면(창 늘리기·휴대폰 돌리기) 다시 골라 끼운다.
     let ar = 1, picked = '', src = '', slide = 0;
     // 비율별 화면이 없으면 기본 화면, 큰 아이콘(icons/hd)이 없으면 작은 아이콘
-    pic.onerror = () => { const original = src ? new URL(src, location.origin).href : icon(p); if (original && pic.src !== original) pic.src = original; };
+    pic.onerror = () => { const original = src ? new URL(src, location.origin).href + V : icon(p); if (original && pic.src !== original) pic.src = original; };
     // 창보다 훨씬 넓은 화면(PC 캡처 등)은 자르지 않고 통째로 담고, 남는 자리는 같은 화면을 흐리게 깐다
     const fitWide = () => {
       const wide = !!src && pic.naturalWidth / pic.naturalHeight > ar * 1.08;
@@ -232,7 +234,7 @@
       const fit = [['r089', 0.89], ['r100', 1], ['r114', 1.14], ['r124', 1.24], ['r135', 1.35], ['r155', 1.55], ['r172', 1.72]].reduce((a, b) => (Math.abs(b[1] - ar) < Math.abs(a[1] - ar) ? b : a))[0];
       if (fit === picked) { if (pic.complete && pic.naturalWidth) fitWide(); return; }
       picked = fit;
-      pic.src = new URL(src.replace('/shots/', `/shots/${fit}/`), location.origin).href;
+      pic.src = new URL(src.replace('/shots/', `/shots/${fit}/`), location.origin).href + V;
     };
     const dots = mk('div', 'oddz-shelf__dots');
     // 좌우 화살표: 더 넘길 장이 없으면 흐리게(disabled). 끝에서 처음으로 돌아가지 않는다

@@ -4,6 +4,9 @@
  * 주의: 사실확인이 필요한 기록 날짜는 dateBasis 참고.
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
+// 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
+window.ODDZ_ASSET_VERSION = '20261203';
+
 window.ODDZ_PROJECTS = Object.freeze([
   {
     "id": "pj-01",
@@ -1192,5 +1195,29 @@ window.ODDZ_STAGE_WORDS = {
     "doing": "꿰매는 중",
     "craft": "깃발 밖",
     "plan": "천 뭉치"
+  },
+  "cinema": {
+    "done": "상영작",
+    "doing": "촬영 중",
+    "craft": "특별 상영",
+    "plan": "개봉 예정"
+  },
+  "amusement": {
+    "done": "개장",
+    "doing": "공사 중",
+    "craft": "이벤트관",
+    "plan": "설계도"
+  },
+  "circus": {
+    "done": "본 공연",
+    "doing": "연습 중",
+    "craft": "거리 공연",
+    "plan": "다음 시즌"
+  },
+  "elements": {
+    "done": "결정",
+    "doing": "반응 중",
+    "craft": "촉매",
+    "plan": "미발견 원소"
   }
 };

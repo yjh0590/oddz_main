@@ -11,7 +11,7 @@
 .journal-card__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; color: var(--mint); font-weight: 700; letter-spacing: .02em; }
 .journal-card__meta time { font-size: clamp(1.1rem, 2.6vw, 1.35rem); line-height: 1.35; font-variant-numeric: tabular-nums; }
 .journal-card__type { font-size: .82rem; color: var(--muted); }
-.journal-card__title { display: block; font-family: Binggrae,sans-serif; font-weight: 700; font-size: 1.25rem; margin: 12px 0 9px; }
+.journal-card__title { display: block; font-family: 'Hahmlet',sans-serif; font-weight: 700; font-size: 1.25rem; margin: 12px 0 9px; }
 .journal-card__summary { display: block; color: var(--muted); font-size: .94rem; line-height: 1.65; }
 .journal-card__arrow { display: block; color: var(--mint); margin-top: 18px; font-size: .88rem; font-weight: 700; }
 .journal-article { max-width: 760px; }
@@ -33,7 +33,7 @@
 .journal-pager__link:hover { border-color: var(--mint); }
 .journal-pager__link:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 .journal-pager__label { color: var(--mint); font-size: .72rem; font-weight: 700; }
-.journal-pager__title { font-family: Binggrae,sans-serif; font-size: .78rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.journal-pager__title { font-family: 'Hahmlet',sans-serif; font-size: .78rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
 html[data-theme="machine"] .journal-card { border-radius: 3px; }
 html[data-theme="machine"] .journal-pager__link { border-radius: 3px; }
 html[data-theme="bubbles"] .journal-card { border-radius: 24px; }
@@ -121,3 +121,21 @@ html[data-theme="hum"] .journal-pager__link { border-style: solid; border-radius
 .journal-note p { margin:0 0 12px; color:var(--muted); line-height:1.65; word-break:keep-all; }
 .journal-note a { color:var(--mint); text-underline-offset:4px; }
 @media (max-width:600px) { .journal-notes { grid-template-columns:1fr; } }
+
+/* ---------- 목록이 너무 길지 않게: 개발일지 카드 2열(휴대폰도 2열), 요약은 두 줄, 정렬 선택 ---------- */
+:root .journal-group .journal-list:has(> .journal-card) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+:root[data-polish] .journal-card, .journal-card { grid-template-columns:minmax(0,1fr); padding:18px 20px; }
+:root[data-polish] .journal-card__meta { grid-column:1; grid-row:auto; flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding:0 0 8px; border-right:0; }
+:root[data-polish] .journal-card__meta time { font-size:1rem; }
+:root[data-polish] .journal-card__title, :root[data-polish] .journal-card__summary, :root[data-polish] .journal-card__arrow { grid-column:1; }
+:root[data-polish] .journal-card__title { font-size:1.08rem; }
+.journal-card__summary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.journal-sort { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:28px 0 -20px; font-size:.82rem; }
+.journal-sort select { font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; padding:7px 10px; cursor:pointer; }
+.journal-sort option { color:#111; background:#fff; }
+@media (max-width:680px) {
+  :root[data-polish] .journal-card, .journal-card { padding:14px; }
+  :root[data-polish] .journal-card__title { font-size:.95rem; }
+  .journal-card__summary { font-size:.8rem; }
+  :root[data-polish] .journal-card__arrow { display:none; }
+}
