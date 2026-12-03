@@ -147,7 +147,6 @@
     shotObserver?.disconnect();
     shotObserver = null;
     const p = shown[i];
-    const big = emblem(p, 'oddz-shelf__icon');
     const head = mk('div', 'oddz-shelf__head');
     const [main, sub] = splitName(p.name);
     const title = mk('h2', '', main);
@@ -185,7 +184,8 @@
     // 모양이 곧 창: 흐린 바탕(glow)이 모양 전체를 그 작품 화면 색으로 채우고, 그 위에 가장자리를 녹인 실제 화면(shot), 맨 아래 이름표(info)
     // 흐린 바탕은 shots/blur/의 아주 작은 그림을 늘려 쓴다 (CSS blur 필터보다 훨씬 가볍다)
     const glow = mk('span', 'oddz-shelf__glow');
-    const hasShot = typeof p.shot === 'string' && /^\/assets\/shots\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(p.shot);
+    const valid = (s) => typeof s === 'string' && /^\/assets\/shots\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(s);
+    const hasShot = valid(p.shot);
     // 화면이 없는 작품은 아이콘을 늘려 깔지 않는다 (흐릿해 보임). 바탕은 CSS가 테마 판 색으로 채운다
     // 화면이 있는 작품은 사진 둘레를 그 화면 가장자리 색 한 가지로 채운다: 작은 그림(shots/blur/)의 테두리 픽셀 평균
     if (hasShot) {
@@ -205,55 +205,92 @@
       };
       tiny.src = new URL(p.shot.replace('/shots/', '/shots/blur/'), location.origin).href;
     }
+    // 넘겨 보기: 첫 장은 아이콘(''), 옆으로 넘기면 실제 화면들 (shot, 그다음 shots 배열)
+    const slides = ['', ...(hasShot ? [p.shot, ...(Array.isArray(p.shots) ? p.shots.filter(valid) : [])] : [])];
     const shot = mk('div', 'oddz-shelf__shot');
     const pic = mk('img');
     pic.decoding = 'async';
-    let loadShot = null;
-    if (hasShot) {
-      pic.alt = `${main} 화면`;
-      shot.append(pic);
-      // 창의 실제 비율에 가장 가깝게 찍어 둔 화면을 고른다 (shots/r089 ~ r172).
-      // 창 크기가 바뀌면(창 늘리기·휴대폰 돌리기) 다시 골라 끼운다.
-      let ar = 1, picked = '';
-      const original = new URL(p.shot, location.origin).href;
-      pic.onerror = () => { if (pic.src !== original) pic.src = original; }; // 비율별 화면이 없으면 기본 화면 (기본 화면도 없으면 멈춤)
-      // 창보다 훨씬 넓은 화면(PC 캡처 등)은 자르지 않고 통째로 담고, 남는 자리는 같은 화면을 흐리게 깐다
-      const fitWide = () => {
-        const wide = pic.naturalWidth / pic.naturalHeight > ar * 1.08;
-        shot.classList.toggle('is-wide', wide);
-        if (wide) shot.style.setProperty('--shot', `url("${pic.src}")`);
-        else shot.style.removeProperty('--shot');
-      };
-      pic.onload = fitWide;
-      loadShot = () => {
-        const box = shot.getBoundingClientRect();
-        if (!box.width || !box.height) return;
-        ar = box.width / box.height;
-        const fit = [['r089', 0.89], ['r100', 1], ['r114', 1.14], ['r124', 1.24], ['r135', 1.35], ['r155', 1.55], ['r172', 1.72]].reduce((a, b) => (Math.abs(b[1] - ar) < Math.abs(a[1] - ar) ? b : a))[0];
-        if (fit === picked) { if (pic.complete && pic.naturalWidth) fitWide(); return; }
-        picked = fit;
-        pic.src = new URL(p.shot.replace('/shots/', `/shots/${fit}/`), location.origin).href;
-      };
-    } else {
-      shot.classList.add('is-art');
-      shot.style.setProperty('--icon', `url("${icon(p)}")`);
-      pic.src = icon(p);
-      pic.alt = '';
-      shot.append(pic, mk('span', 'oddz-shelf__feat', p.feat || ''));
+    pic.draggable = false;
+    // 창의 실제 비율에 가장 가깝게 찍어 둔 화면을 고른다 (shots/r089 ~ r172).
+    // 창 크기가 바뀌면(창 늘리기·휴대폰 돌리기) 다시 골라 끼운다.
+    let ar = 1, picked = '', src = '', slide = 0;
+    // 비율별 화면이 없으면 기본 화면, 큰 아이콘(icons/hd)이 없으면 작은 아이콘
+    pic.onerror = () => { const original = src ? new URL(src, location.origin).href : icon(p); if (original && pic.src !== original) pic.src = original; };
+    // 창보다 훨씬 넓은 화면(PC 캡처 등)은 자르지 않고 통째로 담고, 남는 자리는 같은 화면을 흐리게 깐다
+    const fitWide = () => {
+      const wide = !!src && pic.naturalWidth / pic.naturalHeight > ar * 1.08;
+      shot.classList.toggle('is-wide', wide);
+      if (wide) shot.style.setProperty('--shot', `url("${pic.src}")`);
+      else shot.style.removeProperty('--shot');
+    };
+    pic.onload = fitWide;
+    const loadShot = () => {
+      if (!src) return;
+      const box = shot.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      ar = box.width / box.height;
+      const fit = [['r089', 0.89], ['r100', 1], ['r114', 1.14], ['r124', 1.24], ['r135', 1.35], ['r155', 1.55], ['r172', 1.72]].reduce((a, b) => (Math.abs(b[1] - ar) < Math.abs(a[1] - ar) ? b : a))[0];
+      if (fit === picked) { if (pic.complete && pic.naturalWidth) fitWide(); return; }
+      picked = fit;
+      pic.src = new URL(src.replace('/shots/', `/shots/${fit}/`), location.origin).href;
+    };
+    const dots = mk('div', 'oddz-shelf__dots');
+    const turn = (k) => {
+      slide = (k + slides.length) % slides.length;
+      src = slides[slide];
+      picked = '';
+      shot.classList.toggle('is-art', !src);
+      shot.classList.remove('is-wide');
+      shot.style.removeProperty('--shot');
+      shot.style.removeProperty('--art');
+      if (src) {
+        pic.alt = `${main} 화면 ${slide} / ${slides.length - 1}`;
+        shot.replaceChildren(pic);
+        loadShot();
+      } else {
+        // 첫 장: 모양 전체를 아이콘 바탕색(tile 두 색 그라데이션)으로 칠하고, 그 가운데에 배경 없는 큰 그림(icons/hd, 768px)만 얹는다.
+        // 바탕과 그림이 따로라 이음매 없이 어떤 모양에도 자연스럽게 맞는다
+        const small = icon(p);
+        const hex = (c) => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c);
+        const tile = Array.isArray(p.tile) && p.tile.length && p.tile.every(hex) ? p.tile : null;
+        pic.src = small && tile ? small.replace('/icons/', '/icons/hd/') : small;
+        if (tile) shot.style.setProperty('--art', `linear-gradient(135deg,${tile[0]},${tile[1] || tile[0]})`);
+        pic.alt = `${main} 아이콘`;
+        shot.replaceChildren(pic);
+      }
+      dots.querySelectorAll('button').forEach((d, j) => d.setAttribute('aria-current', String(j === slide)));
+    };
+    if (slides.length > 1) {
+      dots.setAttribute('role', 'group');
+      dots.setAttribute('aria-label', `${main} 화면 넘기기`);
+      slides.forEach((s, j) => {
+        const d = mk('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', j ? `화면 ${j}` : '아이콘');
+        d.addEventListener('click', () => turn(j));
+        dots.append(d);
+      });
     }
+    // 배너를 옆으로 밀면(손가락·마우스) 다음/이전 장. 세로 밀기는 페이지 스크롤로 둔다 (CSS touch-action:pan-y)
+    let x0 = null;
+    banner.onpointerdown = (e) => { x0 = e.clientX; };
+    banner.onpointercancel = () => { x0 = null; };
+    banner.onpointerup = (e) => {
+      if (x0 !== null && slides.length > 1 && Math.abs(e.clientX - x0) > 40) turn(slide + (e.clientX < x0 ? 1 : -1));
+      x0 = null;
+    };
+    turn(0);
     const text = mk('div', 'oddz-shelf__text');
     text.append(head, desc, more);
     const info = mk('div', 'oddz-shelf__info');
-    info.append(big, text);
+    // 아이콘은 모양 안 첫 장과 목록에 이미 있으니 소개란에는 넣지 않는다
+    info.append(text);
     // 모양(배너) 안에는 사진만. 소개란과 버튼 줄은 모양 밖, 액자 안 아래쪽에 차례로 둔다
-    banner.replaceChildren(glow, shot);
+    banner.replaceChildren(glow, shot, ...(slides.length > 1 ? [dots] : []));
     frame.querySelectorAll(':scope > .oddz-shelf__info, :scope > .oddz-shelf__actions').forEach((n) => n.remove());
     frame.append(info, actions);
-    if (loadShot) {
-      loadShot();
-      shotObserver = new ResizeObserver(loadShot);
-      shotObserver.observe(shot);
-    }
+    shotObserver = new ResizeObserver(loadShot);
+    shotObserver.observe(shot);
     more.hidden = full === short && desc.scrollHeight <= desc.clientHeight + 1;
     items.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     count.textContent = `${i + 1} / ${shown.length}`;
