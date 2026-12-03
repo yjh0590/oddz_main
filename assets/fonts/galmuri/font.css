@@ -1,3 +1,3 @@
-/* 갈무리11 (SIL OFL 1.1, quiple) - galmuri@2.40.3 dist */
+/* 갈무리11 (SIL OFL 1.1, quiple) - galmuri@2.40.3 dist  · 자주 쓰는 한글 2,350자+사이트에 쓰인 글자+영문·기호만 남긴 서브셋 (scripts/subset-fonts.mjs 참고) */
 @font-face { font-family:'Galmuri11'; src:url(Galmuri11.woff2) format('woff2'); font-weight:400; font-display:swap; }
 @font-face { font-family:'Galmuri11'; src:url(Galmuri11-Bold.woff2) format('woff2'); font-weight:700; font-display:swap; }

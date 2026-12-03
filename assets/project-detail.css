@@ -1,12 +1,12 @@
 /* 테마별 제목 글꼴. 글꼴 파일은 그 글꼴을 실제로 쓰는 테마에서만 내려받는다. */
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Hahmlet:wght@700&family=Song+Myung&display=swap');
 /* 눈누에서 받아 assets/fonts에 둔 글꼴 (목록과 라이선스: assets/fonts/README.md) */
-@import url('fonts/paperlogy/font.css');
-@import url('fonts/galmuri/font.css');
-@import url('fonts/cafe24-ssurround/font.css');
-@import url('fonts/maru-buri/font.css');
+@import url('fonts/paperlogy/font.css?v=20261203-sub');
+@import url('fonts/galmuri/font.css?v=20261203-sub');
+@import url('fonts/cafe24-ssurround/font.css?v=20261203-sub');
+@import url('fonts/maru-buri/font.css?v=20261203-sub');
 @import url('fonts/nanum-pen-script/font.css');
-@import url('fonts/hakgyoansim-dunggeunmiso/font.css');
+@import url('fonts/hakgyoansim-dunggeunmiso/font.css?v=20261203-sub');
 @import url('fonts/gowun-dodum/font.css');
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
 @import url('fonts/nanum-brush-script/font.css');
