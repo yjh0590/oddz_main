@@ -1254,3 +1254,26 @@ html[data-oddz-theme] .oddz-shelf .oddz-shelf__banner>.oddz-shelf__shot.is-art>i
   html[data-oddz-theme=magnet] .oddz-shelf .oddz-shelf__banner{--rim-line:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20x2%3D%271%27%20y1%3D%270%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23e0483b%27%2F%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%233b6fd8%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M0%200H34V16A16%2012%200%200%200%2066%2016V0H100V56A50%2044%200%200%201%200%2056Z%27%20fill%3D%27none%27%20stroke%3D%27url(%23g)%27%20stroke-width%3D%2784%27%20stroke-linejoin%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cpath%20d%3D%27M0%200H34V16A16%2012%200%200%200%2066%2016V0H100V56A50%2044%200%200%201%200%2056Z%27%20fill%3D%27none%27%20stroke%3D%27%23c3cad3%27%20stroke-width%3D%2712%27%20stroke-linejoin%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3C%2Fsvg%3E");--bw:48px}
   html[data-oddz-theme=cloth] .oddz-shelf .oddz-shelf__banner{--rim-line:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M0%206C20%200%2035%2012%2055%206S86%200%20100%206V92C85%2086%2070%2098%2050%2092S15%2086%200%2092Z%27%20fill%3D%27none%27%20stroke%3D%27%232c3e6b%27%20stroke-width%3D%2764%27%20stroke-linejoin%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cpath%20d%3D%27M0%206C20%200%2035%2012%2055%206S86%200%20100%206V92C85%2086%2070%2098%2050%2092S15%2086%200%2092Z%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%2712%27%20stroke-linejoin%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3C%2Fsvg%3E");--bw:38px}
 }
+/* ---------- 좌우 화살표: 화면 가운데 높이, 테두리 안쪽. 더 못 넘기면 흐리게 ---------- */
+.oddz-shelf__banner>.oddz-shelf__turn{position:absolute;z-index:3;top:50%;translate:0 -50%;width:40px;height:40px;padding:0 0 3px;border:0;border-radius:50%;
+  display:grid;place-items:center;font:700 1.7rem/1 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  cursor:pointer;transition:opacity .2s ease,background .2s ease}
+.oddz-shelf__banner>.oddz-shelf__turn--prev{left:calc(var(--bw,0px) + var(--turn-x,12px))}
+.oddz-shelf__banner>.oddz-shelf__turn--next{right:calc(var(--bw,0px) + var(--turn-x,12px))}
+.oddz-shelf__banner>.oddz-shelf__turn:hover:not(:disabled){background:rgba(0,0,0,.62)}
+.oddz-shelf__banner>.oddz-shelf__turn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.oddz-shelf__banner>.oddz-shelf__turn:disabled{opacity:.25;cursor:default}
+/* 테두리가 장식으로 따로 있는 모양은 그 안쪽으로 */
+@media (min-width:821px){
+  html[data-oddz-theme=machine] .oddz-shelf .oddz-shelf__banner{--turn-x:11%}
+  html[data-oddz-theme=olympus] .oddz-shelf .oddz-shelf__banner{--turn-x:calc(12.5% - 28px + 10px)}
+  html:is([data-oddz-theme=oz],[data-oddz-theme=game-water]) .oddz-shelf .oddz-shelf__banner{--turn-x:5%}
+}
+@media (max-width:820px){
+  html[data-oddz-theme] .oddz-shelf .oddz-shelf__banner{--bw:12px;--turn-x:8px}
+  .oddz-shelf__banner>.oddz-shelf__turn{width:34px;height:34px;font-size:1.5rem}
+}
+/* 아이콘 그림을 조금 작게 (모양 안 여유를 두고, 좌우 화살표와 겹치지 않게) */
+html[data-oddz-theme] .oddz-shelf .oddz-shelf__banner{--art-size:.72;--art-pad:15%}
+html:is([data-oddz-theme=hum],[data-oddz-theme=bubbles],[data-oddz-theme=ink],[data-oddz-theme=ripple],[data-oddz-theme=game-water],[data-oddz-theme=oz]) .oddz-shelf .oddz-shelf__banner{--art-size:.68;--art-pad:18%}
+html[data-oddz-theme=olympus] .oddz-shelf .oddz-shelf__banner{--art-pad:7%}

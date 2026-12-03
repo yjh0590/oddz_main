@@ -235,8 +235,16 @@
       pic.src = new URL(src.replace('/shots/', `/shots/${fit}/`), location.origin).href;
     };
     const dots = mk('div', 'oddz-shelf__dots');
+    // 좌우 화살표: 더 넘길 장이 없으면 흐리게(disabled). 끝에서 처음으로 돌아가지 않는다
+    const prev = mk('button', 'oddz-shelf__turn oddz-shelf__turn--prev', '‹');
+    const next = mk('button', 'oddz-shelf__turn oddz-shelf__turn--next', '›');
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', '이전 화면');
+    next.setAttribute('aria-label', '다음 화면');
     const turn = (k) => {
-      slide = (k + slides.length) % slides.length;
+      slide = Math.max(0, Math.min(slides.length - 1, k));
+      prev.disabled = slide === 0;
+      next.disabled = slide === slides.length - 1;
       src = slides[slide];
       picked = '';
       shot.classList.toggle('is-art', !src);
@@ -270,6 +278,8 @@
         d.addEventListener('click', () => turn(j));
         dots.append(d);
       });
+      prev.addEventListener('click', () => turn(slide - 1));
+      next.addEventListener('click', () => turn(slide + 1));
     }
     // 배너를 옆으로 밀면(손가락·마우스) 다음/이전 장. 세로 밀기는 페이지 스크롤로 둔다 (CSS touch-action:pan-y)
     let x0 = null;
@@ -286,7 +296,7 @@
     // 아이콘은 모양 안 첫 장과 목록에 이미 있으니 소개란에는 넣지 않는다
     info.append(text);
     // 모양(배너) 안에는 사진만. 소개란과 버튼 줄은 모양 밖, 액자 안 아래쪽에 차례로 둔다
-    banner.replaceChildren(glow, shot, ...(slides.length > 1 ? [dots] : []));
+    banner.replaceChildren(glow, shot, ...(slides.length > 1 ? [prev, next, dots] : []));
     frame.querySelectorAll(':scope > .oddz-shelf__info, :scope > .oddz-shelf__actions').forEach((n) => n.remove());
     frame.append(info, actions);
     shotObserver = new ResizeObserver(loadShot);
