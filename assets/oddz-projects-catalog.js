@@ -177,7 +177,14 @@
   const findText=mk('span','oddz-search-label','프로젝트 검색');
   const input=mk('input','');input.type='search';input.placeholder='프로젝트 이름이나 PJ 번호 검색';input.autocomplete='off';input.setAttribute('aria-label','프로젝트 검색');
   const counter=mk('span','oddz-visible-count','20개 프로젝트');
-  find.append(findText,input);controls.append(picker,find,counter);container.append(controls);
+  // 정렬: 번호 순(기본) / 최신 순 / 오래된 순. 각 단계 칸 안에서 작품 날짜(date)로 다시 줄 세운다
+  const sortBox=mk('label','oddz-sort');
+  const sortSel=mk('select','');sortSel.setAttribute('aria-label','프로젝트 정렬');
+  [['number','번호 순'],['new','최신 순'],['old','오래된 순']].forEach(([v,t])=>{const o=mk('option','',t);o.value=v;sortSel.append(o)});
+  sortBox.append(mk('span','oddz-search-label','정렬'),sortSel);
+  find.append(findText,input);controls.append(picker,find,sortBox,counter);container.append(controls);
+  // '2026.11.27' → 20261127, '2026.07' → 20260700, 날짜 없음 → 0 (맨 뒤)
+  const dateKey=(d)=>{const m=String(d||'').match(/(\d{4})(?:\.(\d{1,2}))?(?:\.(\d{1,2}))?/);return m?(+m[1])*10000+(+(m[2]||0))*100+(+(m[3]||0)):0};
   const groups=mk('div','oddz-project-groups');const rendered=[];
   stageDefs.forEach(st=>{
     const group=mk('section','oddz-project-stage');group.dataset.stage=st.key;
@@ -191,7 +198,7 @@
     const list=mk('div','oddz-stage-list');
     source.filter(x=>groupOf(x)===st.key).sort((a,b)=>(a.stage==='someday')-(b.stage==='someday')||parseInt(a.no.slice(3))-parseInt(b.no.slice(3))).forEach((x,i)=>{
       const index=source.findIndex(y=>y.id===x.id);
-      const c=makeItem(x,index);list.append(c);rendered.push(c);
+      const c=makeItem(x,index);c.dataset.when=dateKey(x.date);c.dataset.num=parseInt(x.no.slice(3))||0;c.dataset.order=list.children.length;list.append(c);rendered.push(c);
     });
     count.textContent=list.children.length+'개';group.append(list);groups.append(group);
   });
@@ -223,5 +230,17 @@
   }
   picker.addEventListener('click',e=>{const tab=e.target.closest('button[data-filter]');if(!tab)return;filter=tab.dataset.filter;update()});
   input.addEventListener('input',update);update();
+  sortSel.addEventListener('change',()=>{
+    const by=sortSel.value;
+    groups.querySelectorAll('.oddz-stage-list').forEach(list=>{
+      const cards=[...list.children].sort((a,b)=>{
+        if(by==='number')return a.dataset.order-b.dataset.order;
+        // 날짜 없는 작품은 어느 쪽이든 맨 뒤, 같은 날은 번호 순
+        if(!+a.dataset.when!==!+b.dataset.when)return +a.dataset.when?-1:1;
+        return (b.dataset.when-a.dataset.when)*(by==='new'?1:-1)||a.dataset.num-b.dataset.num;
+      });
+      list.append(...cards);
+    });
+  });
   work.dataset.catalogVersion='shared-v2-card-surface';
 })();

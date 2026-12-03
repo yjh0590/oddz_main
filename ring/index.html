@@ -1,0 +1,172 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ee">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <title>온기 — 가상 반지공방</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="온기 공방 홈"><span class="brand-mark" aria-hidden="true"></span><span>온기<span class="brand-dot">.</span></span></a>
+      <span class="header-caption">가상 반지공방</span>
+    </div>
+  </header>
+
+  <main class="workshop">
+    <div id="design-workspace">
+    <div class="intro" id="customize">
+      <h1>우리의 커플링 만들기<span>.</span></h1>
+      <p>두 사람의 반지를 디자인하고 직접 만들어 보세요.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="preview" aria-labelledby="preview-title">
+        <div class="preview-header">
+          <h2 id="preview-title">미리보기</h2>
+          <div class="view-selector" role="group" aria-label="미리보기 대상">
+            <button type="button" data-view="pair" aria-pressed="true">커플</button>
+            <button type="button" data-view="first" aria-pressed="false">나</button>
+            <button type="button" data-view="second" aria-pressed="false">상대</button>
+          </div>
+        </div>
+        <div class="stage">
+          <canvas id="ring-preview" tabindex="0" aria-label="디자인한 반지 미리보기" role="img" aria-describedby="ring-summary rotation-hint"></canvas>
+          <p id="ring-summary" class="sr-only"></p>
+          <div class="ring-labels" aria-hidden="true"><span id="first-label"></span><span id="second-label"></span></div>
+        </div>
+        <div class="preview-footer">
+          <span id="rotation-hint">드래그 또는 방향키로 돌려보기</span>
+          <button id="reset-angle" type="button" hidden>각도 초기화</button>
+        </div>
+      </section>
+
+      <section class="settings" aria-labelledby="settings-title">
+        <div class="settings-title">
+          <h2 id="settings-title" tabindex="-1">반지 디자인</h2>
+          <button class="text-action" id="reset" type="button">초기화</button>
+        </div>
+        <div class="ring-selector" role="group" aria-label="디자인할 반지">
+          <button type="button" data-ring="first" aria-pressed="true">내 반지</button>
+          <button type="button" data-ring="second" aria-pressed="false">상대 반지</button>
+        </div>
+        <fieldset class="setting material-setting">
+          <legend>소재</legend>
+          <div class="materials">
+            <label><input type="radio" name="material" value="gold"><span class="swatch gold"></span><span>옐로 골드</span></label>
+            <label><input type="radio" name="material" value="silver"><span class="swatch silver"></span><span>실버</span></label>
+            <label><input type="radio" name="material" value="rose"><span class="swatch rose"></span><span>로즈 골드</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="setting width-setting">
+          <legend>반지 폭</legend>
+          <div class="widths">
+            <label><input type="radio" name="width" value="2"><span>2 mm</span></label>
+            <label><input type="radio" name="width" value="3"><span>3 mm</span></label>
+            <label><input type="radio" name="width" value="4"><span>4 mm</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="setting finish-setting">
+          <legend>표면 마감</legend>
+          <div class="widths finishes">
+            <label><input type="radio" name="finish" value="polished"><span>유광</span></label>
+            <label><input type="radio" name="finish" value="satin"><span>새틴 무광</span></label>
+          </div>
+        </fieldset>
+        <div class="setting pattern-setting">
+          <label for="outer-pattern">겉면 각인</label>
+          <select id="outer-pattern"></select>
+        </div>
+        <div class="setting engraving">
+          <div class="engraving-label"><label for="inscription">안쪽 각인 문구</label><span id="character-count">0 / 14</span></div>
+          <input id="inscription" type="text" maxlength="14" placeholder="예시 · 우리, 오래오래" autocomplete="off" aria-describedby="engraving-help">
+          <p id="engraving-help">띄어쓰기를 포함해 최대 14자까지 새길 수 있어요.</p>
+        </div>
+        <div class="design-actions">
+          <button class="save-button" id="open-bench" type="button">작업대에서 만들어 보기 <span aria-hidden="true">→</span></button>
+          <button class="bench-entry" id="save" type="button">디자인 저장</button>
+        </div>
+        <p id="save-status" class="save-status" role="status"></p>
+        <p id="sample-status" class="save-status" role="status"></p>
+        <button class="back-link restart-bench" id="restart-bench" type="button" hidden>이 디자인으로 새로 만들기</button>
+      </section>
+    </div>
+    <details class="sample-gallery">
+      <summary>각인 샘플 12종</summary>
+      <div id="ring-samples" class="ring-samples"></div>
+    </details>
+    </div>
+
+    <section id="bench-workspace" class="bench-workspace" aria-labelledby="bench-heading" hidden>
+      <div class="intro">
+        <button class="back-link" id="close-bench" type="button">← 디자인으로 돌아가기</button>
+        <h1 id="bench-heading" tabindex="-1">우리의 반지 작업대<span>.</span></h1>
+        <p>각 반지의 안지름을 정하고, 공방 도구를 하나씩 사용해 보세요.</p>
+      </div>
+
+      <div class="workspace bench-layout">
+        <section class="preview bench-preview" aria-labelledby="bench-preview-title">
+          <div class="preview-header">
+            <h2 id="bench-preview-title">작업대</h2>
+            <div class="ring-selector" id="bench-ring-selector" role="group" aria-label="제작할 반지">
+              <button type="button" data-bench-ring="first" aria-pressed="true">내 반지</button>
+              <button type="button" data-bench-ring="second" aria-pressed="false">상대 반지</button>
+            </div>
+          </div>
+          <div class="bench-stage" id="bench-stage">
+            <canvas id="bench-canvas" aria-hidden="true"></canvas>
+            <div id="bench-markers" aria-hidden="true"></div>
+            <canvas id="finished-canvas" role="img" aria-label="제작이 끝난 커플링" hidden></canvas>
+          </div>
+          <div class="preview-footer bench-footer"><span id="bench-spec"></span><span id="bench-hand"></span></div>
+          <p class="bench-guide" id="bench-guide">작업대의 원을 따라 도구를 움직이거나, 도구 버튼을 눌러 보세요.</p>
+        </section>
+
+        <section class="settings bench-settings" aria-labelledby="step-heading">
+          <p class="eyebrow" id="step-count"></p>
+          <h2 id="step-heading" tabindex="-1"></h2>
+          <p class="step-description" id="step-description"></p>
+          <div class="size-select" id="size-select">
+            <label for="ring-diameter">반지 안지름</label>
+            <select id="ring-diameter"></select>
+          </div>
+          <div class="bench-actions" id="bench-actions">
+            <button class="save-button" id="use-tool" type="button"></button>
+            <progress id="tool-progress" value="0" max="1" aria-label="현재 도구 작업 진행률"></progress>
+            <button class="bench-entry" id="next-step" type="button" hidden></button>
+          </div>
+          <div id="bench-result" hidden>
+            <ul id="finished-details"></ul>
+            <button class="save-button" id="new-project" type="button">새 커플링 만들기</button>
+          </div>
+          <p class="bench-feedback" id="bench-feedback" role="status"></p>
+          <details class="step-list">
+            <summary>제작 순서</summary>
+            <ol id="bench-steps"></ol>
+          </details>
+        </section>
+      </div>
+      <p class="bench-source">실버 밴드 수공 제작을 바탕으로 구성한 가상 체험입니다. <a href="https://learn.jdmis.edu.sg/wp-content/uploads/2023/07/MS100-Course-Book.pdf" target="_blank" rel="noopener">제작 공정 참고 자료</a></p>
+    </section>
+  </main>
+
+  <dialog id="reset-dialog">
+    <form method="dialog">
+      <h2>디자인을 초기화할까요?</h2>
+      <p>현재 작업 중인 두 반지의 설정이 기본값으로 돌아갑니다.</p>
+      <div class="dialog-actions"><button value="cancel" autofocus>취소</button><button value="reset">초기화</button></div>
+    </form>
+  </dialog>
+  <dialog id="restart-dialog">
+    <form method="dialog">
+      <h2>이 디자인으로 새로 만들까요?</h2>
+      <p>지금 작업대에 저장된 반지 대신 새 디자인의 제작을 시작합니다.</p>
+      <div class="dialog-actions"><button value="cancel" autofocus>취소</button><button value="reset">새로 만들기</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

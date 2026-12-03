@@ -1100,7 +1100,9 @@ window.ODDZ_PROJECTS = Object.freeze([
     "url": "/journal/ring-workshop.html",
     "link": "개발일지",
     "date": "2026.11.30",
-    "dateBasis": "저장소 첫 커밋"
+    "dateBasis": "저장소 첫 커밋",
+    "app": "/ring/",
+    "appLabel": "반지 만들러 가기"
   }
 ]);
 
