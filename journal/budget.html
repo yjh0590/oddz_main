@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="은행·카드 앱에서 내보낸 거래 내역을 가져와 수입·지출·저축을 정리하는 Windows 설치형 가계부.">
+  <title>내 가계부 정리 · 개발일지 · oddz</title>
+  <script src="../assets/project-theme.js?v=20261112"></script>
+  <link rel="stylesheet" href="../assets/project-detail.css?v=20261112">
+  <link rel="stylesheet" href="journal.css?v=20261111">
+  <script defer src="journal.js"></script>
+</head>
+<body>
+  <header><a class="wordmark" data-home-link="top" href="../index.html">odd<span>z</span></a><nav><a data-home-link="work" href="../index.html#work">프로젝트</a> <a data-journal-index href="../journal/">개발일지</a></nav></header>
+  <main><article class="journal-article">
+    <header class="journal-intro">
+      <span class="eyebrow">PJ 44 · Windows App · 첫 버전</span>
+      <div class="project-title"><img src="../assets/icons/pj-44.png" width="72" height="72" alt=""><h1>내 가계부 정리</h1></div>
+      <p class="lead">흩어진 거래 내역을 한 달 단위로 한눈에</p>
+      <p class="article-date"><time datetime="2026-11-27">2026.11.27</time></p>
+    </header>
+    <section class="journal-section"><h2>왜 만들었나</h2><p>은행과 카드가 여러 개라 한 달에 돈이 어디로 얼마나 나갔는지 한눈에 보기 어려웠다. 가계부 앱에서 내보낸 엑셀 파일 하나만 넣으면 수입·지출·저축이 정리되는 나만의 프로그램을 만들기로 했다.</p></section>
+    <section class="journal-section"><h2>데이터는 내 PC에만</h2><p>Electron으로 만든 Windows 설치형 앱이다. 가져온 내역은 내 PC에만 저장하고 인터넷으로 보내지 않는다. 원본 거래 내역 파일도 코드 저장소에 올리지 않도록 따로 보관한다.</p></section>
+    <section class="journal-section"><h2>두 번 세지 않기</h2><p>간편결제로 낸 돈은 결제 앱과 카드·계좌 양쪽에 같은 금액으로 두 번 찍힌다. 하루 이내·같은 금액인 내역을 1:1로 짝지어 한 번만 세고, 카드 대금이나 내 계좌 사이 이체, 적금 납입은 지출이 아니라 이동으로 나눴다. 같은 파일을 다시 넣어도 이미 있는 내역은 건너뛴다.</p></section>
+    <section class="journal-section"><h2>첫 버전에 들어간 것</h2><p>가게 이름으로 자동 분류하고 직접 고친 분류는 기억한다. 항목별 월 예산과 사용액, 지난달과 비교하는 월간 리포트, 날짜 칸마다 그날 내역이 보이는 달력, 12개월 수입·지출 추이를 넣었다. 숙박비·구독료처럼 나눠 내는 돈은 인원수로 1/N을 계산해 정산하고, 다음 달 출금 예정과 예상 잔액, 저축 목표 진행률도 볼 수 있다.</p></section>
+    <section class="journal-section"><h2>다음 차례</h2><p>매달 직접 쓰면서 불편한 곳을 고쳐 나간다. 홈·달력·자산 현황 화면을 다듬는 중이다.</p></section>
+    <div class="end-links"><a data-journal-index href="index.html">← 다른 개발일지</a></div>
+  </article></main>
+  <footer>oddz · 심심하면 만들어요.</footer>
+</body>
+</html>

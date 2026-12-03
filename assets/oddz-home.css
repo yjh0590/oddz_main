@@ -127,3 +127,25 @@ body > footer{max-width:var(--home-max);margin-inline:auto}
 @media (prefers-reduced-motion:reduce){
   #work .oddz-catalog .oddz-project-card>.oddz-project-icon{transition:none}
 }
+
+/* ---------- 목록이 너무 길지 않게: 넓은 화면 3열(시작 전은 4열), 소개는 두 줄, 휴대폰 2열 ---------- */
+html[data-oddz-theme] #work .oddz-catalog .oddz-project-card .oddz-project-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html[data-oddz-theme] #work .oddz-catalog .oddz-project-card .oddz-project-lower{padding-top:10px}
+@media (min-width:1000px){
+  html[data-oddz-theme] #work .oddz-catalog .oddz-stage-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-stage:is([data-stage="plan"],[data-stage="next"],[data-stage="someday"]) .oddz-stage-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card.entry{grid-template-columns:46px minmax(0,1fr);column-gap:14px}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card>.oddz-project-icon{width:46px;height:46px}
+}
+/* 휴대폰: 두 줄로, 아이콘은 위에 */
+@media (max-width:760px){
+  html[data-oddz-theme] #work .oddz-catalog .oddz-stage-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card.entry{grid-template-columns:minmax(0,1fr);row-gap:8px;padding:14px}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card>.oddz-project-icon{width:36px;height:36px}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card.has-icon .oddz-project-main{grid-column:1;grid-row:2}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card .entry-meta{padding-right:0}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card h3{font-size:.98rem}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card .oddz-project-desc{font-size:.8rem;line-height:1.5}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card .project-action{padding:5px 9px;font-size:.74rem}
+  html[data-oddz-theme] #work .oddz-catalog .oddz-project-card>:is(.entry-no,.part-tag,.gem-tag,.rune-tag,.bubble-tag,.roman-tag){top:12px;right:10px;scale:.85;transform-origin:top right}
+}
