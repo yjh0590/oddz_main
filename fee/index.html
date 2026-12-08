@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src blob:; connect-src 'self' data: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>우리 집 관리비</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>우리 집 관리비</h1>
+      <p class="sub">관리비를 기록하고, 월별 흐름을 한눈에.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main class="layout">
+    <section class="card form-card" aria-labelledby="form-title">
+      <h2 id="form-title">월별 입력</h2>
+      <div class="scan">
+        <button type="button" id="scan-button" class="ghost">고지서 사진 스캔</button>
+        <input type="file" id="scan-file" accept="image/*" hidden />
+        <p id="scan-status" class="hint" role="status" hidden></p>
+        <div id="scan-review" hidden>
+          <img id="scan-preview" alt="선택한 고지서 사진" hidden />
+          <label class="field">
+            <span>반영할 청구 월</span>
+            <input type="month" id="scan-month" required />
+          </label>
+          <ul id="scan-items"></ul>
+          <details id="scan-text-panel" hidden>
+            <summary>인식한 원문</summary>
+            <pre id="scan-text"></pre>
+          </details>
+          <div class="actions">
+            <button type="button" id="scan-apply" class="primary">입력란에 반영</button>
+            <button type="button" id="scan-close" class="ghost">닫기</button>
+          </div>
+        </div>
+      </div>
+      <form id="fee-form" autocomplete="off">
+        <label class="field">
+          <span>청구 월</span>
+          <input type="month" id="month" required />
+        </label>
+        <div id="items" class="items"></div>
+        <div class="add-item">
+          <input type="text" id="new-cat" placeholder="항목 추가 (예: 인터넷)" maxlength="20" />
+          <button type="button" id="add-cat" class="ghost">추가</button>
+        </div>
+        <label class="field">
+          <span>메모</span>
+          <input type="text" id="memo" maxlength="100" placeholder="예: 난방 많이 씀" />
+        </label>
+        <label class="check">
+          <input type="checkbox" id="paid" /> 납부 완료
+        </label>
+        <div class="form-total">합계 <strong id="form-total">0원</strong></div>
+        <div class="actions">
+          <button type="submit" class="primary">저장</button>
+          <button type="button" id="delete" class="danger" hidden>이 달 삭제</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card chart-card" aria-labelledby="chart-title">
+      <div class="card-head">
+        <h2 id="chart-title">최근 12개월</h2>
+        <span class="hint">막대를 누르면 그 달을 엽니다</span>
+      </div>
+      <div id="chart" class="chart"></div>
+    </section>
+
+    <section class="card compare-card" aria-labelledby="compare-title">
+      <h2 id="compare-title">항목별 전월 비교</h2>
+      <div id="compare"></div>
+    </section>
+
+    <section class="card list-card" aria-labelledby="list-title">
+      <div class="card-head">
+        <h2 id="list-title">전체 기록</h2>
+        <div class="tools">
+          <button type="button" id="export-json" class="ghost">백업(JSON)</button>
+          <label class="ghost file-btn">복원<input type="file" id="import-json" accept="application/json,.json" hidden /></label>
+          <button type="button" id="export-csv" class="ghost">CSV</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <footer class="foot">데이터는 이 브라우저(localStorage)에만 저장됩니다. 가끔 백업(JSON)을 받아두세요.</footer>
+
+  <script src="calc.js"></script>
+  <script src="scan.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
