@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="뒤섞인 파일 이름을 미리 보고 한꺼번에 바꾸는 Windows 앱을 만들었다.">
+  <title>이름표 · 개발일지 · oddz</title>
+  <script src="../assets/project-theme.js?v=20261112"></script>
+  <link rel="stylesheet" href="../assets/project-detail.css?v=20261203-sub">
+  <link rel="stylesheet" href="journal.css?v=20261203">
+  <script defer src="journal.js?v=20261203"></script>
+</head>
+<body>
+  <header><a class="wordmark" data-home-link="top" href="../index.html">odd<span>z</span></a><nav><a data-home-link="work" href="../index.html#work">프로젝트</a> <a data-journal-index href="../journal/">개발일지</a></nav></header>
+  <main><article class="journal-article">
+    <header class="journal-intro">
+      <span class="eyebrow">PJ 49 · Windows App · v1.0.0</span>
+      <div class="project-title"><img src="../assets/icons/pj-49.png" width="72" height="72" alt=""><h1>이름표 · 파일 이름 정리</h1></div>
+      <p class="lead">뒤섞인 파일 이름을 한 번에 가지런히</p>
+      <p class="article-date"><time datetime="2026-12-13">2026.12.13</time></p>
+    </header>
+    <section class="journal-section"><h2>바꾸기 전에 보여 주기</h2><p>이름을 한꺼번에 바꾸는 일은 한 번 틀리면 수백 개가 같이 틀린다. 그래서 지금 이름과 바뀔 이름을 나란히 놓고 달라지는 글자를 표시했다. 겹치는 이름이 있으면 실행을 막고, 중간에 실패하면 전부 원래대로 돌리며, 끝난 뒤에도 되돌릴 수 있게 기록을 남겼다.</p></section>
+    <section class="journal-section"><h2>브라우저 화면에서 독립된 창으로</h2><p>처음에는 내 PC에 작은 서버를 띄우고 브라우저로 화면을 보여 줬다. 서버가 먼저 꺼지면 “연결을 거부했습니다”만 남는 문제가 생겨, 서버와 브라우저를 빼고 Python에 들어 있는 tkinter 창으로 다시 만들었다.</p></section>
+    <section class="journal-section"><h2>사진은 숫자, 동영상은 문자</h2><p>사진과 동영상에 같은 번호를 이어 매기니 한데 뭉쳐 보였다. 사진은 001, 동영상은 A로 따로 세고 폴더마다 처음부터 시작하게 했다.</p></section>
+    <section class="journal-section"><h2>둥근 모서리가 만든 버벅임</h2><p>둥근 화면을 만들려고 작은 그림을 늘려 썼더니 창 크기를 바꿀 때마다 멈칫했다. 4픽셀짜리 가운데를 수만 번 나눠 그리던 게 원인이었고, 그림을 크게 만들어 시험에서 4.8초 걸리던 크기 조절을 0.19초로 줄였다.</p></section>
+    <div class="end-links"><a data-journal-index href="index.html">← 다른 개발일지</a> <a class="button" href="../projects/nametag.html">설치 방법 보기 ↗</a></div>
+  </article></main>
+  <footer>oddz · 심심하면 만들어요.</footer>
+</body>
+</html>

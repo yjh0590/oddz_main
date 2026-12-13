@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261203';
+window.ODDZ_ASSET_VERSION = '20261213';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -1106,6 +1106,34 @@ window.ODDZ_PROJECTS = Object.freeze([
     "dateBasis": "저장소 첫 커밋",
     "app": "/ring/",
     "appLabel": "반지 만들러 가기"
+  },
+  {
+    "id": "pj-49",
+    "no": "PJ 49",
+    "icon": "/assets/icons/pj-49.png",
+    "tile": [
+      "#9685ff",
+      "#5c4ad6"
+    ],
+    "shot": "/assets/shots/pj-49.jpg",
+    "stage": "done",
+    "type": "Windows App",
+    "name": "이름표 · 파일 이름 정리",
+    "desc": "폴더 안의 사진·동영상과 파일 이름을 미리 보면서 한꺼번에 정리하는 Windows 앱.",
+    "feat": "폴더별 일괄 정리(사진은 날짜_번호, 동영상은 날짜_문자), 바꾸기 전 미리보기, 되돌리기, 작업 기록",
+    "current": "첫 버전 완성 · ZIP 배포",
+    "next": "추후 업데이트",
+    "tags": [
+      "파일",
+      "정리",
+      "Python"
+    ],
+    "url": "/projects/nametag.html",
+    "link": "프로젝트 보기",
+    "date": "2026.12.13",
+    "dateBasis": "저장소 첫 커밋",
+    "app": "/downloads/nametag-v1.0.0.zip",
+    "appLabel": "ZIP 받기"
   }
 ]);
 
