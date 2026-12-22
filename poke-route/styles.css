@@ -153,7 +153,12 @@ dialog::backdrop { background: #070e16c9; backdrop-filter: blur(5px); }
 .icon-button { border: 1px solid #3c535e; border-radius: 8px; background: #1e2c35; display: grid; place-items: center; min-width: 38px; min-height: 38px; }
 .dialog-photo { width: 100%; max-height: 300px; object-fit: contain; border-radius: 9px; background: #101a22; display: block; }
 .dialog-design { padding: 12px; filter: grayscale(1); }
-.detail-meta { line-height: 1.6; color: #c2d1d8; margin: 12px 0; font-size: 13px; }
+.detail-meta { display: grid; gap: 9px; line-height: 1.6; color: #c2d1d8; margin: 12px 0; font-size: 13px; }
+.detail-meta > div { display: grid; grid-template-columns: 78px 1fr; gap: 8px; }
+.detail-meta dt { color: var(--mint); font-weight: 700; }
+.detail-meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.detail-meta .address-ja { color: var(--muted); font-size: 12px; }
+.visit-source { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
 .detail-meta strong { color: var(--ink); }
 .detail-meta .memo { white-space: pre-wrap; overflow-wrap: anywhere; }
 .dialog-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }

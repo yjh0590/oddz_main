@@ -176,10 +176,12 @@ function showEntry(entry) {
   showDialog('<div class="dialog-body">' + dialogHeading(city + ' 맨홀', entry.number + ' · ' + region.name) +
     (record ? '<img class="dialog-photo" src="' + photoUrls.get(entry.id) + '" alt="내가 등록한 ' + city + ' 맨홀 사진">'
       : '<img class="dialog-photo dialog-design" src="' + lidImage(entry) + '" alt="' + city + ' 맨홀 공식 디자인">') +
-    '<div class="detail-meta"><strong>' + escapeHtml(entry.place) + '</strong><br>' +
-    escapeHtml([...new Set([entry.japanese, entry.landmark])].join(' ')) +
-    '<br>' + escapeHtml(entry.pokemon) + (entry.planned ? '<br>설치 예정 · 방문 전 최신 공지를 확인하세요.' : '') +
-    (record ? '<br>등록일 <time></time><p class="memo"></p>' : '') + '</div>' +
+    '<dl class="detail-meta"><div><dt>설치 장소</dt><dd><strong>' + escapeHtml(entry.place) + '</strong><br>' +
+    escapeHtml(entry.addressKo) + '<br><span class="address-ja" lang="ja">' + escapeHtml(entry.addressJa) + '</span></dd></div>' +
+    '<div><dt>등장 포켓몬</dt><dd>' + escapeHtml(entry.pokemon) + '</dd></div>' +
+    (entry.visitNote ? '<div><dt>방문 안내</dt><dd>' + escapeHtml(entry.visitNote) +
+      (entry.visitSource ? '<br><a class="visit-source" href="' + entry.visitSource + '" target="_blank" rel="noopener">현지 공지 보기</a>' : '') + '</dd></div>' : '') +
+    (record ? '<div><dt>내 기록</dt><dd><time></time><p class="memo"></p></dd></div>' : '') + '</dl>' +
     '<div class="dialog-actions"><a class="button button-outline" href="' + entry.map + '" target="_blank" rel="noopener">' + icon('pin') + ' 지도에서 찾기</a>' +
     '<a class="button button-outline" href="' + entry.official + '" target="_blank" rel="noopener">공식 맨홀 보기 ' + icon('external') + '</a></div>' +
     '<div class="dialog-actions"><button class="button button-primary" type="button" data-add="' + entry.id + '">' +
