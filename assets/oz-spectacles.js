@@ -18,7 +18,7 @@
     'pj-05': { note: '쓰던 일기 앱의 제한이 답답해서, 내가 쓰고 싶은 방식대로 직접 만들었다.', links: [journal('diary')] },
     'pj-06': { note: '카메라로 실제 손과 물체의 움직임을 따라가 보려던 실험에서 시작했다.', links: [journal('bottle')] },
     'pj-08': { note: '처음에는 마우스 좌표와 화면 인식으로 다음 강의를 누르는 스크립트였다.', links: [{ label: '그 스크립트 이야기', href: '../journal/lms-script.html?theme=oz' }, journal('todays-lecture')] },
-    'pj-09': { note: '낙서 캐릭터와 둥근 탁자 시점으로 만드는 중.', links: [journal('random-games')] },
+    'pj-09': { note: '딸기 게임의 네 박자를 익히고 MT 원탁에서 내 차례를 기다려 보세요.', links: [journal('random-games')] },
     'pj-11': { note: '‘왼쪽 문’ 안내를 실제 화살표로 바꾸려다 위치와 데이터의 한계를 만났다.', links: [journal('subway')] },
     'pj-12': { note: '부처별 HWPX 문서 수백 개를 사업별로 나누던 일에서 나왔다.', links: [journal('macro')] },
     'pj-15': { note: '강의 영상을 MP3로 바꾸고 대본을 공부 자료로 만들던 반복 작업을 한 흐름으로 묶었다.', links: [journal('transcript-guide'), source('lecture-video-transcript-guide')] },
