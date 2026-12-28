@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261228-mt';
+window.ODDZ_ASSET_VERSION = '20261228-gomdi';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -192,17 +192,17 @@ window.ODDZ_PROJECTS = Object.freeze([
     "id": "pj-09",
     "no": "PJ 09",
     "icon": "/assets/icons/pj-09.png",
-    "tile": ["#ff9ec4","#e04a8c"],
+    "tile": ["#ffe5a1","#ff856c"],
     "shot": "/assets/shots/pj-09.jpg",
     "shots": ["/assets/shots/pj-09-mt.png"],
     "stage": "doing",
     "type": "Web Game",
-    "name": "랜덤게임 모음집",
+    "name": "술게임 연습실",
     "desc": "MT 가기 전 딸기 게임부터 한 박자씩 연습하고, 토리·곰디·나비와 술게임 29종에 도전해 보세요.",
     "feat": "도입부 구간 반복, 손동작 시범, 박자별 탭 피드백",
     "current": "2026.12.28 · 리듬 게임 4종에 연습 모드를 넣고 실전 원탁을 개편했습니다.",
     "next": "모임마다 다른 도입부 가락과 규칙을 확인하고 지목 게임 연습을 추가할 예정입니다.",
-    "tags": ["술게임", "MT", "리듬", "미니게임", "웹"],
+    "tags": ["술게임", "랜덤게임", "MT", "리듬", "미니게임", "웹"],
     "url": "/projects/random-game.html",
     "link": "게임 하기",
     "date": "2026.07.30",
@@ -1068,7 +1068,7 @@ window.ODDZ_PROJECTS = Object.freeze([
     "type": "Mobile · 계획",
     "name": "ODDZ 앱 출시 준비",
     "desc": "oddz.click의 웹 작품 가운데 앱으로 만들 것을 골라 iOS·Android로 옮기는 계획.",
-    "feat": "먼저 검토할 후보: 반려 페이지 키우기·바람숲·컴활 실기 도우미·랜덤게임 모음집",
+    "feat": "먼저 검토할 후보: 반려 페이지 키우기·바람숲·컴활 실기 도우미·술게임 연습실",
     "current": "후보와 다음 작업 정리",
     "next": "먼저 출시해 볼 앱 한 개 고르기",
     "tags": [

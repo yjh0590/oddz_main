@@ -64,7 +64,7 @@
 
 | 폴더 | 카드 | 원본 저장소 | 복사하는 파일 |
 | --- | --- | --- | --- |
-| `random-game/` | PJ 09 랜덤게임 모음집 | random-game | `index.html`, `css/`, `js/`, `sounds/` (Electron 파일·`games/` 메모 제외) |
+| `random-game/` | PJ 09 술게임 연습실 | random-game | `index.html`, `css/`, `js/`, `sounds/` (Electron 파일·`games/` 메모 제외) |
 | `companion/` | PJ 19 반려 페이지 키우기 | companion_page | `public/` 안의 파일 |
 | `poke-route/` | PJ 50 로토무 맨홀 도감 | poke-manhole- | `public/` 안의 파일 |
 | `skills-ranking/` | PJ 51 스킬 순위표 | antigravity-IDE-settings(비공개) | `skills-ranking/index.html`(복사 후 CSP·oddz 링크 추가) |
