@@ -67,6 +67,7 @@
 | `random-game/` | PJ 09 랜덤게임 모음집 | random-game | `index.html`, `css/`, `js/`, `sounds/` (Electron 파일·`games/` 메모 제외) |
 | `companion/` | PJ 19 반려 페이지 키우기 | companion_page | `public/` 안의 파일 |
 | `poke-route/` | PJ 50 로토무 맨홀 도감 | poke-manhole- | `public/` 안의 파일 |
+| `skills-ranking/` | PJ 51 스킬 순위표 | antigravity-IDE-settings(비공개) | `skills-ranking/index.html`(복사 후 CSP·oddz 링크 추가) |
 | `baramsup/` | PJ 30 바람숲 | rant-myself | `index.html`, `app.js`, `evidence.js`, `*.css` |
 | `fee/` | 카드 없음(개인용) | maintenance-fee-tracker | `index.html`, `style.css`, `app.js`, `calc.js`, `scan.js`, `manifest.webmanifest`, `*.png` |
 

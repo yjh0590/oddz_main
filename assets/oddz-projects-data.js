@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261223b';
+window.ODDZ_ASSET_VERSION = '20261228';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -1162,6 +1162,26 @@ window.ODDZ_PROJECTS = Object.freeze([
     "dateBasis": "저장소 첫 커밋",
     "app": "/poke-route/",
     "appLabel": "도감 열기"
+  },
+  {
+    "id": "pj-51",
+    "no": "PJ 51",
+    "icon": "/assets/icons/pj-51.png",
+    "tile": ["#8ea2ff","#3a3f96"],
+    "stage": "done",
+    "type": "Web",
+    "name": "스킬 순위표",
+    "desc": "GitHub에서 인기 있는 에이전트 스킬을 누적 별, 새 저장소, 주간 증가로 나눠 모은 페이지.",
+    "feat": "세 가지 순위와 설치 중인 스킬 표시, GitHub 바로 가기",
+    "current": "2026.12.28 기준 첫 버전",
+    "next": "수치를 다시 조회해 갱신",
+    "tags": ["스킬","GitHub","AI"],
+    "url": "/journal/skills-ranking.html",
+    "link": "개발일지",
+    "date": "2026.12.28",
+    "dateBasis": "저장소 첫 커밋",
+    "app": "/skills-ranking/",
+    "appLabel": "순위 보기"
   }
 ]);
 
