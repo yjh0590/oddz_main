@@ -24,7 +24,8 @@
 ## 수정할 때 확인할 것
 
 - **프로젝트 추가·변경**: `assets/oddz-projects-data.js`만 고치면 모든 테마(홈 18개)에 함께 반영됩니다. 소개 페이지가 없는 카드는 `url`에 개발일지(`/journal/…`)를 연결합니다. 아이콘은 `assets/icons/pj-번호.png`로 넣고 데이터의 `icon`에 경로를 적으세요. 새 페이지를 만들면 `sitemap.xml`에도 추가하세요.
-- **홈 공통 레이아웃(`assets/oddz-home.css`, `assets/oddz-home-board.js`, `assets/home-motion.js`)**: 오즈·종이 공작을 뺀 열두 홈이 함께 씁니다. 히어로 옆 "작업 현황판"(단계별 개수·최근 완성 3개·진행 중)은 프로젝트 데이터로 그려지고, `home-motion.js`는 커서 위치(`--mx`/`--my`), 스크롤 위치(`--scroll`), 카드 등장 효과를 넘깁니다. 테마별 글꼴·배경·카드·움직임은 각 홈 파일의 `<style id="home-skin">`에 있습니다. 오즈·종이 공작은 이 파일들을 쓰지 않습니다.
+- **홈 첫 화면**은 18개 테마가 `assets/home-scenes.js`, `assets/home-scenes.css`, `assets/home-art/`를 공유합니다. 기본은 탐색이며 `?view=feature`로 전시, `?view=collect`로 수집을 엽니다. 담은 작품은 탭을 닫을 때까지 유지됩니다. 테마별 추천작을 바꿀 때는 JS의 `worlds` 목록에 실행 주소, 상세 주소, `assets/shots/pj-번호.jpg`가 있는 프로젝트 5개를 지정하세요.
+- **리뉴얼 이전 홈**은 Git 태그 `backup/home-before-renewal-20261230`에 보관했습니다. 별도 경로에서 검토하려면 `git worktree add --detach ../oddz-before-renewal backup/home-before-renewal-20261230`을 사용하세요. 운영 복구는 리뉴얼 커밋만 `git revert`로 되돌린 후 검증하고 푸시하면 됩니다.
 - **테마 이름과 파일**: 메뉴 이름은 반딧불 채집 노트(`index.html`, 코드 이름 sparkle), 톱니바퀴 공장(`machine`), 폭포 던전(`game-water`), 노을 모험가 길드(`game-sunset`), 비눗방울 극장(`bubbles`), 올림포스 신전(`olympus`), 물방울 수면(`ripple`), 먹물 화선지(`ink`), 김 서린 창(`fog`), 사막 모래언덕(`sand`), 자석 실험대(`magnet`), 바람 부는 깃발(`cloth`)입니다. 이름을 바꿀 때는 모든 홈의 테마 메뉴와 `oz.html` 메뉴, 각 테마의 `<title>`을 함께 고치세요.
 - **테마별 모습**: 반딧불 채집 노트(초승달·갈대·표본 꼬리표), 톱니바퀴 공장(톱니·컨베이어·LED 강판), 폭포 던전(픽셀 아이템 창·CLEAR 표시·픽셀 물결), 노을 모험가 길드(양피지 의뢰서·밀랍 봉인·스크롤하면 지는 해), 비눗방울 극장(벨벳 막·조명·무지갯빛 막 카드), 올림포스 신전(재스퍼웨어 신전 현황판·메안더 띠·로마 숫자 번호), 물방울 수면(물 표면 시뮬레이션 `assets/ripple-water.js`: 바닥 빛 무늬가 물결에 굴절되고, 수면을 누르면 물방울이 튀며 가까운 카드·버튼이 물결이 닿는 순서대로 떨림. 리퀴드 글라스 버튼과 판).
 - **장면형 홈**: 영화관·놀이공원·서커스·원소 세계는 `assets/scene-themes.css`에서 색과 장면을 관리합니다. 영화관은 스크린과 좌석·매점, 놀이공원은 대관람차와 토끼 마스코트, 서커스는 줄무늬 천막과 카드·삐에로, 원소 세계는 선택한 원소에 따라 바뀌는 풍경을 그립니다.
