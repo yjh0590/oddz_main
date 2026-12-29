@@ -1,0 +1,40 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="description" content="그림과 음성 안내에 맞춰 4분 얼굴 운동을 따라 하거나 나만의 괄사 마사지 루틴을 만들어 보세요.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>얼굴 운동과 괄사 마사지 · Gua Sha</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="../" aria-label="oddz 홈으로"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path fill="#f18471" d="M6 17C1 5 16 0 23 9Q26 13 30 9C41 0 50 13 41 25L25 42Q17 48 13 37Z"/><path d="M11 13Q10 15 13 21" stroke="#ffded2" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Gua Sha</a>
+  <button id="voice" aria-pressed="true"><i data-icon="sound"></i>음성 안내<span class="switch"></span></button>
+  <button id="library"><i data-icon="bookmark"></i>내 루틴</button>
+</nav></header>
+<main>
+  <div class="heading"><h1 id="title"></h1><div class="meta"><i data-icon="clock"></i><span id="total"></span><span id="count"></span></div></div>
+  <div class="layout">
+    <section id="player" aria-label="마사지 타이머">
+      <div class="bar"><span id="stage"></span><button id="reset" aria-label="처음부터" title="처음부터"><i data-icon="reset"></i></button><button id="expand" aria-label="크게 보기"><i data-icon="expand"></i></button></div>
+      <div id="art" aria-hidden="true"></div>
+      <h2 id="movement"></h2>
+      <p id="guide"></p>
+      <div id="time" role="timer"></div>
+      <div id="track"></div>
+      <div class="controls"><button id="prev" aria-label="이전 동작"><i data-icon="prev"></i></button><button id="play"></button><button id="next" aria-label="다음 동작"><i data-icon="next"></i></button></div>
+    </section>
+    <section class="queue">
+      <div class="row"><h2>동작 순서</h2><button id="edit"><i data-icon="edit"></i>편집</button></div>
+      <div id="steps"></div>
+      <button id="add"><i data-icon="plus"></i>동작 추가</button>
+    </section>
+  </div>
+  <p id="notice" role="status"></p>
+</main>
+<dialog id="modal"><div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="닫기"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+</body>
+</html>

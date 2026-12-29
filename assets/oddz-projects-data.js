@@ -444,19 +444,22 @@ window.ODDZ_PROJECTS = Object.freeze([
     "no": "PJ 21",
     "icon": "/assets/icons/pj-21.png",
     "tile": ["#e0b3ff","#9b5de5"],
-    "stage": "someday",
+    "stage": "done",
     "type": "Routine Utility",
     "name": "나만의 괄사·마사지 타이머",
-    "desc": "마사지 동작과 시간을 나만의 루틴으로 묶고 따라 하는 타이머.",
+    "desc": "그림과 음성 안내로 4분 얼굴 운동을 따라 하고, 내 마사지 순서와 시간을 저장하는 타이머.",
     "feat": "동작·시간 편집, 타이머, 음성 안내",
-    "current": "유튜브 영상 분석 기능까지 포함해 기획 구상 중",
-    "next": "AI 영상 분석에 앞서 수동 루틴 타이머 구현",
+    "current": "얼굴 운동 16단계와 세안 괄사 루틴 공개",
+    "next": "영상에서 동작과 시간 추출",
     "tags": [
       "타이머",
       "루틴"
     ],
-    "date": "2026.10.23",
-    "dateBasis": "아이디어 제안"
+    "date": "2026.12.29",
+    "dateBasis": "웹 공개",
+    "app": "/gua-sha/",
+    "appLabel": "타이머 열기",
+    "url": "/gua-sha/"
   },
   {
     "id": "pj-22",
