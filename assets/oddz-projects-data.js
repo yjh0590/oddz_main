@@ -259,7 +259,7 @@ window.ODDZ_PROJECTS = Object.freeze([
     "link": "앱 열기",
     "date": "2026.08.12",
     "dateBasis": "개발일지",
-    "app": "https://yjh0590.github.io/Where-should-I-go-Subway-version/",
+    "app": "https://subway.oddz.click/",
     "appLabel": "앱 열기"
   },
   {
