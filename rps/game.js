@@ -1,6 +1,6 @@
 'use strict';
-// 서버 주소. 비어 있으면 이 브라우저 안에서만 번갈아 하는 방식으로 돈다.
-const API = '';
+// 서버 주소(server/ 배포 결과). 비우면 이 브라우저 안에서만 번갈아 하는 방식으로 돈다.
+const API = 'https://rps-chain.ipasssony1234.workers.dev';
 const NAME = { s: '가위', r: '바위', p: '보' }, BEATS = { r: 's', s: 'p', p: 'r' };
 
 // 연쇄 규칙: 도전자가 이기면 남는 손이 바뀌고(1승), 지면 남은 손의 연승 +1, 비기면 그대로.
