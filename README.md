@@ -70,6 +70,7 @@
 | `poke-route/` | PJ 50 로토무 맨홀 도감 | poke-manhole- | `public/` 안의 파일 |
 | `skills-ranking/` | PJ 51 스킬 순위표 | antigravity-IDE-settings(비공개) | `skills-ranking/index.html`(복사 후 CSP·oddz 링크 추가) |
 | `baramsup/` | PJ 30 바람숲 | rant-myself | `index.html`, `app.js`, `evidence.js`, `*.css` |
+| `dandan/` | PJ 14 단단 | dandan | `03. 단단 리뉴얼/web/dist/`에서 `data/`와 `.nojekyll`을 뺀 전부. `data/`(사전)는 dandan 저장소의 `gh-pages` 브랜치에서 받는다. |
 | `fee/` | 카드 없음(개인용) | maintenance-fee-tracker | `index.html`, `style.css`, `app.js`, `calc.js`, `scan.js`, `manifest.webmanifest`, `*.png` |
 
 PJ 11 내리는 문은 복사하지 않고 GitHub Pages(`yjh0590.github.io/Where-should-I-go-Subway-version/`)로 연결합니다. 실시간 도착정보 Worker가 `ALLOWED_ORIGINS`에 있는 출처만 받는데, 지금은 `https://oddz.click`이 없습니다. 옮기려면 Worker의 `wrangler.jsonc`에 추가해 다시 배포한 뒤 폴더로 복사하세요.

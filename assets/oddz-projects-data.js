@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261228-gomdi';
+window.ODDZ_ASSET_VERSION = '20261229-dandan';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -310,19 +310,26 @@ window.ODDZ_PROJECTS = Object.freeze([
     "no": "PJ 14",
     "icon": "/assets/icons/pj-14.png",
     "tile": ["#9fd0ff","#4d7fe8"],
-    "stage": "next",
-    "type": "Data · AI",
-    "name": "단단 · AI 어휘 사전",
-    "desc": "단어를 더 쉽고 깊이 이해하도록 돕는 AI 기반 어휘 탐색 서비스.",
-    "feat": "어휘 뜻·표현과 관련 정보를 찾아보는 사전 인터페이스",
-    "current": "아이디어 구상 단계",
-    "next": "검색·뜻·예시 중심의 최소 기능 정리",
+    "shot": "/assets/shots/pj-14.jpg",
+    "shots": ["/assets/shots/pj-14-2.jpg"],
+    "stage": "done",
+    "type": "Web App",
+    "name": "단단 · 국어사전",
+    "desc": "98만 단어를 초성·활용형·한자로 찾고 한 화면에 가득 띄우는 국어사전.",
+    "feat": "치는 대로 뜨는 검색, 이어진 말을 실로 묶는 풀이, 열 개씩 한 단이 되는 단어장",
+    "current": "웹 버전 공개",
+    "next": "추후 업데이트",
     "tags": [
+      "국어사전",
       "어휘",
-      "AI"
+      "웹"
     ],
-    "date": "2026.09.23 이전",
-    "dateBasis": "첫 확인 기록"
+    "url": "/projects/dandan.html",
+    "link": "프로젝트 보기",
+    "date": "2026.12.29",
+    "dateBasis": "웹 공개",
+    "app": "/dandan/",
+    "appLabel": "바로 열기"
   },
   {
     "id": "pj-15",
