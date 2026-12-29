@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연쇄 가위바위보 · oddz</title>
+<meta name="description" content="문방구 앞 게임기에서 왕좌의 손에 도전하는 연쇄 가위바위보. 이긴 손이 남아 다음 사람과 붙습니다.">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark}
+body{background:#1d1712;color:#fdf3d8;font-family:'Jua',sans-serif;text-align:center}
+main{width:min(100%,520px);margin:0 auto}
+.cab{position:relative;container-type:inline-size;aspect-ratio:934/1786;background:url(img/machine.jpg) center/cover}
+.marquee,.screen,.btn,.log,.lamp{position:absolute}
+.marquee{left:10%;top:7.6%;width:79.7%;height:8.8%;display:grid;place-items:center;font:400 8.6cqw/1 'Black Han Sans',sans-serif;color:#9c2318;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.screen{left:21.6%;top:24.3%;width:56%;height:23.1%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4cqw;overflow:hidden;background:#000}
+.screen::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),linear-gradient(160deg,rgba(255,255,255,.12),transparent 40%);box-shadow:inset 0 0 6cqw #000}
+.q{font:400 17cqw/1 'Black Han Sans',sans-serif;color:#ffd45a;text-shadow:0 0 4cqw #ff9d1e}
+.count{font:400 14cqw 'Black Han Sans',sans-serif;color:#ffd45a}
+.say{font:400 6.4cqw/1.25 'Black Han Sans',sans-serif;color:#ffd45a}
+.sub{font-size:3.8cqw}
+.vs{display:flex;justify-content:center;gap:5cqw;height:58%}
+figure{display:flex;flex-direction:column;align-items:center;height:100%;font-size:3.4cqw}
+.hand{height:calc(100% - 4.4cqw);width:auto;aspect-ratio:376/630;mix-blend-mode:screen}
+.hand.lose{filter:grayscale(1) brightness(.45)}
+.lamp{width:4cqw;height:4cqw;margin:-2cqw;border-radius:50%;pointer-events:none}
+.lamp.on{background:radial-gradient(circle,#fff8d0 0 25%,#ffc63a 45%,transparent 72%);mix-blend-mode:screen}
+.btn{top:52.6%;width:19%;height:9.6%;border:0;background:none;cursor:pointer;color:#fff;font:400 4.6cqw 'Jua',sans-serif;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 1px 3px #000,0 0 6px #000;border-radius:50%}
+.btn[data-h=s]{left:17.5%}.btn[data-h=r]{left:40.4%}.btn[data-h=p]{left:63.2%}
+.btn::before{content:'';position:absolute;left:14%;right:14%;top:14%;height:52%;border-radius:50%}
+.btn:hover:not(:disabled)::before{background:rgba(255,255,255,.2)}
+.btn:active:not(:disabled)::before{background:rgba(0,0,0,.35)}
+.btn:focus-visible{outline:3px solid #fff}
+.btn:disabled{cursor:default;opacity:.55}
+.log{left:12%;top:71.5%;width:43%;background:#f6efdc;color:#3b2a22;padding:2.4cqw 2cqw;font:700 3.9cqw/1.35 'Gaegu',cursive;transform:rotate(-2deg);box-shadow:1cqw 1.4cqw 2cqw rgba(0,0,0,.45);display:flex;flex-direction:column;text-align:left}
+.log b{font-size:4.8cqw;text-align:center}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 16px 20px}
+.bar button,.bar a{display:inline-flex;align-items:center;text-decoration:none;font:inherit;color:#3b2a22;background:#fdf3d8;border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+#next{position:absolute;left:50%;top:62.8%;transform:translateX(-50%) rotate(-1deg);white-space:nowrap;min-height:44px;padding:6px 28px;font:1.15rem 'Jua',sans-serif;color:#3b2a22;background:#f6c945;border:2px solid #3b2a22;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.5);cursor:pointer}
+[hidden]{display:none!important}
+@media (min-width:600px){main{width:min(520px,calc((100vh - 76px)*934/1786))}}
+</style>
+</head>
+<body>
+<main>
+  <div class="cab" id="cab">
+    <h1 class="marquee">연쇄 가위바위보</h1>
+    <div class="screen" id="screen" aria-live="polite"></div>
+    <button class="btn" data-h="s">가위</button>
+    <button class="btn" data-h="r">바위</button>
+    <button class="btn" data-h="p">보</button>
+    <div class="log" id="log"></div>
+    <button id="next" hidden>다음 사람</button>
+  </div>
+  <div class="bar">
+    <button id="reset">처음부터</button>
+    <button id="mute" aria-pressed="false">소리 끄기</button>
+    <a href="https://oddz.click/">oddz 홈</a>
+  </div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

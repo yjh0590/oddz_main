@@ -35,13 +35,13 @@ window.ODDZ_PROJECTS = Object.freeze([
     "no": "PJ 02",
     "icon": "/assets/icons/pj-02.png",
     "tile": ["#ffb36b","#f0682e"],
-    "stage": "next",
+    "stage": "doing",
     "type": "Web Game",
     "name": "연쇄 가위바위보",
-    "desc": "참가자들의 승패 결과가 연속적으로 이어지는 게임.",
-    "feat": "참가자·승패·라운드에 따른 결과 연결",
-    "current": "아이디어 구상 단계",
-    "next": "가장 단순한 한 판 규칙부터 프로토타입 만들기",
+    "desc": "이긴 손이 왕좌에 남아 다음 사람과 붙는 문방구 게임기 가위바위보.",
+    "feat": "왕좌의 손 도전·연승 기록",
+    "current": "한 기기에서 번갈아 하는 첫 버전 공개",
+    "next": "방문자끼리 왕좌를 공유하는 서버 연결",
     "tags": [
       "가위바위보",
       "캐주얼"
@@ -49,7 +49,9 @@ window.ODDZ_PROJECTS = Object.freeze([
     "url": "/journal/rock-paper-scissors.html",
     "link": "개발일지",
     "date": "2025.10.02",
-    "dateBasis": "아이디어 메모"
+    "dateBasis": "아이디어 메모",
+    "app": "/rps/",
+    "appLabel": "게임 하기"
   },
   {
     "id": "pj-03",
