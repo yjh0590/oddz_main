@@ -523,7 +523,7 @@ window.ODDZ_PROJECTS = Object.freeze([
     "link": "개발일지",
     "date": "2026.10.23",
     "dateBasis": "아이디어 제안 (첫 버전 2026.11.07~08)",
-    "app": "https://ticketing-practice-murex.vercel.app/",
+    "app": "https://ticket.oddz.click/",
     "appLabel": "연습하러 가기"
   },
   {
