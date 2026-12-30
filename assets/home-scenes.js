@@ -537,23 +537,15 @@
     '원소를 고르면 지도에서 해당 작품을 찾을 수 있어요.',
   ]
   zone.innerHTML = `<div class="composition"><div class="story"><div class="caption">${labels[k]}</div><h1></h1><p class="desc"></p><div class="interact"></div><div class="launch"></div></div><div class="visual"><div class="painting"></div></div></div><div class="selection" aria-live="polite"></div><div class="more"></div>`
-  document.title = w.name + ' · ' + ['탐색', '전시', '수집'][v] + ' | oddz'
-  const switcher = document.createElement('div')
-  switcher.className = 'home-views'
-  switcher.setAttribute('role', 'navigation')
-  switcher.setAttribute('aria-label', '작품 보기 방식')
-  views.forEach((view, i) => {
-    const a = document.createElement('a')
-    const url = new URL(location.href)
-    url.hash = ''
-    if (i === 0) url.searchParams.delete('view')
-    else url.searchParams.set('view', view)
-    a.href = url.href
-    a.textContent = ['탐색', '전시', '수집'][i]
-    if (i === v) a.setAttribute('aria-current', 'page')
-    switcher.append(a)
-  })
-  hero.before(switcher, zone)
+  document.title = w.name + ' | oddz'
+  hero.before(zone)
+  if (v !== 0) {
+    const back = document.createElement('a')
+    back.className = 'scene-back'
+    back.href = location.pathname
+    back.textContent = '← ' + w.name + '에서 놀기'
+    zone.prepend(back)
+  }
   hero.hidden = true
   const visual = $('#mix .visual'),
     painting = $('#mix .painting'),
@@ -561,6 +553,7 @@
     desc = $('#mix .desc'),
     selection = $('#mix .selection'),
     more = $('#mix .more')
+  const savedButton = document.createElement('button')
   $('#mix .interact').append(play)
   const actions = (p) =>
     `<a class="primary" target="_blank" rel="noopener" href="${link(p.app)}">${
@@ -590,7 +583,8 @@
       sessionStorage.setItem('oddz-selection', JSON.stringify([...saved]))
     } catch {}
     syncFavorite()
-    if (v === 2) deck()
+    if (v === 2 || more.closest('dialog[open]')) deck()
+    if (v === 0) savedButton.textContent = '★ 담은 작품 ' + saved.size
   }
 
   function deck() {
@@ -629,6 +623,37 @@
     )
   }
   if (v === 0) {
+    const tools = document.createElement('div')
+    tools.className = 'work-tools'
+    const previewButton = document.createElement('button')
+    previewButton.textContent = '화면 미리보기'
+    savedButton.textContent = '★ 담은 작품 ' + saved.size
+    const dialog = document.createElement('dialog')
+    dialog.className = 'work-dialog'
+    dialog.innerHTML = '<form method="dialog"><strong></strong><button aria-label="닫기">×</button></form><img alt="">'
+    tools.append(previewButton, savedButton)
+    selection.after(tools, dialog)
+    dialog.append(more)
+    const image = dialog.querySelector('img')
+    function openDialog(savedView) {
+      const project = items[Math.max(0, play.currentIndex())]
+      dialog.querySelector('strong').textContent = savedView ? '작품 보관함' : display(project)
+      image.hidden = savedView
+      more.hidden = !savedView
+      if (savedView) {
+        onlySaved = true
+        deck()
+      } else {
+        image.src = shot(project)
+        image.alt = display(project) + ' 화면'
+      }
+      dialog.showModal()
+    }
+    dialog.onclick = (event) => {
+      if (event.target.closest('a[href="#work"]')) dialog.close()
+    }
+    previewButton.onclick = () => openDialog(false)
+    savedButton.onclick = () => openDialog(true)
     title.innerText = w.title
     desc.textContent = text[k]
   } else if (v === 1) {
@@ -690,6 +715,9 @@
   play.addEventListener('selectwork', (e) => update(e.detail))
   update(Math.max(0, play.currentIndex()))
   directScene({ k, v, zone, visual, painting, play, items, shot, hero })
+  if (v === 0) {
+    window.oddzPlayground({ zone, visual, play, items, key, display, worlds })
+  }
 
   function directScene({ k, v, zone, visual, painting, play, items, shot, hero }) {
     const group = [0, 4, 5, 6, 7, 15].includes(k)
@@ -710,6 +738,7 @@
       if (buttons.length >= 5) buttons[i].click()
       else play.selectWork(i)
     }
+    play.choose = choose
     let select = choose
     let next = (step) => select((Math.max(0, play.currentIndex()) + step + items.length) % items.length)
     const map = v === 0 && group === 'games' && k !== 9
@@ -735,7 +764,7 @@
       play.addEventListener('selectwork', (e) => position(e.detail))
     }
     document.addEventListener('keydown', (event) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      if (zone.querySelector('dialog[open]') || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           event.target.closest('input, select, textarea, [contenteditable], details, #work, #contact')) return
       const bounds = zone.getBoundingClientRect()
       if (bounds.bottom <= 0 || bounds.top >= innerHeight) return
@@ -765,6 +794,7 @@
     const composition = q('.composition')
     composition.addEventListener('pointerdown', (event) => {
       swiped = false
+      if (event.target.closest('.playground, .play-tools, .mix-reward')) return
       if (!event.isPrimary || event.button || event.target.closest('.pad, input, label, canvas, a, .scene-nav, .speed, .wipe, .stroke, .dig')) return
       start = event
       if (event.target === visual || event.target.matches('.land')) event.target.setPointerCapture(event.pointerId)
@@ -783,6 +813,7 @@
       if (swiped && event.detail) event.stopImmediatePropagation()
     }, true)
     surface.addEventListener('click', (event) => {
+      if (event.target.closest('.playground, .play-tools, .mix-reward')) return
       if (!event.target.closest('button, input, label')) next(1)
       if (reduced || !event.detail || event.target.closest('.pad')) return
       const bounds = visual.getBoundingClientRect()
@@ -807,7 +838,7 @@
     const picture = document.createElement('div')
     picture.className = 'land'
     painting.replaceWith(picture)
-    if (!reduced) animateLandscape(picture)
+    if (!reduced && v !== 0) animateLandscape(picture)
     const native = v === 0 && hero.querySelector('.scene,.postcard')
     if (native) {
       if (k === 17) q('.interact').prepend(native.querySelector('fieldset'))
@@ -968,8 +999,10 @@
         move(index)
         inspect()
       }
+      play.selectPoint = select
       next = (step) => select(i + step)
       picture.addEventListener('click', (event) => {
+        if (event.target.closest('.playground')) return
         const bounds = picture.getBoundingClientRect()
         const distances = route.map(([x, y]) =>
           Math.hypot(event.clientX - bounds.left - bounds.width * x / 100,
@@ -980,6 +1013,11 @@
       ctrl.children[0].onclick = () => next(-1)
       ctrl.children[1].onclick = inspect
       ctrl.children[2].onclick = () => next(1)
+      play.resetMap = () => {
+        select(k === 17 ? 1 : 0)
+        visited.clear()
+        move(k === 17 ? 1 : 0)
+      }
       move(k === 17 ? 1 : 0)
       return
     }
@@ -1162,7 +1200,7 @@
       observer.observe(picture)
       let lastTrail = 0
       visual.addEventListener('pointermove', (event) => {
-        if (event.target.closest('.pad') || event.timeStamp - lastTrail < 45) return
+        if (event.target.closest('.pad, .playground') || event.timeStamp - lastTrail < 45) return
         lastTrail = event.timeStamp
         const bounds = picture.getBoundingClientRect()
         const x = (event.clientX - bounds.left) / bounds.width * 100
@@ -1347,6 +1385,12 @@
           refresh()
           play.selectWork(Math.max(0, Math.ceil(speed.value / 2) - 1))
         }
+      }
+      play.resetMachine = () => {
+        speed.value = 4
+        angle = 0
+        paused = reduced
+        refresh()
       }
       refresh()
       if (v === 0) {
