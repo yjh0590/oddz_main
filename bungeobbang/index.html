@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>겨울 붕어빵 노점</title>
+<meta name="claude:search" content="무쇠 틀에 반죽과 팥·슈크림을 넣어 붕어빵을 굽고 손님에게 파는 노점 경영 웹게임입니다. 반죽 양, 불 세기, 뒤집는 때에 따라 익은 색이 달라집니다. 요리 타이쿤, bungeoppang, taiyaki 게임.">
+<meta name="theme-color" content="#d9560b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="stall">
+  <header class="awning">
+    <h1>붕어빵</h1>
+    <dl class="hud">
+      <div><dt>날짜</dt><dd id="day">1일</dd></div>
+      <div><dt>남은 시간</dt><dd id="time">150초</dd></div>
+      <div><dt>가진 돈</dt><dd id="money">10,000원</dd></div>
+      <div><dt>평판</dt><dd id="rep">50</dd></div>
+    </dl>
+    <div class="sys">
+      <button type="button" id="mute" aria-pressed="false">소리 끄기</button>
+      <button type="button" id="pause">잠깐 쉬기</button>
+    </div>
+  </header>
+
+  <section class="street" aria-label="손님">
+    <ul id="customers"></ul>
+  </section>
+
+  <section class="rack" aria-label="진열대">
+    <ul id="rack"></ul>
+  </section>
+
+  <section class="griddle" aria-label="붕어빵 틀">
+    <p id="coach"></p>
+    <div id="moulds"></div>
+  </section>
+
+  <section id="event" role="group" aria-labelledby="event-who" aria-describedby="event-line" hidden>
+    <img id="event-face" src="assets/p-jinsang.webp" alt="">
+    <div class="says" aria-live="assertive">
+      <h2 id="event-who"></h2>
+      <p id="event-line"></p>
+    </div>
+    <span class="timer" aria-hidden="true"><b id="event-time"></b></span>
+    <div id="event-choices"></div>
+  </section>
+
+  <section id="raid" role="group" aria-labelledby="raid-title" hidden>
+    <img src="assets/p-officer.webp" alt="">
+    <div class="says" aria-live="assertive">
+      <h2 id="raid-title">단속이다! <span id="raid-left" aria-hidden="true"></span></h2>
+      <p id="raid-note"></p>
+    </div>
+    <span class="timer" aria-hidden="true"><b id="raid-time"></b></span>
+    <div class="steps">
+      <button type="button" data-step="gas" aria-pressed="false">가스 잠그기 (꾹)</button>
+      <button type="button" data-step="cover" aria-pressed="false">진열대 덮기 (꾹)</button>
+      <button type="button" data-step="tarp" aria-pressed="false">천막 내리기 (꾹)</button>
+      <button type="button" data-step="plead" class="plead">나가서 사정하기</button>
+    </div>
+  </section>
+
+  <div id="tarp" aria-hidden="true">
+    <img class="passer" src="assets/p-officer.webp" alt="">
+    <p role="status">천막 안에서 숨죽이는 중… 단속반이 지나가고 있어요</p>
+  </div>
+
+  <nav class="counter" aria-label="도구">
+    <div id="tools" role="group" aria-label="도구 고르기"></div>
+    <fieldset id="heat">
+      <legend>가스 불</legend>
+      <label><input type="radio" name="heat" value="0"><span>약불</span></label>
+      <label><input type="radio" name="heat" value="1" checked><span>중불</span></label>
+      <label><input type="radio" name="heat" value="2"><span>센불</span></label>
+    </fieldset>
+  </nav>
+  <p id="toast" role="status"></p>
+</main>
+
+<dialog id="intro" aria-labelledby="intro-title">
+  <h2 id="intro-title">겨울 붕어빵 노점</h2>
+  <p>해가 지면 장사 시작. 150초 동안 굽고 팔아요.<br>진상, 텃세, 단속도 옵니다. 고른 대응이 평판과 이웃 사이를 바꿔요.</p>
+  <ol>
+    <li><b>반죽</b>을 골라 틀을 꾹 눌러 붓기</li>
+    <li><b>팥</b>이나 <b>슈크림</b> 넣기</li>
+    <li><b>반죽</b>으로 한 번 더 덮기</li>
+    <li><b>뒤집개</b>로 닫고, 냄새가 노릇해지면 한 번 더 눌러 뒤집기</li>
+    <li>반대쪽도 노릇해지면 <b>꺼내기</b>, 그리고 손님을 눌러 건네기</li>
+  </ol>
+  <p class="keys">키보드: 숫자 1~5 도구, Tab 틀 이동, Space 사용</p>
+  <button type="button" class="big" id="start">장사 시작</button>
+</dialog>
+
+<dialog id="paused" aria-labelledby="paused-title">
+  <h2 id="paused-title">잠깐 쉬는 중</h2>
+  <p>불은 줄여 뒀어요. 붕어빵은 더 익지 않습니다.</p>
+  <button type="button" class="big" id="resume">다시 장사하기</button>
+</dialog>
+
+<dialog id="closing" aria-labelledby="closing-title">
+  <h2 id="closing-title" tabindex="-1" autofocus>오늘 장사 끝</h2>
+  <table id="receipt"></table>
+  <h3>장비 사기</h3>
+  <ul id="shop"></ul>
+  <button type="button" class="big" id="next">다음 날 장사하기</button>
+  <button type="button" class="plain" id="reset">처음부터 다시</button>
+</dialog>
+
+<script src="src/events.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/art.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>
