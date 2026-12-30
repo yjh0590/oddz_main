@@ -28,7 +28,7 @@ function toast(text) {
   toastTimer = setTimeout(() => $('toast').classList.remove('on'), 1400)
 }
 async function copy(text) {
-  await api.copy(text)
+  try { await api.copy(text) } catch { return toast('복사하지 못했습니다.') } // 앱 안에서 연 브라우저는 막기도 한다
   toast(`복사했습니다: ${text.length > 30 ? text.slice(0, 30) + '…' : text}`)
 }
 
@@ -55,7 +55,7 @@ const isSheaf = () => view === 'saved' && isDense() && !searched.trim() && $('ki
 const keyOf = (i) => (hits ? hits[i] : ids[i])
 
 let searching
-const runSearch = () => (searching = searchNow())
+const runSearch = () => (searching = begin().then(searchNow).catch(console.error)) // 웹에서 사전을 받지 못한 때는 web.js가 까닭을 화면에 적는다
 async function searchNow() {
   const mine = ++ticket
   pulled = null
@@ -464,7 +464,7 @@ let ready
 const begin = () => (ready ??= Promise.all([api.getDense(), api.lengths()]).then(([on, table]) => {
   lengths = table
   $('dense').setAttribute('aria-pressed', on)
-}))
+}).catch((e) => { ready = null; throw e })) // 다음에 다시 받는다
 function setView(name) {
   view = document.body.dataset.view = name
   $('knot').hidden = name !== 'knot'
@@ -476,7 +476,7 @@ function setView(name) {
   browse.classList.remove('open')
   if (name === 'knot') return knot.show()
   gathering = name === 'saved'
-  searching = begin().then(runSearch).catch(() => {}) // 웹에서 색인을 받지 못한 때. 까닭은 web.js가 화면에 적는다
+  runSearch()
   q.focus()
 }
 /** 유의어 화면에서 고른 말을 사전에서 찾는다. 이미 있는 말(exact)이면 풀이까지 연다. */

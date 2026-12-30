@@ -58,12 +58,12 @@ window.dandan = (() => {
     } catch (e) {
       console.error(e)
       failed = true
-      note.textContent = '사전을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고침하세요.'
+      note.textContent = '사전을 받지 못했습니다. 인터넷 연결을 확인하고 위의 사전을 다시 누르세요.'
       throw e
     }
   }
   let opening
-  const ready = () => (opening ??= open()) // 7MB라서 사전을 처음 쓸 때 받는다
+  const ready = () => (opening ??= open().catch((e) => { opening = null; throw e })) // 7MB라서 사전을 처음 쓸 때 받는다
 
   let originsComing // 한자·로마자는 처음 찾을 때 받는다
   const needOrigins = () => (originsComing ??= Promise.all([text('origins.bin'), bytes('origin_sense.bin')])

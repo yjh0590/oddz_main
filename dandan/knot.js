@@ -15,6 +15,7 @@ const knot = (() => {
       const b = el('button', { className: 'tie', onclick: () => open(w) }, el('b', {}, bare(w)), el('span', {}, WORDS[w].note))
       b.word = w
       b.known = known
+      if (known) b.title = '우리말샘에도 있는 관계'
       b.style.setProperty('--size', `${[34, 29, 27, 25, 24, 23][list.indexOf(item)]}px`)
       const curve = shown.length > 2 ? ((i - center) / center) ** 2 * 34 : 0 // 고리를 감싸듯 휜다
       b.style.transform = `translateX(${box === near ? curve : -curve}px)`
@@ -124,12 +125,15 @@ const knot = (() => {
   const choOf = (s) => [...s].map((c) => CHO[Math.floor((c.charCodeAt(0) - 0xac00) / 588)] ?? c).join('')
   function match(text) {
     const key = /^[ㄱ-ㅎ]+$/.test(text) ? (x) => choOf(bare(x)) : bare
-    return Object.keys(WORDS).filter((x) => key(x).includes(text)).sort((a, b) => key(a).indexOf(text) - key(b).indexOf(text)).slice(0, 7)
+    return Object.keys(WORDS).filter((x) => key(x).includes(text)).sort((a, b) => key(a).indexOf(text) - key(b).indexOf(text) || a.length - b.length).slice(0, 7) // 끝은 끝내다보다 앞
   }
-  function clear() { find.value = ''; hits.replaceChildren() }
+  let shown = ''
+  function clear() { find.value = shown = ''; hits.replaceChildren() }
   function go(word) { clear(); open(word) }
   function suggest() {
     const text = find.value.trim()
+    if (text === shown) return // 방향키로 목록에 들어갈 때 한글 조합이 끝나며 한 번 더 온다
+    shown = text
     if (!text) return hits.replaceChildren()
     const found = match(text)
     hits.replaceChildren(
@@ -142,7 +146,7 @@ const knot = (() => {
     const text = find.value.trim()
     if (!text) return
     const [first] = match(text)
-    if (first) return go(first)
+    if (first && (/^[ㄱ-ㅎ]+$/.test(text) || first.startsWith(text))) return go(first) // 물을 드물다로 잇지 않는다
     hits.replaceChildren(el('p', {}, '사전에서 찾고 있습니다.'))
     let known
     try { // 걸었다는 걸다와 걷다 둘 다 된다. 이어 둔 쪽을 고른다.
@@ -155,12 +159,21 @@ const knot = (() => {
     if (known) open(known)
     else lookUp(text)
   }
+  /** 바로 칠 수 있게 한다. 휴대폰에서는 자판이 화면을 가리므로 두지 않는다. */
+  const ready = () => { if (matchMedia('(hover: hover)').matches) find.focus() }
   /** 자료에 있는 낱말의 이름. 뜻이 나뉜 말은 첫째 뜻이다. */
   const has = (word) => (word in WORDS ? word : `${word}1` in WORDS ? `${word}1` : null)
 
   find.addEventListener('input', suggest)
   find.form.addEventListener('submit', (e) => { e.preventDefault(); submit() })
+  find.addEventListener('focus', () => { if (!hits.childElementCount) { shown = ''; suggest() } })
   document.addEventListener('click', (e) => { if (!find.form.contains(e.target)) hits.replaceChildren() })
+  find.form.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.code], stops = [find, ...hits.querySelectorAll('button')]
+    if (!step || stops.length < 2) return
+    e.preventDefault()
+    stops.at((stops.indexOf(document.activeElement) + step) % stops.length).focus()
+  })
   document.getElementById('take').addEventListener('click', () => copy(bare(now)))
   document.getElementById('keep').addEventListener('click', keep)
   document.getElementById('more').addEventListener('click', () => lookUp(bare(now), true))
@@ -176,18 +189,19 @@ const knot = (() => {
       trail = old.slice(0, -1)
       open(old.at(-1) ?? '기쁘다')
       document.fonts.ready.then(draw)
+      ready()
     },
     show() { // 다른 화면에서 저장을 바꾸고 돌아왔을 수 있다
       draw()
       const word = now
       api.isSaved(bare(word)).then((on) => showSaved(on, word))
-      if (matchMedia('(hover: hover)').matches) find.focus()
+      ready()
     },
     key(e) {
       if (e.ctrlKey && e.code === 'KeyF') { e.preventDefault(); find.focus(); find.select() }
       else if (e.ctrlKey && e.code === 'KeyD') { e.preventDefault(); if (!e.repeat) keep() }
       else if (e.altKey && e.code === 'ArrowLeft') { e.preventDefault(); if (trail.length > 1) open(trail.at(-2)) }
-      else if (e.key === 'Escape') clear()
+      else if (e.key === 'Escape' && (find.value || hits.childElementCount)) { clear(); find.focus() }
     },
   }
 })()
