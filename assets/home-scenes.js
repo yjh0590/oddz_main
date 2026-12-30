@@ -4,7 +4,7 @@
   const worlds = [
     {
       key: 'sparkle',
-      name: '반딧불 밤',
+      name: '반딧불이의 밤',
       title: '오늘 밤,\n무슨 빛을 담을까?',
       modes: ['glow', 'jar', 'sky'],
       projects: [30, 19, 43, 27, 14],
@@ -85,7 +85,7 @@
     {
       key: 'ripple',
       name: '맑은 물결',
-      title: '가만히,\n물 위에 띄우다.',
+      title: '조약돌 하나,\n번지는 물결',
       modes: ['skip', 'letter', 'pond'],
       projects: [30, 11, 19, 43, 5],
       accent: '#81f4ea',
@@ -125,7 +125,7 @@
     {
       key: 'magnet',
       name: '자기장',
-      title: '무엇이 서로\n끌어당길까?',
+      title: '자석에 끌려온\n다섯 가지 작품',
       modes: ['poles', 'pull', 'dial'],
       projects: [23, 25, 49, 8, 41],
       accent: '#b12339',
@@ -134,8 +134,8 @@
     },
     {
       key: 'cloth',
-      name: '바람 깃발',
-      title: '바람 좋은 날,\n하나씩 널어요.',
+      name: '바람과 깃발',
+      title: '바람에 펄럭이는\n다섯 개의 깃발',
       modes: ['line', 'dial', 'stitch'],
       projects: [41, 43, 26, 11, 30],
       accent: '#234784',
@@ -145,7 +145,7 @@
     {
       key: 'cinema',
       name: '영화관',
-      title: '불이 꺼지면, 상영 시작.',
+      title: '오늘의 작품을\n상영합니다',
       modes: ['film', 'seats', 'ticket'],
       projects: [26, 29, 27, 18, 28],
       accent: '#ffce79',
@@ -216,7 +216,7 @@
       machine: '기어 조절',
       magnet: '자기장 선명도',
       cloth: '바람 세기',
-      cinema: '반권 티켓',
+      cinema: '영화표',
       amusement: '입장권',
       circus: '공연 순서',
       ink: '한 획 그리기',
@@ -227,12 +227,16 @@
     function reveal(i) {
       current = (i + 5) % 5
       area.dispatchEvent(new CustomEvent('selectwork', { detail: current }))
-      pad.querySelectorAll('button').forEach((b, j) => b.classList.toggle('picked', j === current))
+      pad.querySelectorAll('[data-work]').forEach((b, j) => {
+        b.classList.toggle('picked', j === current)
+        b.setAttribute('aria-pressed', j === current)
+      })
     }
     function row(label, action = reveal) {
       items.forEach((p, i) => {
         const btn = document.createElement('button')
         btn.type = 'button'
+        btn.dataset.work = i
         btn.innerHTML = label(p, i)
         btn.setAttribute('aria-label', w.name + ' · ' + display(p))
         btn.style.setProperty('--n', i)
@@ -336,7 +340,7 @@
       case 'oracle':
       case 'blow':
         single(
-          type === 'ride' ? '◉　한 바퀴 돌리기' : type === 'oracle' ? '✧　신탁을 청하다' : '◌　방울 불기',
+          type === 'ride' ? '◉　한 바퀴 돌리기' : type === 'oracle' ? '✧　신탁 받기' : '◌　방울 불기',
           (b) => {
             reveal(random())
             if (type === 'blow' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
@@ -352,8 +356,9 @@
         break
       case 'poles':
         row((p) => icon(p))
-        single('N　⇄　S', () => {
+        single('N ⇄ S  극 바꾸기', (button) => {
           const reversed = pad.classList.toggle('reverse')
+          button.textContent = reversed ? 'S ⇄ N  극 바꾸기' : 'N ⇄ S  극 바꾸기'
           dispatchEvent(new CustomEvent('oddz:shelf-drag', { detail: { vel: reversed ? -1 : 1 } }))
           reveal(current + 1)
         })
@@ -362,7 +367,8 @@
         row(
           (p) => icon(p),
           (i, b) => {
-            b.style.transform = 'translateY(24px)'
+            pad.querySelectorAll('button').forEach((item) => item.style.transform = '')
+            b.style.transform = 'translateY(-8px)'
             reveal(i)
           }
         )
@@ -398,6 +404,12 @@
           marks = 0
         }
         reset()
+        area.addEventListener('selectwork', () => {
+          if (down) return
+          b.style.backgroundImage = 'url("' + shot(items[current]) + '")'
+          ctx.clearRect(0, 0, c.width, c.height)
+          marks = 8
+        })
         b.onpointerdown = (e) => {
           if (marks >= 8) reset()
           down = true
@@ -466,7 +478,7 @@
   if (k === 15) zone.style.setProperty('--tone', '#6840a1')
   const labels = [
     '반딧불 채집 노트',
-    '톱니 공방 · 출고대',
+    '톱니 공방',
     '폭포 던전 · 저장소',
     '노을 길드 · 의뢰서',
     '비눗방울 극장',
@@ -498,33 +510,34 @@
     '창가에 둔 편지',
     '발굴품 도감',
     '자석 보드',
-    '깃발 수집장',
+    '내가 모은 깃발',
     '모아 둔 영화표',
-    '자유이용권',
+    '놀이공원 티켓북',
     '공연 입장권',
     '원소 도감',
   ]
   const text = [
     '불빛을 누르면 작품이 채집됩니다.',
     '벨트 위 제품을 골라 보세요.',
-    '저장된 모험을 이어서 시작하세요.',
+    '지도에서 갈 곳을 누르거나 저장한 모험을 골라 보세요.',
     '마음에 드는 의뢰서를 펼쳐 보세요.',
     '방울 속에 숨은 작품을 만나 보세요.',
     '안경을 쓰고 벽돌길을 따라가 보세요.',
     '접힌 쪽지마다 작품이 한 개씩 들어 있어요.',
     '신탁을 청해 오늘의 작품을 만나세요.',
-    '수면을 건드리면 물결이 번져요.',
-    '화첩을 고르고 여백에 먹을 떨어뜨려 보세요.',
+    '물 위를 톡 눌러 작품을 찾아보세요.',
+    '두루마리를 고르거나 그림에 먹을 찍어 보세요.',
     '창에 서린 김을 문질러 보세요.',
     '모래 아래 묻힌 작품을 찾아보세요.',
     '극을 뒤집거나 자석을 골라 보세요.',
-    '천을 드래그하고 깃발을 하나씩 걷어 보세요.',
+    '깃발을 누르거나 그림을 좌우로 쓸어 보세요.',
     '필름을 고르면 스크린에 작품이 걸려요.',
     '관람차를 돌려 오늘 탈 놀이기구를 정하세요.',
     '마술 카드를 한 장 뒤집어 보세요.',
-    '원소를 고르면 풍경과 작품이 함께 바뀝니다.',
+    '원소를 고르면 지도에서 해당 작품을 찾을 수 있어요.',
   ]
   zone.innerHTML = `<div class="composition"><div class="story"><div class="caption">${labels[k]}</div><h1></h1><p class="desc"></p><div class="interact"></div><div class="launch"></div></div><div class="visual"><div class="painting"></div></div></div><div class="selection" aria-live="polite"></div><div class="more"></div>`
+  document.title = w.name + ' · ' + ['탐색', '전시', '수집'][v] + ' | oddz'
   const switcher = document.createElement('div')
   switcher.className = 'home-views'
   switcher.setAttribute('role', 'navigation')
@@ -554,12 +567,32 @@
       p.appLabel
     } ↗</a><a class="details" target="_blank" rel="noopener" href="${link(p.url)}">${
       p.url.startsWith('/journal/') ? '개발일지' : '상세 보기'
-    } ↗</a>`
+    } ↗</a><button class="favorite" type="button"></button>`
   const saved = new Set()
   try {
     for (const id of JSON.parse(sessionStorage.getItem('oddz-selection') || '[]')) saved.add(id)
   } catch {}
   let onlySaved = false
+  function syncFavorite() {
+    const button = zone.querySelector('.favorite')
+    const project = items[Math.max(0, play.currentIndex())]
+    const active = saved.has(project.id)
+    button.textContent = active ? '★' : '☆'
+    button.title = active ? '수집에서 빼기' : '수집에 담기'
+    button.setAttribute('aria-label', display(project) + ' ' + button.title)
+    button.setAttribute('aria-pressed', active)
+    button.onclick = () => toggleSaved(project.id)
+  }
+
+  function toggleSaved(id) {
+    saved.has(id) ? saved.delete(id) : saved.add(id)
+    try {
+      sessionStorage.setItem('oddz-selection', JSON.stringify([...saved]))
+    } catch {}
+    syncFavorite()
+    if (v === 2) deck()
+  }
+
   function deck() {
     const projects = [...new Set([...items, ...ODDZ_PROJECTS.filter((p) => p.app && p.url)])]
     const shown = onlySaved ? projects.filter((p) => saved.has(p.id)) : projects.slice(0, 8)
@@ -588,11 +621,7 @@
       (b, i) =>
         (b.onclick = () => {
           const id = shown[i].id
-          saved.has(id) ? saved.delete(id) : saved.add(id)
-          try {
-            sessionStorage.setItem('oddz-selection', JSON.stringify([...saved]))
-          } catch {}
-          deck()
+          toggleSaved(id)
           ;(more.querySelectorAll('article button')[i] || more.querySelector('.choices button')).focus({
             preventScroll: true,
           })
@@ -656,6 +685,7 @@
         v === 0 ? '<p>' + p.desc + '</p>' : ''
       }</div><div class="go">${actions(p)}</div>`
     }
+    syncFavorite()
   }
   play.addEventListener('selectwork', (e) => update(e.detail))
   update(Math.max(0, play.currentIndex()))
@@ -679,6 +709,60 @@
       const buttons = play.querySelectorAll('#toys button')
       if (buttons.length >= 5) buttons[i].click()
       else play.selectWork(i)
+    }
+    let select = choose
+    let next = (step) => select((Math.max(0, play.currentIndex()) + step + items.length) % items.length)
+    const surface = v === 1 ? q('.photo') : visual
+    surface.classList.add('browse-art')
+    surface.title = '눌러서 선택하거나 좌우로 넘겨 보세요'
+    const preview = document.createElement('span')
+    preview.className = 'art-preview'
+    visual.append(preview)
+    let hidePreview
+    play.addEventListener('selectwork', (event) => {
+      if (v === 1) return
+      preview.textContent = display(items[event.detail])
+      preview.hidden = false
+      clearTimeout(hidePreview)
+      hidePreview = setTimeout(() => (preview.hidden = true), 1800)
+    })
+    let start
+    let swiped = false
+    surface.addEventListener('pointerdown', (event) => {
+      swiped = false
+      if (!event.isPrimary || event.button || event.target.closest('.pad, input')) return
+      start = event
+    })
+    surface.addEventListener('pointercancel', () => (start = null))
+    surface.addEventListener('pointerup', (event) => {
+      if (event.pointerId !== start?.pointerId) return
+      const dx = event.clientX - start.clientX
+      const dy = event.clientY - start.clientY
+      start = null
+      if (Math.abs(dx) < 38 || Math.abs(dx) <= Math.abs(dy)) return
+      next(dx < 0 ? 1 : -1)
+      swiped = true
+    })
+    surface.addEventListener('click', (event) => {
+      if (swiped && event.detail) event.stopImmediatePropagation()
+    }, true)
+    surface.addEventListener('click', (event) => {
+      if (!event.target.closest('button, input, label')) next(1)
+      if (reduced || !event.detail || event.target.closest('.pad')) return
+      const bounds = visual.getBoundingClientRect()
+      const mark = document.createElement('i')
+      mark.className = 'art-mark'
+      mark.style.left = event.clientX - bounds.left + 'px'
+      mark.style.top = event.clientY - bounds.top + 'px'
+      visual.append(mark)
+      mark.animate([{ scale: .2 }, { scale: 2.4, opacity: 0 }], 600).onfinish = () => mark.remove()
+    })
+    if (type === 'dial' && k !== 1) {
+      const slider = q('#toys input')
+      select = (i) => {
+        slider.value = i
+        slider.oninput()
+      }
     }
     if (k === 1) {
       workshop()
@@ -706,9 +790,9 @@
     const dream = [0, 4, 7, 15].indexOf(k)
     if (dream >= 0) {
       const chapters = [
-        ['밤을 헤엄치는\n고래', '고래가 흘린 반딧불을 따라 작품을 찾아보세요.'],
+        ['밤하늘을 가르는\n빛의 고래', '밤하늘의 반딧불을 눌러 작품을 찾아보세요.'],
         ['비눗방울 속\n달의 계단', '방울을 터뜨리면 달빛 속에 숨은 작품이 열려요.'],
-        ['구름 끝에\n별이 뜨는 문', '계단 위의 별을 고르거나 신탁을 청해 보세요.'],
+        ['구름 위의\n별빛 신전', '계단 위의 별을 고르거나 신탁을 청해 보세요.'],
         ['자정에 깨어나는\n놀이공원', '불빛을 고르면 안개 속에서 작품이 나타나요.'],
       ]
       zone.classList.add('dream')
@@ -718,7 +802,7 @@
       if (v === 0) {
         q('h1').innerText = chapters[dream][0]
         q('.desc').textContent = chapters[dream][1]
-        if (k === 15) q('#toys button').textContent = '✧　다음 칸 타기'
+        if (k === 15) q('#toys button').textContent = '✧　관람차 돌리기'
       }
       const sparks = document.createElement('div')
       sparks.className = 'motes'
@@ -824,18 +908,37 @@
         picture.querySelector('meter').value = visited.size
         ctrl.children[1].textContent = visited.has(i) ? '다시 보기' : '조사하기'
       }
+      // The artwork places fire before water and wind before electricity.
+      const elements = [1, 0, 2, 4, 3]
+      const radios = q('fieldset')?.querySelectorAll('input')
+      if (k === 17) {
+        for (const index of elements) q('fieldset').append(radios[index].closest('label'))
+      }
       function inspect() {
         if (k === 17) {
-          const index = [1, 0, 2, 4, 3][i]
-          const radio = q('fieldset').querySelectorAll('input')[index]
+          const index = elements[i]
+          const radio = radios[index]
           if (radio.checked) play.selectWork(index)
           else radio.click()
         } else choose(i)
       }
       play.addEventListener('selectwork', (e) => {
-        const j = k === 17 ? [1, 0, 2, 4, 3][e.detail] : e.detail
+        const j = k === 17 ? elements.indexOf(e.detail) : e.detail
         visited.add(j)
         move(j)
+      })
+      select = (index) => {
+        move(index)
+        inspect()
+      }
+      next = (step) => select(i + step)
+      picture.addEventListener('click', (event) => {
+        const bounds = picture.getBoundingClientRect()
+        const distances = route.map(([x, y]) =>
+          Math.hypot(event.clientX - bounds.left - bounds.width * x / 100,
+            event.clientY - bounds.top - bounds.height * y / 100))
+        select(distances.indexOf(Math.min(...distances)))
+        event.stopPropagation()
       })
       ctrl.children[0].onclick = () => move(i - 1)
       ctrl.children[1].onclick = inspect
@@ -943,6 +1046,7 @@
       b.className = 'light'
       b.setAttribute('aria-label', items[i].name)
       b.style.cssText = 'left:' + x + '%;top:' + y + '%;animation-delay:' + -i * 0.43 + 's'
+      b.title = display(items[i])
       b.onclick = () => choose(i)
       picture.append(b)
     })
@@ -1039,6 +1143,10 @@
           speed.oninput()
           play.selectWork(+dial.value)
         }
+        select = (i) => {
+          dial.value = i
+          dial.oninput()
+        }
         speed.oninput = () => {
           paused = false
           refresh()
@@ -1047,9 +1155,10 @@
       }
       refresh()
       if (v === 0) {
-        q('h1').innerHTML = '심심하면<br>찍어 냅니다.'
+        q('h1').innerHTML = '톱니바퀴가 만든<br>작은 발명품들'
         q('.desc').textContent = '컨베이어에서 꺼내 볼 작품을 고르세요.'
         play.selectWork(0)
+        preview.hidden = true
       }
     }
   }
