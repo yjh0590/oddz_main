@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261229-dandan';
+window.ODDZ_ASSET_VERSION = '20261230-dandan';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -314,12 +314,13 @@ window.ODDZ_PROJECTS = Object.freeze([
     "shots": ["/assets/shots/pj-14-2.jpg"],
     "stage": "done",
     "type": "Web App",
-    "name": "단단 · 국어사전",
-    "desc": "98만 단어를 초성·활용형·한자로 찾고 한 화면에 가득 띄우는 국어사전.",
-    "feat": "치는 대로 뜨는 검색, 이어진 말을 실로 묶는 풀이, 열 개씩 한 단이 되는 단어장",
+    "name": "단단 · 유의어 사전",
+    "desc": "비슷한말은 홍실로, 반대말은 청실로 이어 보는 유의어 사전.",
+    "feat": "언제 쓰는 말인지 적은 낱말 460개, 98만 단어 국어사전, 열 개씩 한 단이 되는 단어장",
     "current": "웹 버전 공개",
     "next": "추후 업데이트",
     "tags": [
+      "유의어",
       "국어사전",
       "어휘",
       "웹"

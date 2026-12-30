@@ -37,7 +37,7 @@ const COMMON = 3000, KNOWN = 60000 // 단어 id가 곧 순위: 흔한 말은 글
 let rowH = 38
 // ponytail: 요소 높이 한계(약 3,300만 px, 배율 포함) 때문에 30만 줄까지만 스크롤. 건수는 전체를 표시한다.
 const MAX_LINES = 300000
-let view = 'dict'
+let view = 'knot'
 let ids = new Uint32Array()
 let hits = null // 뜻풀이 검색은 맞은 뜻, 용례 검색은 문장 번호
 let lines = false // 결과 하나가 문장 하나인지
@@ -407,6 +407,7 @@ function render(d) {
   const parts = [top, el('div', { className: 'head' },
     el('button', { className: `btn back ${trail.length ? 'can' : ''}`, onclick: back }, trail.length ? '이전 단어' : '목록'),
     el('p', { className: 'meta' }, kinds.length ? `함께 묶인 말: ${kinds.join(', ')}` : d.pos),
+    knot.has(d.word) && el('button', { className: 'btn', onclick: () => { knot.open(knot.has(d.word)); setView('knot') } }, '유의어'),
     el('button', { className: 'btn', onclick: () => copy(d.word) }, '복사'),
     el('button', { className: 'btn save', id: 'save', 'aria-pressed': d.saved, onclick: toggleSaved }, d.saved ? '저장됨' : '저장'))]
 
@@ -458,18 +459,38 @@ function find(word, mode) {
 }
 
 // ── 화면 전환과 입력 ───────────────────────────────────────
+/** 사전은 처음 열 때 준비한다. 웹에서는 이때 색인을 받는다. */
+let ready
+const begin = () => (ready ??= Promise.all([api.getDense(), api.lengths()]).then(([on, table]) => {
+  lengths = table
+  $('dense').setAttribute('aria-pressed', on)
+}))
 function setView(name) {
-  view = name
-  for (const b of document.querySelectorAll('nav button')) {
+  view = document.body.dataset.view = name
+  $('knot').hidden = name !== 'knot'
+  browse.hidden = name === 'knot'
+  for (const b of document.querySelectorAll('[data-view]:not(body)')) {
     if (b.dataset.view === name) b.setAttribute('aria-current', 'page')
     else b.removeAttribute('aria-current')
   }
   browse.classList.remove('open')
+  if (name === 'knot') return knot.show()
   gathering = name === 'saved'
-  runSearch()
+  searching = begin().then(runSearch).catch(() => {}) // 웹에서 색인을 받지 못한 때. 까닭은 web.js가 화면에 적는다
   q.focus()
 }
-for (const b of document.querySelectorAll('nav button')) {
+/** 유의어 화면에서 고른 말을 사전에서 찾는다. 이미 있는 말(exact)이면 풀이까지 연다. */
+async function lookUp(word, exact) {
+  q.value = word
+  $('mode').value = 'contain'
+  $('kind').value = $('pos').value = '0'
+  setView('dict')
+  if (!exact) return
+  browse.classList.add('open')
+  const id = await api.idOf(word)
+  if (id !== null && view === 'dict' && q.value === word) { await searching; openDetail(id) }
+}
+for (const b of document.querySelectorAll('[data-view]:not(body)')) {
   b.addEventListener('click', () => { q.value = ''; setView(b.dataset.view) })
 }
 
@@ -518,6 +539,7 @@ q.addEventListener('keydown', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (e.defaultPrevented) return
+  if (view === 'knot') return knot.key(e)
   // 한글 조합 중에는 key가 'Process'라서 code로 본다.
   if (e.ctrlKey && e.code === 'KeyF') { e.preventDefault(); browse.classList.remove('open'); q.focus(); q.select() }
   else if (e.ctrlKey && e.code === 'KeyD') { e.preventDefault(); if (!e.repeat) toggleSaved() }
@@ -525,14 +547,12 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' && browse.classList.contains('open')) { browse.classList.remove('open'); q.focus() }
 })
 
-$('pin').addEventListener('click', async () => {
-  const on = $('pin').getAttribute('aria-pressed') !== 'true'
+const pins = document.querySelectorAll('.pin'), showPin = (on) => pins.forEach((b) => b.setAttribute('aria-pressed', on))
+pins.forEach((b) => b.addEventListener('click', async () => {
+  const on = b.getAttribute('aria-pressed') !== 'true'
   await api.setPin(on)
-  $('pin').setAttribute('aria-pressed', on)
-})
-api.getPin().then((on) => $('pin').setAttribute('aria-pressed', on))
-Promise.all([api.getDense(), api.lengths()]).then(([on, table]) => {
-  lengths = table
-  $('dense').setAttribute('aria-pressed', on)
-  runSearch()
-})
+  showPin(on)
+}))
+api.getPin().then(showPin)
+document.body.dataset.view = view
+knot.start()

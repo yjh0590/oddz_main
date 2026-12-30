@@ -62,7 +62,8 @@ window.dandan = (() => {
       throw e
     }
   }
-  const ready = open()
+  let opening
+  const ready = () => (opening ??= open()) // 7MB라서 사전을 처음 쓸 때 받는다
 
   let originsComing // 한자·로마자는 처음 찾을 때 받는다
   const needOrigins = () => (originsComing ??= Promise.all([text('origins.bin'), bytes('origin_sense.bin')])
@@ -90,7 +91,7 @@ window.dandan = (() => {
   const api = {
     wordsOnly: true, // 뜻풀이·용례 검색과 뜻이 보이는 목록은 PC 앱에만 있다
     async search(query, opt) {
-      await ready
+      await ready()
       if (LOOKUP.hasOrigin(query)) await needOrigins().catch(() => { origins = null; toast('한자·영어 색인을 받지 못했습니다. 표제어에서만 찾습니다.') })
       return LOOKUP.hasOrigin(query) && !origins ? { ids: index.search(query, opt), hits: null } : lookup.search(query, opt)
     },
@@ -104,12 +105,13 @@ window.dandan = (() => {
       const own = new Set(mine), keep = (_, i) => own.has(found.ids[i])
       return { ids: found.ids.filter(keep), hits: found.hits?.filter(keep) ?? null }
     },
-    lengths: async () => { await ready; return index.lengths() },
+    lengths: async () => { await ready(); return index.lengths() },
     rows: async (ids, hits) => ids.map((id, i) => ({
       id, word: wordAt(id), origin: '', def: '', pos: POS_NAMES.find(([bit]) => sensePos[hits ? hits[i] : lookup.firstSense[id]] & bit)?.[1] ?? '',
     })),
     async detail(id) {
       try {
+        await ready()
         const d = await pack(id), word = wordAt(id)
         return { ...d, id, word, senses: d.senses.map((s) => ({ ...BODY, ...s })), saved: saved().includes(word), endsWith: index.search(word, { mode: 'end' }).length - 1 }
       } catch (e) {
@@ -118,13 +120,14 @@ window.dandan = (() => {
         return null
       }
     },
-    idOf: async (word) => { await ready; return idOf(word) },
+    idOf: async (word) => { await ready(); return idOf(word) },
     copy: (t) => navigator.clipboard.writeText(t),
     async toggleSaved(word) {
       const now = saved(), had = now.includes(word)
       localStorage.setItem(KEY, JSON.stringify(had ? now.filter((w) => w !== word) : [word, ...now]))
       return !had
     },
+    isSaved: async (word) => saved().includes(word),
     getDense: async () => true,
     setDense: async () => {},
     getPin: async () => false,
@@ -133,15 +136,25 @@ window.dandan = (() => {
   return api
 })()
 
-// 휴대폰에서 풀이를 연 뒤 뒤로 가기를 누르면 목록으로 돌아온다.
+// 뒤로 가기를 누르면 앞서 보던 화면과 낱말로 돌아간다.
 addEventListener('DOMContentLoaded', () => {
-  const browse = document.getElementById('browse'), narrow = matchMedia('(max-width: 759px)')
-  const sync = () => {
-    const isOpen = browse.classList.contains('open'), pushed = history.state?.open
-    if (isOpen && !pushed && narrow.matches) history.pushState({ open: true }, '')
-    else if (!isOpen && pushed) history.back()
+  const root = document.getElementById('knot'), narrow = matchMedia('(max-width: 759px)')
+  const here = () => ({ view, word: view === 'knot' ? root.dataset.word : '', open: narrow.matches && view !== 'knot' && browse.classList.contains('open') })
+  const same = (a, b) => a.view === b.view && a.word === b.word && a.open === b.open
+  function mark() {
+    const to = here(), from = history.state
+    if (same(to, from)) return
+    if (from.open && !to.open && from.view === to.view) return from.listed ? history.back() : history.replaceState(to, '')
+    history.pushState({ ...to, listed: to.open && from.view === to.view }, '')
   }
-  narrow.addEventListener('change', sync)
-  new MutationObserver(sync).observe(browse, { attributeFilter: ['class'] })
-  addEventListener('popstate', () => browse.classList.remove('open'))
+  history.replaceState(here(), '')
+  const watch = new MutationObserver(mark)
+  for (const node of [document.body, root, browse]) watch.observe(node, { attributeFilter: ['data-view', 'data-word', 'class'] })
+  narrow.addEventListener('change', mark)
+  addEventListener('popstate', ({ state }) => {
+    if (!state) return
+    if (state.word && state.word !== root.dataset.word) knot.open(state.word)
+    if (state.view !== view) setView(state.view)
+    browse.classList.toggle('open', state.open)
+  })
 })

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="98만 단어 국어사전을 빠르게 띄우고, 이름에 맞는 모양을 찾기까지의 기록.">
+  <meta name="description" content="98만 단어 국어사전으로 시작해 비슷한말과 반대말을 실로 잇는 유의어 사전이 되기까지의 기록.">
   <title>단단 · 개발일지 · oddz</title>
   <script src="../assets/project-theme.js?v=20261112"></script>
   <link rel="stylesheet" href="../assets/project-detail.css?v=20261203-sub">
@@ -15,10 +15,10 @@
   <header><a class="wordmark" data-home-link="top" href="../index.html">odd<span>z</span></a><nav><a data-home-link="work" href="../index.html#work">프로젝트</a> <a data-journal-index href="../journal/">개발일지</a></nav></header>
   <main><article class="journal-article">
     <header class="journal-intro">
-      <span class="eyebrow">PJ 14 · Web App · 98만 단어</span>
+      <span class="eyebrow">PJ 14 · Web App · 유의어 사전</span>
       <div class="project-title"><img src="../assets/icons/pj-14.png" width="72" height="72" alt=""><h1>단단</h1></div>
-      <p class="lead">글자를 치는 대로 단어가 가득 뜨는 사전 만들기</p>
-      <p class="article-date"><time datetime="2026-12-29">2026.12.29</time></p>
+      <p class="lead">비슷한말과 반대말을 실로 잇는 사전 만들기</p>
+      <p class="article-date"><time datetime="2026-12-29">2026.12.29</time> <time datetime="2026-12-30">2026.12.30</time> 고침</p>
     </header>
     <section class="journal-section"><h2>오래된 단어장을 다시 열다</h2><p>예전에 만들어 둔 단어장 앱이 있었다. 너무 오래된 파일이라 고치는 대신 새로 만들기로 했다. 쓸 만한 사전이 마땅치 않다고 느꼈고, 가장 바란 것은 하나였다. 빨리, 많은 단어가 뜨는 것.</p></section>
     <section class="journal-section"><h2>98만 단어를 빠르게</h2><p>우리말샘의 표제어 98만 개를 통째로 메모리에 올리고 처음부터 훑는다. ㄱ 하나만 쳐도 41만 개가 걸리는데, PC 앱에서 화면에 뜨기까지 0.04초쯤 걸린다. 결과가 아무리 많아도 눈에 보이는 줄만 그린다.</p><p>853MB였던 사전 파일은 뜻풀이를 묶어서 압축해 286MB로 줄였다.</p></section>
@@ -26,6 +26,8 @@
     <section class="journal-section"><h2>돌에서 묶음으로</h2><p>처음에는 이름에서 돌을 떠올려 단어를 조약돌로 그렸다. 보기에는 좋았지만 ‘단단하다’는 뜻 하나에만 맞았다. 사전에서 ‘단’을 찾아보니 짚이나 채소의 묶음이라는 뜻이 있었고, ‘단단히’는 짐을 단단히 싼다고 할 때도 쓰였다.</p><p>그래서 소재를 묶음으로 바꿨다. 단이 두 번 나오는 이름에 맞춰 청실과 홍실 두 가닥을 쓴다. 단어를 고르면 실이 이어진 말들을 둘러 감고, 저장하면 조여지며 매듭이 지어진다. 단어장에서는 열 낱말이 모일 때마다 한 단이 된다.</p></section>
     <section class="journal-section"><h2>뺀 것</h2><p>외울 단어를 며칠 뒤에 다시 보여 주는 복습 기능도 만들었다가 뺐다. 찾고 모으는 데는 굳이 필요하지 않았다.</p></section>
     <section class="journal-section"><h2>웹으로 옮기기</h2><p>286MB를 방문자에게 다 받게 할 수는 없었다. 단어 목록과 색인은 처음에 약 7MB만 받고, 뜻풀이는 단어를 누를 때 그 부분만 받도록 나눴다. 뜻풀이와 용례 속에서 찾는 기능은 자료가 커서 PC 앱에만 남겼다.</p></section>
+    <section class="journal-section"><h2>빽빽한 사전이 아니었다</h2><p>공개하고 나서 보니 바라던 것과 달랐다. 내용이 정석대로 빽빽하게 박힌 사전이 나쁜 것은 아니지만, 만들어 보고 싶었던 것은 유의어와 반의어가 중심인 사전이었다.</p><p>그래서 첫 화면을 바꿨다. 가운데에 낱말 하나만 두고 홍실은 비슷한말로, 청실은 반대말로 잇는다. ‘기쁘다’와 ‘즐겁다’가 어떻게 다른지 알 수 있도록 낱말마다 언제 쓰는 말인지를 짧게 적었다. 낱말을 누르면 그 말이 가운데로 와서 다음 말로 이어진다.</p></section>
+    <section class="journal-section"><h2>낱말 460개</h2><p>114개로 시안을 만들어 보고 460개로 늘렸다. 우리말샘에도 비슷한말과 반대말이 적혀 있지만 이 관계들과 겹치는 것은 780여 개 가운데 40개쯤이었다. 나머지는 새로 이은 것이라 틀릴 수 있다. 우리말샘에도 있는 관계는 실 끝에 매듭을 달아 구별했다.</p><p>98만 단어 사전은 두 번째 화면으로 옮겼다. 사전 색인을 처음 쓸 때만 받게 하니 첫 화면까지 받는 양이 9MB에서 1.7MB로 줄었다.</p></section>
     <div class="end-links"><a data-journal-index href="index.html">← 다른 개발일지</a> <a class="button" href="../dandan/">단단 열기 ↗</a></div>
   </article></main>
   <footer>oddz · 심심하면 만들어요.</footer>
