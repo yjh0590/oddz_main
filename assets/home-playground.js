@@ -10,16 +10,16 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     bubbles: ['꾹 눌러 방울을 키우고, 떠 있는 방울을 톡 터뜨려 보세요.', '방울 뿜기', '왕방울', '연쇄 팡팡'],
     oz: ['노란 길을 따라 손가락을 움직여 성까지 가 보세요.', '돌풍 부르기', '성에 도착', '꽃잎 회오리'],
     hum: ['빈 곳에 종이꽃을 심고 물을 줘 보세요.', '물 주기', '첫 꽃', '나비 정원'],
-    olympus: ['구름을 쓸어 별을 찾고 번개를 그려 보세요.', '번개 그리기', '구름 너머', '천둥의 신'],
+    olympus: ['구름을 옮겨 별을 찾고, 꾹 눌렀다 놓아 번개를 내리세요.', '천둥 부르기', '구름 너머', '천둥의 신'],
     ripple: ['물 위를 빠르게 그어 물수제비를 뜨거나 물고기를 불러 보세요.', '먹이 주기', '물수제비', '물고기 떼'],
     ink: ['빠르게 그으면 가늘게, 천천히 그으면 굵게 번져요.', '낙관 찍기', '첫 붓질', '붉은 낙관'],
-    fog: ['창문에 낙서해 보세요. 잠시 뒤 다시 김이 서려요.', '창문 열기', '맑아진 유리', '창밖의 비'],
-    sand: ['모래를 쓸어 묻혀 있는 다섯 보물을 찾아보세요.', '모래바람', '첫 발굴', '사막의 보물'],
+    fog: ['창을 닦거나 빗방울을 끌어 합쳐 보세요. 큰 방울은 아래로 흘러요.', '창문 열기', '맑아진 유리', '창밖의 비'],
+    sand: ['탐지기의 고리가 작아지는 곳을 꾹 눌러 유물을 발굴하세요.', '모래바람', '첫 발굴', '사막의 보물'],
     magnet: ['자석을 움직이거나 작품을 잡아 던져 보세요.', '밀어내기', '자석에 찰싹', '반대 방향'],
     cloth: ['좌우로 쓸어 바람을 만들고 깃발을 눌러 보세요.', '바람 뒤집기', '강풍', '깃발 뒷면'],
     cinema: ['커튼을 열고, 좌석을 골라 필름을 바꿔 보세요.', '커튼 열기', '첫 상영', '맨 앞줄'],
     amusement: ['관람차를 돌려 보세요. 객실을 누르면 작품을 볼 수 있어요.', '불꽃놀이', '한 바퀴', '밤하늘의 꽃'],
-    circus: ['공을 위로 던지고 떨어지기 전에 다시 쳐 보세요.', '공 추가', '첫 저글링', '공 세 개'],
+    circus: ['공을 띄우고 바닥에 닿기 전에 세 번 연속 쳐 보세요.', '공 추가', '첫 저글링', '공 세 개'],
     elements: ['원소 하나를 다른 원소로 끌어 합쳐 보세요.', '조합 도감', '첫 합성', '열 가지 조합'],
   }
   const [hint, actionLabel] = settings[key]
@@ -93,6 +93,8 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   }
   let timer
   function tell(message) {
+    const preview = visual.querySelector('.art-preview')
+    if (preview) preview.hidden = true
     notice.textContent = message
     clearTimeout(timer)
     timer = setTimeout(() => (notice.textContent = ''), 2100)
@@ -174,9 +176,10 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
 
   modes.sparkle = () => {
     const bugs = Array.from({ length: 28 }, () => ({ x: Math.random() * 600, y: Math.random() * 400 }))
-    let gather = 0
+    let gather = 0, shower = 0
     function stars(p) {
-      burst(p.x, p.y, '#fffa99', 55)
+      shower = 2.5
+      burst(p.x, p.y, '#fffa99', 12)
       unlock(0)
     }
     return {
@@ -196,6 +199,17 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       },
       draw(dt) {
         gather -= dt
+        if (shower > 0) {
+          shower -= dt
+          for (let i = 0; i < 28; i++) {
+            const t = (2.5 - shower - i * .045) / 1.15
+            if (t < 0 || t > 1) continue
+            const x = i * 133 % 690 - t * 130
+            const y = 15 + t * t * 360
+            line({ x, y }, { x: x + 12, y: y - 24 * t }, '#f9e58f99', 1.5)
+            circle(x, y, 2.6, '#fff7b4')
+          }
+        }
         let caught = 0
         ctx.shadowColor = '#fff081'
         ctx.shadowBlur = 16
@@ -218,12 +232,22 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   }
   modes.machine = () => {
     let steam = 3
+    const speed = zone.querySelector('.speed input')
     return {
       action() {
         steam = 0
         unlock(0)
       },
       draw(dt) {
+        const running = !document.body.classList.contains('stopped')
+        for (let i = 0; i < 5; i++) {
+          const lit = running && i * 2 < Number(speed.value)
+          ctx.shadowBlur = lit ? 18 : 0
+          ctx.shadowColor = '#ffb331'
+          circle(400 + i * 25, 358, 9, '#27201b')
+          circle(400 + i * 25, 358, 5, lit ? '#ffd068' : '#604632')
+        }
+        ctx.shadowBlur = 0
         if (steam > 2.5) return
         steam += dt
         for (let i = 0; i < 18; i++) {
@@ -247,7 +271,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     })
   }
   modes['game-water'] = () => {
-    let cave = false, chest = false, torch = false
+    let cave = false, chest = false, torch = false, falling = 0
     return {
       action() {
         torch = !torch
@@ -265,7 +289,14 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
           play.selectPoint(2)
         } else play.selectPoint(p.x < 140 ? 0 : p.x < 290 ? 1 : 3)
       },
-      draw() {
+      draw(dt) {
+        if (!reduced) falling += dt
+        for (let i = 0; i < 40; i++) {
+          const x = 199 + i * 23 % 80
+          const y = (falling * (170 + i * 4) + 73 * i) % 242 + 50
+          ctx.fillStyle = '#adffff99'
+          ctx.fillRect(x, y, 3, i % 3 * 5 + 7)
+        }
         if (cave) {
           ctx.fillStyle = '#081331ed'
           ctx.beginPath()
@@ -275,7 +306,18 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
           ctx.fill()
           badge(2, 245, 243)
         }
-        if (chest) badge(4, 510, 161)
+        if (chest) {
+          ctx.fillStyle = '#411527'
+          ctx.fillRect(480, 182, 60, 23)
+          ctx.strokeStyle = '#ffbf44'
+          ctx.lineWidth = 4
+          ctx.strokeRect(480, 182, 60, 23)
+          for (let i = 0; i < 7; i++) {
+            const phase = (falling + i / 7) % 1
+            circle(510 + Math.sin(i * 4) * 41 * phase, 195 - 86 * phase * (2 - phase), 4, '#ffde52')
+          }
+          badge(4, 510, 161)
+        }
         if (torch) {
           const light = ctx.createRadialGradient(cursor.x, cursor.y, 10, cursor.x, cursor.y, 150)
           light.addColorStop(0, '#ffdc7777')
@@ -310,7 +352,17 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         if (altitude > 185) {
           for (let i = 0; i < 32; i++) circle(i * 77 % 600, i * 31 % 106, 1.6, '#fff6c3')
         }
-        circle(444, altitude, 24, altitude > 185 ? '#ffefd2' : '#ffcf68')
+        const night = altitude > 185
+        circle(444, night ? 320 - altitude : altitude, 24, night ? '#ffefd2' : '#ffcf68')
+        if (night) {
+          ctx.shadowBlur = 16
+          ctx.shadowColor = '#ffb128'
+          for (const [x, y] of [[108, 214], [184, 150], [222, 210], [322, 157]]) {
+            ctx.fillStyle = '#ffda6f'
+            ctx.fillRect(x, y, 10, 14)
+          }
+          ctx.shadowBlur = 0
+        }
         if (letter) {
           ctx.fillStyle = '#ffe4ab'
           ctx.fillRect(94, 100, 412, 180)
@@ -338,10 +390,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       start(p) {
         const hit = bubbles.find((b) => distance(b, p) < b.r)
         if (hit) {
-          const popped = bubbles.filter((b) => distance(hit, b) < hit.r + b.r + 34)
-          bubbles = bubbles.filter((b) => !popped.includes(b))
-          popped.forEach((b) => burst(b.x, b.y, '#ffd1f7'))
-          if (popped.length > 1) unlock(1)
+          hit.delay = 0
           choose(hit.i)
         } else {
           add(p.x, p.y, 16)
@@ -358,13 +407,31 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         growing = null
       },
       draw(dt) {
-        bubbles = bubbles.filter((b) => b.y > -b.r)
+        bubbles = bubbles.filter((b) => {
+          if (b.delay === undefined) return b.y > -b.r
+          b.delay -= dt
+          if (b.delay > 0) return true
+          for (const neighbor of bubbles) {
+            if (neighbor.delay !== undefined || neighbor === growing) continue
+            if (distance(b, neighbor) < b.r + neighbor.r + 34) {
+              neighbor.delay = .16
+              unlock(1)
+            }
+          }
+          burst(b.x, b.y, '#ffd1f7', 12)
+          return false
+        })
         for (const b of bubbles) {
           if (b === growing) {
             b.r = Math.min(105, b.r + dt * 60)
             if (b.r > 79) unlock(0)
           } else if (!reduced) b.y -= dt * 18
-          circle(b.x, b.y, b.r, '#f2f7ff38')
+          const sheen = ctx.createLinearGradient(b.x - b.r, b.y - b.r, b.x + b.r, b.y + b.r)
+          sheen.addColorStop(0, '#fcf5ffbe')
+          sheen.addColorStop(.35, '#a1ffff28')
+          sheen.addColorStop(.7, '#ff9bea4d')
+          sheen.addColorStop(1, '#ffe8a9ce')
+          circle(b.x, b.y, b.r, sheen)
           ctx.strokeStyle = '#fefcff'
           ctx.lineWidth = 2
           ctx.stroke()
@@ -375,7 +442,8 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   }
   modes.oz = () => {
     const path = [[195, 352], [306, 320], [367, 265], [330, 222], [469, 131]]
-    let step = 0
+    let step = 0, whirlwind = 0
+    const traveler = { x: path[0][0], y: path[0][1] }
     function walk(p) {
       const target = path.findIndex(([x, y]) => Math.hypot(p.x - x, p.y - y) < 45)
       if (target < 0 || target === step) return
@@ -384,21 +452,39 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       if (step === 4) unlock(0)
     }
     return {
-      action() { burst(300, 200, '#ffd6ba', 75); unlock(1) },
+      action() {
+        whirlwind = 3
+        unlock(1)
+      },
       tap: walk,
       move(p) { if (down) walk(p) },
-      draw() {
+      draw(dt) {
         step = Math.max(0, play.currentIndex())
+        traveler.x += (path[step][0] - traveler.x) * Math.min(1, dt * 8)
+        traveler.y += (path[step][1] - traveler.y) * Math.min(1, dt * 8)
+        if (whirlwind > 0) {
+          whirlwind -= dt
+          for (let i = 0; i < 80; i++) {
+            const h = (i / 80 + 3 - whirlwind) % 1
+            const a = i * 2.4 + whirlwind * 7
+            ctx.fillStyle = ['#ffd590', '#fff1da', '#ff919b'][i % 3]
+            ctx.beginPath()
+            ctx.ellipse(traveler.x + Math.cos(a) * (24 + h * 140),
+              traveler.y - h * 220 + Math.sin(a) * 17, 8, 3, a, 0, tau)
+            ctx.fill()
+          }
+        }
         path.forEach(([x, y], i) => {
           circle(x, y, 14, '#ffdb6b')
           label(i + 1, x, y, 16, '#543719')
         })
-        badge(step, path[step][0], path[step][1] - 32, 30)
+        badge(step, traveler.x, traveler.y - 32, 30)
       },
     }
   }
   modes.hum = () => {
     const flowers = []
+    let watering = 0
     return {
       tap(p) {
         if (flowers.length === 20) flowers.shift()
@@ -410,16 +496,41 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         if (!flowers.length) return tell('먼저 빈 곳에 꽃을 심어 보세요.')
         flowers.forEach((p) => { p.size = Math.min(34, p.size + 12) })
         if (flowers.length >= 3) unlock(1)
-        burst(300, 140, '#9cdffc')
+        watering = 1.3
       },
       draw(dt) {
+        watering -= dt
         flowers.forEach((p, i) => {
+          if (watering > 0) {
+            for (let j = 0; j < 6; j++) {
+              const t = (1.3 - watering + j / 6) % 1
+              const x = p.x + j * 8 - 20
+              const y = p.y - 105 + t * t * 105
+              line({ x, y }, { x, y: y + 8 }, '#90dfff', 3)
+            }
+          }
           p.size = Math.min(34, p.size + dt * 3)
           line(p, { x: p.x, y: p.y + p.size * 2 }, '#416734', 4)
           for (let j = 0; j < 6; j++) {
             const a = j * tau / 6
-            circle(p.x + Math.sin(a) * p.size, p.y + Math.cos(a) * p.size, p.size * .65,
-              ['#ff8c48', '#fff5de', '#ee7079'][i % 3])
+            ctx.save()
+            ctx.translate(p.x, p.y)
+            ctx.rotate(a)
+            ctx.scale(p.size, p.size)
+            ctx.fillStyle = ['#ff8c48', '#fff5de', '#ee7079'][i % 3]
+            ctx.beginPath()
+            ctx.moveTo(0, 0)
+            ctx.lineTo(-.63, -1)
+            ctx.lineTo(0, -1.8)
+            ctx.lineTo(.63, -1)
+            ctx.fill()
+            ctx.fillStyle = '#863a272f'
+            ctx.beginPath()
+            ctx.moveTo(0, 0)
+            ctx.lineTo(0, -1.8)
+            ctx.lineTo(.63, -1)
+            ctx.fill()
+            ctx.restore()
           }
           circle(p.x, p.y, p.size * .55, '#ffce45')
         })
@@ -428,124 +539,281 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     }
   }
 
-  // Persistent paint layer for brush strokes and erasable surfaces.
-  function paintSurface() {
+  function paper() {
     const sheet = document.createElement('canvas')
     sheet.width = 600
     sheet.height = 400
-    const pen = sheet.getContext('2d')
-    const sand = key === 'sand', ink = key === 'ink', sky = key === 'olympus'
-    const color = sand ? '#cb8645' : sky ? '#f1f2ff' : '#a3b4c9'
-    const treasures = [[82, 268], [197, 192], [299, 273], [420, 157], [498, 249]]
-    const found = new Set()
-    let alternate = false, last = 0, length = 0
-    function fill() {
-      pen.globalCompositeOperation = 'source-over'
-      pen.globalAlpha = sand ? .28 : .78
-      pen.clearRect(0, 0, 600, 400)
-      pen.fillStyle = color
-      if (sky) {
-        for (let i = 0; i < 32; i++) {
-          pen.beginPath()
-          pen.arc(330 + Math.random() * 220, 65 + Math.random() * 55, Math.random() * 45 + 30, 0, tau)
-          pen.fill()
-        }
-      } else pen.fillRect(0, 0, 600, 400)
-      if (sand) {
-        pen.globalAlpha = .24
-        for (let i = 0; i < 4800; i++) {
-          pen.fillStyle = i % 2 ? '#ffe1a4' : '#95582c'
-          pen.fillRect(Math.random() * 600, Math.random() * 400, 1.4, 1)
-        }
-      }
-      pen.globalAlpha = 1
-    }
-    if (!ink) fill()
+    return sheet.getContext('2d')
+  }
+
+  modes.ink = () => {
+    const pen = paper()
+    const blooms = []
+    let stamp = false, length = 0, last = 0
     function brush(p, old) {
-      if (!down || alternate && !sky) return
-      const speed = distance(p, old)
-      length += speed
-      last = time
-      pen.globalCompositeOperation = ink || alternate ? 'source-over' : 'destination-out'
-      pen.lineWidth = ink ? clamp(22 - speed, 3, 19) : alternate ? 5 : 76
-      pen.strokeStyle = ink ? '#151311dc' : '#fff8b3'
+      if (!down || stamp) return
+      const now = performance.now()
+      const span = distance(p, old)
+      const speed = span / Math.max(8, now - last)
+      last = now
+      length += span
+      const size = clamp(17 / (1 + speed * 2), 2, 16)
       pen.lineCap = 'round'
+      pen.lineWidth = size
+      pen.strokeStyle = '#171715da'
       pen.beginPath()
       pen.moveTo(old.x, old.y)
       pen.lineTo(p.x + .1, p.y)
       pen.stroke()
-      if (ink) {
-        pen.globalAlpha = .11
-        pen.lineWidth *= 1.7
-        pen.stroke()
-        pen.globalAlpha = 1
-        if (length > 90) unlock(0)
-      } else if (sand) {
-        treasures.forEach(([x, y], i) => {
-          if (!found.has(i) && Math.hypot(p.x - x, p.y - y) < 45) {
-            found.add(i)
-            choose(i)
-            unlock(found.size === 5 ? 1 : 0)
-            burst(x, y)
-          }
-        })
-      } else if (sky) {
-        if (alternate) unlock(1)
-        else if (!discoveries.has(key + 0) && distance(p, { x: 428, y: 82 }) < 52) {
-          unlock(0)
-          choose(4)
-        }
-      } else if (length > 320) unlock(0)
+      blooms.push({ ...p, size, age: 0 })
+      if (length > 90) unlock(0)
     }
     return {
+      action() {
+        stamp = !stamp
+        action.textContent = stamp ? '붓으로 그리기' : actionLabel
+      },
       start(p) {
-        if (ink && alternate) {
-          pen.fillStyle = '#ad241c'
-          pen.fillRect(p.x - 22, p.y - 22, 44, 44)
-          pen.fillStyle = '#fff6d2'
-          pen.font = 'bold 30px serif'
-          pen.fillText('印', p.x - 15, p.y + 10)
-          unlock(1)
-        } else brush(p, p)
+        if (!stamp) return brush(p, p)
+        pen.save()
+        pen.translate(p.x, p.y)
+        pen.rotate(-.1)
+        pen.strokeStyle = pen.fillStyle = '#9f231dda'
+        pen.lineWidth = 3
+        pen.strokeRect(-24, -24, 48, 48)
+        pen.fillRect(-20, -20, 40, 40)
+        pen.fillStyle = '#fff1d5'
+        pen.font = 'bold 30px serif'
+        pen.fillText('印', -15, 10)
+        pen.restore()
+        unlock(1)
       },
       move: brush,
-      end() {
-        if (sky && alternate) burst(cursor.x, cursor.y)
-      },
-      action() {
-        if (sand) {
-          found.clear()
-          fill()
-          burst(260, 270, '#ffdd97', 88)
-          return
-        }
-        alternate = !alternate
-        action.textContent = !alternate ? actionLabel : ink ? '붓으로 그리기' : sky ? '구름 걷기' : '창문 닫기'
-        if (key === 'fog' && alternate) unlock(1)
-      },
       draw(dt) {
-        if (key === 'fog' && !down && time - last > 3 && time - last < 6) {
-          pen.globalCompositeOperation = 'source-over'
-          pen.fillStyle = color
-          pen.globalAlpha = Math.min(.02, dt * .5)
-          pen.fillRect(0, 0, 600, 400)
-          pen.globalAlpha = 1
+        for (const b of blooms) {
+          b.age += dt
+          pen.fillStyle = '#17171308'
+          pen.beginPath()
+          pen.arc(b.x, b.y, b.size * (.45 + Math.sqrt(b.age) * .7), 0, tau)
+          pen.fill()
         }
-        if (!(key === 'fog' && alternate)) ctx.drawImage(sheet, 0, 0)
-        if (sand) treasures.forEach(([x, y], i) => {
-          if (found.has(i)) badge(i, x, y)
-          else label('✧', x, y, 25, '#ffe29c')
-        })
-        if (key === 'fog') {
-          for (let i = 0; i < 62; i++) {
-            const x = i * 137 % 600, y = (i * 83 + time * (30 + i)) % 410
-            line({ x, y }, { x: x - 2, y: y + 13 }, '#ebf7ff9c', 1.5)
+        while (blooms.length && blooms[0].age > .8) blooms.shift()
+        ctx.drawImage(pen.canvas, 0, 0)
+      },
+    }
+  }
+
+  modes.fog = () => {
+    const pane = paper()
+    pane.fillStyle = '#a3b4c9a1'
+    pane.fillRect(0, 0, 600, 400)
+    const drops = Array.from({ length: 46 }, () => ({
+      x: Math.random() * 600, y: Math.random() * 400, r: 3 + Math.random() * 6,
+    }))
+    let open = false, slide = 0, held, idle = 0, wiped = 0
+    function wipe(a, b, width) {
+      pane.globalCompositeOperation = 'destination-out'
+      pane.lineCap = 'round'
+      pane.lineWidth = width
+      pane.beginPath()
+      pane.moveTo(a.x, a.y)
+      pane.lineTo(b.x + .1, b.y)
+      pane.stroke()
+    }
+    function rainTop(d) {
+      d.x = Math.random() * 600
+      d.y = -Math.random() * 120
+      d.r = 3 + Math.random() * 5
+    }
+    return {
+      action() {
+        open = !open
+        action.textContent = open ? '창문 닫기' : actionLabel
+        if (open) unlock(1)
+      },
+      start(p) {
+        if (open) return
+        held = drops.find((d) => distance(d, p) < d.r + 9)
+        if (!held) wipe(p, p, 50)
+        idle = 0
+      },
+      move(p, old) {
+        if (!down || open) return
+        if (held) {
+          held.x = p.x
+          held.y = p.y
+        }
+        wipe(old, p, held ? held.r * 2 : 50)
+        wiped += distance(old, p)
+        if (wiped > 300) unlock(0)
+      },
+      end() { held = null },
+      draw(dt) {
+        slide += ((open ? 1 : 0) - slide) * Math.min(1, dt * 6)
+        if (!down) idle += dt
+        if (idle > 2 && idle < 7) {
+          pane.globalCompositeOperation = 'source-over'
+          pane.fillStyle = 'rgba(163,180,201,' + dt * .22 + ')'
+          pane.fillRect(0, 0, 600, 400)
+        }
+        ctx.save()
+        ctx.translate(-slide * 586, 0)
+        ctx.drawImage(pane.canvas, 0, 0)
+        ctx.fillStyle = '#263444'
+        ctx.fillRect(586, 0, 14, 400)
+        ctx.fillStyle = '#b1bcc4'
+        ctx.fillRect(569, 158, 10, 72)
+        for (const d of drops) {
+          if (d !== held && !reduced) {
+            const old = { ...d }
+            d.y += dt * (d.r > 10 ? d.r * 11 : d.r)
+            if (d.r > 10) wipe(old, d, d.r * 1.65)
+            if (d.y > 420) rainTop(d)
+          }
+          for (const other of drops) {
+            if (d === other || other === held || other.y < 0 || distance(d, other) > d.r + other.r) continue
+            d.r = Math.min(23, Math.hypot(d.r, other.r))
+            rainTop(other)
+          }
+          circle(d.x, d.y, d.r, '#162a4655')
+          ctx.strokeStyle = '#eefaffb0'
+          ctx.lineWidth = 1
+          ctx.stroke()
+          circle(d.x - d.r * .3, d.y - d.r * .4, d.r * .25, '#fcffff')
+        }
+        ctx.restore()
+        if (open) {
+          for (let i = 0; i < 55; i++) {
+            const x = (i * 179 - time * 130 % 650 + 650) % 650
+            const y = (i * 97 + time * 380) % 430
+            line({ x, y }, { x: x - 12, y: y + 31 }, '#e0efff99', 1.5)
           }
         }
       },
     }
   }
-  for (const theme of ['ink', 'fog', 'sand', 'olympus']) modes[theme] = paintSurface
+
+  modes.sand = () => {
+    const relics = [[89, 273], [185, 173], [300, 290], [414, 155], [495, 260]]
+      .map(([x, y]) => ({ x: x + Math.random() * 40 - 20, y, depth: 1 }))
+    let wind = 0
+    return {
+      action() {
+        wind = 2
+        for (const relic of relics) {
+          if (relic.depth > 0) relic.depth = 1
+        }
+      },
+      draw(dt) {
+        const ranges = relics.map((r) => r.depth ? distance(r, cursor) : Infinity)
+        const range = Math.min(...ranges)
+        const nearest = ranges.indexOf(range)
+        if (range < Infinity) {
+          const target = relics[nearest]
+          const close = range < 48
+          const radius = clamp(range * .6, 23, 86)
+          if (close && down) {
+            target.depth = Math.max(0, target.depth - dt * 1.5)
+            if (!target.depth) {
+              choose(nearest)
+              unlock(relics.every((r) => !r.depth) ? 1 : 0)
+            }
+          }
+          ctx.strokeStyle = close ? '#e1ff98' : '#ffedbc'
+          ctx.lineWidth = 3
+          ctx.beginPath()
+          ctx.arc(cursor.x, cursor.y, radius, 0, tau)
+          ctx.stroke()
+          if (close) {
+            ctx.beginPath()
+            ctx.arc(cursor.x, cursor.y, radius + 6, -Math.PI / 2, tau * (1 - target.depth) - Math.PI / 2)
+            ctx.lineWidth = 5
+            ctx.stroke()
+          }
+          const bearing = Math.atan2(target.y - cursor.y, target.x - cursor.x)
+          circle(cursor.x + Math.cos(bearing) * radius, cursor.y + Math.sin(bearing) * radius, 6, '#fff09f')
+        }
+        relics.forEach((r, i) => {
+          if (r.depth === 0) badge(i, r.x, r.y)
+          else {
+            label('✦', r.x, r.y, 13 + 5 * Math.sin(time * 3 + i), '#ffefbc')
+            if (r.depth < 1) {
+              ctx.fillStyle = '#5624109e'
+              ctx.beginPath()
+              ctx.ellipse(r.x, r.y, 25 * (1 - r.depth), 15 * (1 - r.depth), 0, 0, tau)
+              ctx.fill()
+            }
+          }
+        })
+        if (wind > 0) {
+          wind -= dt
+          ctx.globalAlpha = Math.max(0, Math.sin(wind * Math.PI / 2))
+          for (let i = 0; i < 190; i++) {
+            const x = (i * 137 + (2 - wind) * 630) % 690
+            const y = 126 + i * 53 % 270 + 20 * Math.sin(x / 80 + i)
+            line({ x, y }, { x: x - 60, y: y + 10 }, '#ffdf9b99', 1 + i % 4)
+          }
+        }
+      },
+    }
+  }
+
+  modes.olympus = () => {
+    const cloud = { x: 426, y: 96 }
+    let charge = 0, flash = 0, bolt = []
+    function strike() {
+      const index = clamp(Math.floor(cloud.x / 120), 0, 4)
+      bolt = [{ x: cloud.x, y: cloud.y }]
+      for (let i = 1; i < 10; i++) {
+        bolt.push({ x: cloud.x + Math.random() * 52 - 26, y: cloud.y + i * 22 })
+      }
+      flash = .65
+      choose(index)
+      unlock(1)
+    }
+    return {
+      action: strike,
+      start(p) {
+        cloud.x = p.x
+        charge = 0
+        if (Math.abs(cloud.x - 426) > 110) unlock(0)
+      },
+      move(p) {
+        if (!down) return
+        cloud.x = p.x
+        cloud.y = clamp(p.y, 64, 158)
+        if (Math.abs(p.x - 426) > 110) unlock(0)
+      },
+      end() {
+        if (charge >= .55) strike()
+        charge = 0
+      },
+      draw(dt) {
+        if (down) charge += dt
+        const storm = charge > .5 || flash > 0
+        if (storm) {
+          ctx.fillStyle = '#07174155'
+          ctx.fillRect(0, 0, 600, 400)
+        }
+        for (let i = 0; i < 9; i++) {
+          const x = cloud.x + (i - 4) * 21
+          const y = cloud.y + Math.sin(i * 2.1) * 10
+          const gradient = ctx.createLinearGradient(x, y - 38, x, y + 35)
+          gradient.addColorStop(0, storm ? '#969fc3' : '#fff9e9')
+          gradient.addColorStop(1, storm ? '#34416b' : '#aebee5')
+          circle(x, y, 25 + 15 * Math.sin(i * .38), gradient)
+        }
+        if (down) label(storm ? '⚡' : Math.floor(charge / .55 * 100) + '%', cloud.x, cloud.y, 23, '#23325e')
+        if (flash > 0) {
+          ctx.globalAlpha = Math.min(1, flash * 3)
+          ctx.shadowBlur = 20
+          ctx.shadowColor = '#ffea80'
+          for (let i = 1; i < bolt.length; i++) line(bolt[i - 1], bolt[i], '#fffcdc', 5)
+          flash -= dt
+        }
+      },
+    }
+  }
 
   modes.ripple = () => {
     const rings = []
@@ -566,6 +834,11 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       end: skip,
       draw(dt) {
         feed -= dt
+        if (feed > 0) {
+          for (let j = 0; j < 18; j++) {
+            circle(300 + Math.sin(j * 5) * j * 3, 200 + Math.cos(j * 5) * j * 2, feed * .95, '#f0b35a')
+          }
+        }
         fish.forEach((f, i) => {
           const x = feed > 0 ? 300 : cursor.x
           const y = feed > 0 ? 200 : cursor.y
@@ -584,9 +857,16 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
           ctx.fill()
           ctx.restore()
         })
-        for (const ring of rings) {
+        for (const [index, ring] of rings.entries()) {
           ring.age += dt
           if (ring.age <= 0) continue
+          const next = rings[index + 1]
+          if (next && ring.age < .14 && next.age < 0) {
+            const t = ring.age / .14
+            const x = ring.x + (next.x - ring.x) * t
+            const y = ring.y + (next.y - ring.y) * t - 23 * Math.sin(t * Math.PI)
+            circle(x, y, 6, '#535552')
+          }
           ctx.beginPath()
           ctx.ellipse(ring.x, ring.y, 88 * ring.age, 34 * ring.age, 0, 0, tau)
           ctx.strokeStyle = 'rgba(255,255,255,' + Math.max(0, 1 - ring.age) + ')'
@@ -619,6 +899,17 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         held = null
       },
       draw(dt) {
+        ctx.strokeStyle = polarity > 0 ? '#ffc1ab83' : '#a2dcff91'
+        ctx.lineWidth = 1.5
+        ctx.setLineDash([6, 7])
+        ctx.lineDashOffset = -time * 32 * polarity
+        for (const ball of balls) {
+          ctx.beginPath()
+          ctx.moveTo(ball.x, ball.y)
+          ctx.quadraticCurveTo(cursor.x, ball.y, cursor.x, cursor.y)
+          ctx.stroke()
+        }
+        ctx.setLineDash([])
         balls.forEach((b, i) => {
           if (b !== held) {
             const d = Math.max(28, distance(cursor, b))
@@ -654,6 +945,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   modes.cloth = () => {
     let wind = 0, direction = 1
     const flipped = new Set()
+    const folds = items.map(() => ({ offset: 0, velocity: 0, face: 1 }))
     return {
       action() { direction *= -1; wind = direction * 60 },
       move(p, old) {
@@ -674,16 +966,24 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
           const x = 80 + i * 110, y = 84 + x * .11
           ctx.save()
           ctx.translate(x, y)
-          ctx.transform(1, .11, wind / 140 + .1 * Math.sin(time * 3 + i), 1, 0, 0)
+          const fold = folds[i]
+          fold.velocity += (wind * .75 - fold.offset) * dt * 44
+          fold.velocity *= Math.exp(-dt * 5)
+          fold.offset += fold.velocity * dt
+          fold.face += ((flipped.has(i) ? -1 : 1) - fold.face) * Math.min(1, dt * 9)
+          ctx.transform(Math.max(.04, Math.abs(fold.face)), .11,
+            fold.offset / 128 + .1 * Math.sin(time * 3 + i), 1, 0, 0)
           ctx.fillStyle = ['#f4c153', '#bb4950', '#386494', '#fdf0c7', '#55887d'][i]
           ctx.beginPath()
           ctx.moveTo(-40, 0)
           ctx.lineTo(40, 0)
-          ctx.lineTo(34, 109)
-          ctx.lineTo(0, 90)
-          ctx.lineTo(-36, 109)
+          const flutter = Math.sin(time * 4 + i) * (5 + Math.abs(fold.offset) * .16)
+          ctx.quadraticCurveTo(32 - flutter, 57, 34 + flutter, 109)
+          ctx.lineTo(flutter, 90)
+          ctx.lineTo(-36 + flutter, 109)
+          ctx.quadraticCurveTo(-42 - flutter, 57, -40, 0)
           ctx.fill()
-          if (flipped.has(i)) badge(i, 0, 47)
+          if (fold.face < 0) badge(i, 0, 47)
           else label(item.no, 0, 47, 17, '#152138')
           ctx.restore()
         })
@@ -691,9 +991,10 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     }
   }
   modes.cinema = () => {
-    let open = false, width = 1, seat = -1
+    let open = false, width = 1, seat = -1, reel = 0
     function toggle() {
       open = !open
+      if (open) reel = .9
       action.textContent = open ? '커튼 닫기' : '커튼 열기'
       if (open) unlock(0)
     }
@@ -701,6 +1002,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       action: toggle,
       selected(i) {
         seat = i
+        reel = .9
         if (!open) toggle()
       },
       tap(p) {
@@ -713,6 +1015,33 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       },
       draw(dt) {
         width += ((open ? .04 : 1) - width) * Math.min(1, dt * 7)
+        if (open) {
+          ctx.fillStyle = '#09031766'
+          ctx.fillRect(0, 0, 600, 68)
+          ctx.fillRect(0, 68, 223, 158)
+          ctx.fillRect(468, 68, 132, 158)
+          ctx.fillRect(0, 226, 600, 174)
+          const beam = ctx.createLinearGradient(0, 160, 470, 135)
+          beam.addColorStop(0, '#ffe8b846')
+          beam.addColorStop(1, '#fffdde08')
+          ctx.fillStyle = beam
+          ctx.beginPath()
+          ctx.moveTo(0, 142)
+          ctx.lineTo(463, 70)
+          ctx.lineTo(463, 220)
+          ctx.fill()
+          if (reel > 0) {
+            reel -= dt
+            ctx.fillStyle = '#e7d6ae'
+            ctx.fillRect(223, 74, 245, 150)
+            ctx.strokeStyle = '#443d35'
+            ctx.beginPath()
+            ctx.arc(346, 149, 60, 0, tau)
+            ctx.stroke()
+            line({ x: 346, y: 149 }, { x: 346 + 60 * Math.sin(reel * 7), y: 149 - 60 * Math.cos(reel * 7) }, '#705443', 2)
+            label(Math.max(1, Math.ceil(reel * 3)), 346, 149, 67, '#372e29')
+          }
+        }
         const gradient = ctx.createLinearGradient(0, 0, 600, 0)
         for (let i = 0; i <= 32; i++) gradient.addColorStop(i / 32, i % 2 ? '#4a0918' : '#ac2434')
         ctx.fillStyle = gradient
@@ -733,10 +1062,13 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       const a = angle + Math.PI / 2 + i * tau / 5
       return { x: center.x + Math.cos(a) * 116, y: center.y + Math.sin(a) * 116 }
     }
+    const rockets = []
     function fireworks() {
-      burst(156, 135, '#ff91c3', 55)
-      burst(333, 96, '#ffe6a8', 48)
-      burst(390, 245, '#87f8fc', 48)
+      rockets.length = 0
+      for (let i = 0; i < 5; i++) {
+        rockets.push({ x: 90 + (i * 127) % 335, y: 72 + i * 49 % 150, age: -i * .37,
+          color: ['#ff91c3', '#ffe6a8', '#87f8fc'][i % 3] })
+      }
       unlock(1)
     }
     return {
@@ -757,7 +1089,10 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         velocity = clamp(turn * 36, -8, 8)
       },
       tap(p) {
-        const i = items.findIndex((_, i) => distance(position(i), p) < 40)
+        const i = items.findIndex((_, i) => {
+          const anchor = position(i)
+          return Math.hypot(anchor.x + velocity * 1.9 - p.x, anchor.y + 19 - p.y) < 40
+        })
         if (i >= 0) {
           angle = -i * tau / 5
           previous = i
@@ -779,6 +1114,15 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
             }
           }
         }
+        for (const rocket of rockets) {
+          if (rocket.age >= .75) continue
+          rocket.age += dt
+          if (rocket.age < 0) continue
+          const t = Math.min(1, rocket.age / .75)
+          const y = 358 - (358 - rocket.y) * t * (2 - t)
+          line({ x: rocket.x, y: y + 29 * (1 - t) }, { x: rocket.x, y }, rocket.color, 3)
+          if (t === 1) burst(rocket.x, rocket.y, rocket.color, 46)
+        }
         if (travel >= tau) unlock(0)
         ctx.strokeStyle = '#ffdc98'
         ctx.lineWidth = 3
@@ -788,7 +1132,10 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         items.forEach((_, i) => {
           const p = position(i)
           line(center, p, '#ffe79c', 2)
-          badge(i, p.x, p.y, 31)
+          const swing = velocity * 1.9
+          line(p, { x: p.x + swing, y: p.y + 19 }, '#ffeab0', 3)
+          badge(i, p.x + swing, p.y + 19, 31)
+          circle(p.x, p.y, 4, '#fff4bf')
         })
         circle(center.x, center.y, 9, '#fff9bb')
       },
@@ -796,7 +1143,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   }
   modes.circus = () => {
     const balls = []
-    let held
+    let held, streak = 0, applause = 0
     function add() {
       if (balls.length === 5) return tell('공을 다시 쳐서 띄워 보세요.')
       balls.push({ x: 170 + balls.length * 64, y: 300, vx: 0, vy: -510 })
@@ -805,7 +1152,9 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     add()
     return {
       action: add,
-      start(p) { held = balls.find((b) => distance(p, b) < 52) },
+      start(p) {
+        held = balls.find((b) => distance(p, b) < 52)
+      },
       move(p, old) {
         if (held) {
           held.x = p.x
@@ -815,18 +1164,33 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       },
       end() {
         if (!held) return
+        streak = held.y < 305 ? streak + 1 : 1
+        if (streak % 3 === 0) {
+          applause = 2
+          tell('연속 ' + streak + '회! 브라보!')
+        }
         held.vy = -600
         choose(balls.indexOf(held))
         held = null
         unlock(0)
       },
       draw(dt) {
+        if (applause > 0) {
+          applause -= dt
+          for (let i = 0; i < 60; i++) {
+            ctx.fillStyle = ['#ffca5c', '#ee5188', '#74f6fa'][i % 3]
+            ctx.fillRect((i * 73 + 28 * Math.sin(i + applause * 5)) % 600,
+              (2 - applause) * 290 - i * 3, 8, Math.cos(i + applause * 6) * 14)
+          }
+        }
+        if (streak) label('× ' + streak, 524, 44, 28, '#ffe596')
         balls.forEach((ball, i) => {
           if (ball !== held) {
             ball.vy += dt * 720
             ball.y += dt * ball.vy
             ball.x += dt * ball.vx
             if (ball.y > 330) {
+              if (ball.vy > 200) streak = 0
               ball.y = 330
               ball.vy *= -.7
             }
@@ -881,6 +1245,16 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         }
         if (result >= 0) {
           const hue = effects[result]
+          if ([2, 5, 7].includes(result)) {
+            ctx.strokeStyle = hue
+            ctx.lineWidth = 2
+            for (let i = 0; i < 18; i++) {
+              ctx.beginPath()
+              ctx.ellipse(300 + Math.sin(time * 2 + i * .25) * 25, 306 - i * 12,
+                26 + i * 6, 10, -.12, time * 4 + i, time * 4 + i + Math.PI)
+              ctx.stroke()
+            }
+          }
           const aura = ctx.createLinearGradient(0, 0, 0, 400)
           aura.addColorStop(0, hue + '10')
           aura.addColorStop(1, hue + '80')
@@ -940,7 +1314,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     down = null
   }
   canvas.onpointercancel = () => {
-    if (down && ['bubbles', 'magnet', 'circus'].includes(key)) activity.end?.(cursor)
+    if (down && ['bubbles', 'magnet', 'circus', 'fog'].includes(key)) activity.end?.(cursor)
     down = null
   }
   canvas.onclick = (e) => e.stopPropagation()
@@ -952,7 +1326,10 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     activity = modes[key]()
   }
   restart()
-  play.addEventListener('selectwork', (event) => activity.selected?.(event.detail))
+  play.addEventListener('selectwork', (event) => {
+    activity.selected?.(event.detail)
+    if (notice.textContent) visual.querySelector('.art-preview').hidden = true
+  })
   action.onclick = () => {
     activity.action()
     tone()
