@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261230-dandan3';
+window.ODDZ_ASSET_VERSION = '20261230-bbang';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -1193,6 +1193,34 @@ window.ODDZ_PROJECTS = Object.freeze([
     "dateBasis": "저장소 첫 커밋",
     "app": "/skills-ranking/",
     "appLabel": "순위 보기"
+  },
+  {
+    "id": "pj-52",
+    "no": "PJ 52",
+    "icon": "/assets/icons/pj-52.png",
+    "tile": [
+      "#ff9a4d",
+      "#c4470a"
+    ],
+    "shot": "/assets/shots/pj-52.jpg",
+    "stage": "done",
+    "type": "Web Game",
+    "name": "겨울 붕어빵 노점",
+    "desc": "무쇠 틀에 붕어빵을 구워 팔면서 진상 손님, 텃세, 구청 단속을 버티는 노점 게임.",
+    "feat": "반죽 양·불 세기·뒤집는 때에 따라 달라지는 굽기, 손님 응대와 사건 선택, 장비 구매",
+    "current": "첫 버전 공개",
+    "next": "실제 휴대폰에서 해 보며 난이도 다듬기",
+    "tags": [
+      "게임",
+      "경영",
+      "Blender"
+    ],
+    "url": "/journal/bungeobbang.html",
+    "link": "개발일지",
+    "date": "2026.12.30",
+    "dateBasis": "저장소 첫 커밋",
+    "app": "/bungeobbang/",
+    "appLabel": "장사 시작"
   }
 ]);
 

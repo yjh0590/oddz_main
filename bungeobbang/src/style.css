@@ -183,7 +183,7 @@ th, td { padding: 2px 0; border-bottom: 1px dashed #8a6f45; }
 @keyframes fall { to { background-position: 30px 180px, -20px 140px; } }
 
 /* 넓은 화면: 왼쪽 손님과 진열대, 오른쪽 틀 */
-@media (min-width: 860px) and (min-height: 520px) {
+@media (min-width: 860px) and (min-height: 520px), (orientation: landscape) and (min-width: 600px) and (min-height: 520px) {
   #stall {
     grid-template: auto auto minmax(0, 1fr) / minmax(320px, 2fr) 3fr;
     grid-template-areas: 'awning awning' 'street griddle' 'rack griddle';

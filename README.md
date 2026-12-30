@@ -66,7 +66,7 @@
 | 폴더 | 카드 | 원본 저장소 | 복사하는 파일 |
 | --- | --- | --- | --- |
 | `random-game/` | PJ 09 술게임 연습실 | random-game | `index.html`, `css/`, `js/`, `sounds/` (Electron 파일·`games/` 메모 제외) |
-| `bungeobbang/` | 카드 없음 | make-booong-a-BBang | `index.html`(복사 후 CSP 추가), `src/`, `assets/` |
+| `bungeobbang/` | PJ 52 겨울 붕어빵 노점 | make-booong-a-BBang | `index.html`(복사 후 CSP 추가), `src/`, `assets/` |
 | `rps/` | PJ 02 연쇄 가위바위보 | Rock-paper-scissors-shoot- | `index.html`, `game.js`, `img/` |
 | `companion/` | PJ 19 반려 페이지 키우기 | companion_page | `public/` 안의 파일 |
 | `poke-route/` | PJ 50 로토무 맨홀 도감 | poke-manhole- | `public/` 안의 파일 |
