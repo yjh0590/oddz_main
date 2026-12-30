@@ -3,24 +3,24 @@
 // Each illustration uses the same 600 × 400 coordinate system on touch and desktop.
 window.oddzPlayground = function ({ zone, visual, play, items, key, display, worlds }) {
   const settings = {
-    sparkle: ['고래를 톡 누르거나 불빛을 모아 보세요.', '별비 내리기', '고래의 별빛', '반딧불 무리'],
+    sparkle: ['고래 위의 별 다섯 개를 손끝으로 이어 보세요.', '별비 내리기', '고래의 별빛', '반딧불 무리'],
     machine: ['톱니를 밀어 돌리고 레버로 증기를 뿜어 보세요.', '증기 레버', '증기 분출', '최고 속도'],
-    'game-water': ['폭포 뒤를 살펴보고 오른쪽 보물상자를 열어 보세요.', '횃불 켜기', '숨은 동굴', '황금 상자'],
-    'game-sunset': ['해를 위아래로 끌어 시간을 바꾸고 의뢰서를 펼쳐 보세요.', '의뢰서 펼치기', '별이 뜬 마을', '길드의 편지'],
+    'game-water': ['횃불을 켜고 숨은 수정 세 개를 찾으세요. 폭포 뒤와 보물상자도 살펴보세요.', '횃불 켜기', '숨은 동굴', '황금 상자'],
+    'game-sunset': ['해를 끌어 밤을 만들거나 의뢰서의 도장을 꾹 눌러 수락하세요.', '의뢰서 펼치기', '별이 뜬 마을', '길드의 편지'],
     bubbles: ['꾹 눌러 방울을 키우고, 떠 있는 방울을 톡 터뜨려 보세요.', '방울 뿜기', '왕방울', '연쇄 팡팡'],
     oz: ['노란 길을 따라 손가락을 움직여 성까지 가 보세요.', '돌풍 부르기', '성에 도착', '꽃잎 회오리'],
     hum: ['빈 곳에 종이꽃을 심고 물을 줘 보세요.', '물 주기', '첫 꽃', '나비 정원'],
     olympus: ['구름을 옮겨 별을 찾고, 꾹 눌렀다 놓아 번개를 내리세요.', '천둥 부르기', '구름 너머', '천둥의 신'],
-    ripple: ['물 위를 빠르게 그어 물수제비를 뜨거나 물고기를 불러 보세요.', '먹이 주기', '물수제비', '물고기 떼'],
+    ripple: ['연잎을 향해 물수제비를 뜨면 꽃이 피어요.', '먹이 주기', '물수제비', '물고기 떼'],
     ink: ['빠르게 그으면 가늘게, 천천히 그으면 굵게 번져요.', '낙관 찍기', '첫 붓질', '붉은 낙관'],
     fog: ['창을 닦거나 빗방울을 끌어 합쳐 보세요. 큰 방울은 아래로 흘러요.', '창문 열기', '맑아진 유리', '창밖의 비'],
     sand: ['탐지기의 고리가 작아지는 곳을 꾹 눌러 유물을 발굴하세요.', '모래바람', '첫 발굴', '사막의 보물'],
-    magnet: ['자석을 움직이거나 작품을 잡아 던져 보세요.', '밀어내기', '자석에 찰싹', '반대 방향'],
-    cloth: ['좌우로 쓸어 바람을 만들고 깃발을 눌러 보세요.', '바람 뒤집기', '강풍', '깃발 뒷면'],
+    magnet: ['작품을 위쪽 자석 홈에 끼워 보세요. 다시 끌면 빠져요.', '밀어내기', '자석에 찰싹', '반대 방향'],
+    cloth: ['좌우로 쓸어 바람개비를 돌리세요. 깃발을 누르면 뒤집혀요.', '바람 뒤집기', '강풍', '깃발 뒷면'],
     cinema: ['커튼을 열고, 좌석을 골라 필름을 바꿔 보세요.', '커튼 열기', '첫 상영', '맨 앞줄'],
     amusement: ['관람차를 돌려 보세요. 객실을 누르면 작품을 볼 수 있어요.', '불꽃놀이', '한 바퀴', '밤하늘의 꽃'],
     circus: ['공을 띄우고 바닥에 닿기 전에 세 번 연속 쳐 보세요.', '공 추가', '첫 저글링', '공 세 개'],
-    elements: ['원소 하나를 다른 원소로 끌어 합쳐 보세요.', '조합 도감', '첫 합성', '열 가지 조합'],
+    elements: ['두 원소를 합친 뒤 아래 결과에 원소를 하나 더 끌어 놓으세요.', '조합 도감', '첫 합성', '열 가지 조합'],
   }
   const [hint, actionLabel] = settings[key]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -177,6 +177,18 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   modes.sparkle = () => {
     const bugs = Array.from({ length: 28 }, () => ({ x: Math.random() * 600, y: Math.random() * 400 }))
     let gather = 0, shower = 0
+    const starsOnWhale = [[95, 104], [188, 130], [286, 123], [399, 93], [501, 66]]
+    const trail = []
+    function connect(p) {
+      const i = starsOnWhale.findIndex(([x, y]) => Math.hypot(x - p.x, y - p.y) < 36)
+      if (i < 0 || trail.includes(i)) return
+      trail.push(i)
+      tone()
+      if (trail.length === starsOnWhale.length) {
+        stars(p)
+        tell('고래자리 완성 ✦')
+      }
+    }
     function stars(p) {
       shower = 2.5
       burst(p.x, p.y, '#fffa99', 12)
@@ -184,7 +196,15 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     }
     return {
       action: () => stars({ x: 330, y: 120 }),
-      move: () => { gather = 2 },
+      start(p) {
+        if (trail.length === starsOnWhale.length) trail.length = 0
+        connect(p)
+      },
+      move(p) {
+        gather = 2
+        if (down) connect(p)
+      },
+      get tracing() { return trail.length > 1 },
       tap(p) {
         if (p.y < 170) {
           stars(p)
@@ -199,6 +219,17 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       },
       draw(dt) {
         gather -= dt
+        for (let j = 1; j < trail.length; j++) {
+          const [x, y] = starsOnWhale[trail[j - 1]]
+          const [tx, ty] = starsOnWhale[trail[j]]
+          line({ x, y }, { x: tx, y: ty }, '#fff6b8ed', 2)
+        }
+        starsOnWhale.forEach(([x, y], i) => {
+          ctx.shadowColor = '#ffdd6e'
+          ctx.shadowBlur = 12
+          label('✦', x, y, trail.includes(i) ? 36 : 23, trail.includes(i) ? '#ffec7c' : '#fffefa')
+        })
+        ctx.shadowBlur = 0
         if (shower > 0) {
           shower -= dt
           for (let i = 0; i < 28; i++) {
@@ -272,12 +303,32 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   }
   modes['game-water'] = () => {
     let cave = false, chest = false, torch = false, falling = 0
+    const gems = [{ x: 87, y: 170 }, { x: 361, y: 121 }, { x: 424, y: 310 }]
+    function findGem(p) {
+      if (!torch) return
+      const gem = gems.find((g) => !g.found && distance(p, g) < 40)
+      if (!gem) return
+      gem.found = true
+      burst(gem.x, gem.y, '#88faff', 15)
+      tone()
+      const count = gems.filter((g) => g.found).length
+      if (count === gems.length) {
+        cave = true
+        unlock(0)
+        play.selectPoint(2)
+        tell('수정 세 개로 비밀 통로가 열렸어요!')
+      } else tell('수정 ' + count + ' / 3')
+    }
     return {
       action() {
         torch = !torch
         action.textContent = torch ? '횃불 끄기' : '횃불 켜기'
       },
+      get tracing() { return torch },
+      start: findGem,
+      move(p) { if (down) findGem(p) },
       tap(p) {
+        if (torch && gems.some((g) => distance(p, g) < 40)) return
         if (p.x > 450 && p.y < 260) {
           chest = true
           burst(510, 190)
@@ -324,12 +375,24 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
           light.addColorStop(1, '#060d2d88')
           ctx.fillStyle = light
           ctx.fillRect(0, 0, 600, 400)
+          for (const gem of gems) {
+            if (gem.found) continue
+            const near = distance(gem, cursor) < 146
+            ctx.shadowBlur = 14
+            ctx.shadowColor = '#64fcff'
+            label(near ? '◆' : '✧', gem.x, gem.y, near ? 36 : 22, '#9dfaff')
+          }
+          ctx.shadowBlur = 0
+          gems.forEach((gem, i) => label(gem.found ? '◆' : '◇', 470 + i * 38, 42, 27, '#9dfaff'))
         }
       },
     }
   }
   modes['game-sunset'] = () => {
-    let altitude = 135, letter = false
+    let altitude = 135, letter = false, signing = false, progress = 0
+    const accepted = new Set()
+    const current = () => Math.max(0, play.currentIndex())
+    const seal = { x: 445, y: 244 }
     function open() {
       letter = !letter
       action.textContent = letter ? '의뢰서 접기' : '의뢰서 펼치기'
@@ -337,16 +400,33 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     }
     return {
       action: open,
+      start(p) {
+        signing = letter && distance(p, seal) < 47
+        progress = 0
+      },
       move(p) {
+        if (letter) {
+          if (distance(p, seal) > 48) signing = false
+          return
+        }
         if (!down) return
         altitude = clamp(p.y, 40, 285)
         if (altitude > 230) unlock(0)
       },
       tap(p) {
+        if (letter && distance(p, seal) < 47) return
         if (letter) open()
         else play.selectPoint(clamp(Math.round((340 - p.x) / 52), 0, 4))
       },
-      draw() {
+      draw(dt) {
+        if (down && signing && !accepted.has(current())) {
+          progress += dt
+          if (progress >= .6) {
+            accepted.add(current())
+            tone()
+            tell('의뢰 수락 · ' + accepted.size + ' / 5')
+          }
+        }
         ctx.fillStyle = 'rgba(9,14,59,' + clamp((altitude - 85) / 220, 0, .8) + ')'
         ctx.fillRect(0, 0, 600, 400)
         if (altitude > 185) {
@@ -369,7 +449,16 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
           const i = Math.max(0, play.currentIndex())
           label('길드 의뢰서', 300, 140, 23, '#95351f')
           badge(i, 300, 193)
-          label(display(items[i]), 300, 246, 21, '#482a1b')
+          label(display(items[i]), 266, 246, 20, '#482a1b')
+          circle(seal.x, seal.y, 30, accepted.has(i) ? '#326446' : '#a12b23')
+          label(accepted.has(i) ? '✓' : '꾹', seal.x, seal.y, 23, '#ffe3a8')
+          if (down && signing) {
+            ctx.beginPath()
+            ctx.arc(seal.x, seal.y, 34, -Math.PI / 2, tau * Math.min(1, progress / .6) - Math.PI / 2)
+            ctx.strokeStyle = '#b36b21'
+            ctx.lineWidth = 4
+            ctx.stroke()
+          }
         }
       },
     }
@@ -817,6 +906,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
 
   modes.ripple = () => {
     const rings = []
+    const pads = [{ x: 103, y: 125 }, { x: 283, y: 250 }, { x: 488, y: 148 }]
     let feed = 0
     const fish = Array.from({ length: 6 }, (_, i) => ({ x: i * 96, y: 220 + (i % 3) * 40 }))
     function skip(p) {
@@ -857,9 +947,40 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
           ctx.fill()
           ctx.restore()
         })
+        for (const pad of pads) {
+          ctx.beginPath()
+          ctx.ellipse(pad.x, pad.y, 42, 21, -.18, .18, tau - .28)
+          ctx.lineTo(pad.x, pad.y)
+          ctx.fillStyle = '#598959'
+          ctx.fill()
+          ctx.strokeStyle = '#bad886'
+          ctx.lineWidth = 2
+          ctx.stroke()
+          if (pad.flower) {
+            pad.flower = Math.min(1, pad.flower + dt * 2.5)
+            for (let i = 0; i < 7; i++) {
+              const a = i * tau / 7
+              ctx.beginPath()
+              ctx.ellipse(pad.x + Math.cos(a) * 10, pad.y - 9 + Math.sin(a) * 8,
+                15 * pad.flower, 7 * pad.flower, a, 0, tau)
+              ctx.fillStyle = i % 2 ? '#ffb5c7' : '#fff1f1'
+              ctx.fill()
+            }
+            circle(pad.x, pad.y - 9, 6 * pad.flower, '#ffe285')
+          }
+        }
         for (const [index, ring] of rings.entries()) {
           ring.age += dt
           if (ring.age <= 0) continue
+          if (!ring.landed) {
+            ring.landed = true
+            const hit = pads.find((pad) => !pad.flower && distance(pad, ring) < 48)
+            if (hit) {
+              hit.flower = .01
+              tone()
+              if (pads.every((pad) => pad.flower)) tell('연꽃 세 송이가 모두 피었어요.')
+            }
+          }
           const next = rings[index + 1]
           if (next && ring.age < .14 && next.age < 0) {
             const t = ring.age / .14
@@ -879,6 +1000,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   }
   modes.magnet = () => {
     let polarity = 1, held
+    const sockets = items.map((_, i) => ({ x: 84 + i * 108, y: 55, ball: null }))
     const balls = items.map((_, i) => ({ x: 105 * i + 90, y: i % 2 ? 140 : 250, vx: 0, vy: 0 }))
     return {
       action() {
@@ -886,7 +1008,13 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         action.textContent = polarity < 0 ? '끌어당기기' : '밀어내기'
         if (polarity < 0) unlock(1)
       },
-      start(p) { held = balls.find((b) => distance(p, b) < 38) },
+      start(p) {
+        held = balls.find((b) => distance(p, b) < 38)
+        if (held?.socket) {
+          held.socket.ball = null
+          held.socket = null
+        }
+      },
       move(p, old) {
         if (!held) return
         held.x = p.x
@@ -894,16 +1022,33 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         held.vx = (p.x - old.x) * 30
         held.vy = (p.y - old.y) * 30
       },
-      end() {
-        if (held) choose(balls.indexOf(held))
+      end(p) {
+        if (!held) return
+        choose(balls.indexOf(held))
+        const socket = sockets.find((slot) => !slot.ball && distance(p, slot) < 50)
+        if (socket && distance(down, p) > 8) {
+          socket.ball = held
+          Object.assign(held, { x: socket.x, y: socket.y, vx: 0, vy: 0, socket })
+          if (sockets.every((item) => item.ball)) tell('다섯 작품을 모두 고정했어요.')
+        }
         held = null
       },
+      cancel() { held = null },
       draw(dt) {
+        for (const socket of sockets) {
+          const active = held && !socket.ball && distance(held, socket) < 50
+          circle(socket.x, socket.y, 33, active ? '#94eac3' : '#141d29cc')
+          ctx.strokeStyle = socket.ball ? '#96ffd3' : '#e4ebfa99'
+          ctx.lineWidth = 3
+          ctx.stroke()
+          if (!socket.ball) label('+', socket.x, socket.y, 26, '#f7fbff')
+        }
         ctx.strokeStyle = polarity > 0 ? '#ffc1ab83' : '#a2dcff91'
         ctx.lineWidth = 1.5
         ctx.setLineDash([6, 7])
         ctx.lineDashOffset = -time * 32 * polarity
         for (const ball of balls) {
+          if (ball.socket) continue
           ctx.beginPath()
           ctx.moveTo(ball.x, ball.y)
           ctx.quadraticCurveTo(cursor.x, ball.y, cursor.x, cursor.y)
@@ -911,7 +1056,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         }
         ctx.setLineDash([])
         balls.forEach((b, i) => {
-          if (b !== held) {
+          if (b !== held && !b.socket) {
             const d = Math.max(28, distance(cursor, b))
             if (d < 41 && polarity > 0) unlock(0)
             const force = polarity * Math.min(1200, 9000000 / d ** 2)
@@ -943,7 +1088,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
   }
 
   modes.cloth = () => {
-    let wind = 0, direction = 1
+    let wind = 0, direction = 1, rotation = 0, momentum = 0, turns = 0
     const flipped = new Set()
     const folds = items.map(() => ({ offset: 0, velocity: 0, face: 1 }))
     return {
@@ -960,6 +1105,36 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
         unlock(1)
       },
       draw(dt) {
+        momentum += (wind * .24 - momentum) * Math.min(1, dt * 3.2)
+        rotation += momentum * dt
+        turns += Math.abs(momentum * dt) / tau
+        line({ x: 306, y: 310 }, { x: 306, y: 405 }, '#563b2b', 7)
+        ctx.save()
+        ctx.translate(306, 310)
+        ctx.rotate(rotation)
+        for (const color of ['#c85445', '#ffc960', '#34678b', '#f6f3d1']) {
+          ctx.rotate(Math.PI / 2)
+          ctx.beginPath()
+          ctx.moveTo(0, 0)
+          ctx.lineTo(-42, -49)
+          ctx.lineTo(10, -54)
+          ctx.lineTo(17, -25)
+          ctx.fillStyle = color
+          ctx.fill()
+          ctx.beginPath()
+          ctx.moveTo(0, 0)
+          ctx.lineTo(10, -54)
+          ctx.lineTo(17, -25)
+          ctx.fillStyle = '#21171347'
+          ctx.fill()
+        }
+        circle(0, 0, 8, '#ffe49f')
+        ctx.restore()
+        if (turns >= 1) {
+          ctx.fillStyle = '#12223cdd'
+          ctx.fillRect(358, 291, 102, 38)
+          label(Math.floor(turns) + '바퀴', 409, 310, 19)
+        }
         wind *= Math.exp(-dt * 1.3)
         line({ x: 0, y: 84 }, { x: 600, y: 150 }, '#463925', 3)
         items.forEach((item, i) => {
@@ -1209,7 +1384,8 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     const colors = ['#ff8954', '#65caff', '#aff663', '#bcfff9', '#d59aff']
     const nearest = (p) => positions.reduce((a, x, i) =>
       Math.abs(x - p.x) < Math.abs(positions[a] - p.x) ? i : a, 0)
-    let source = 0, result = -1
+    let source = 0, result = -1, fusion = ''
+    const thirdStage = ['태양 불꽃', '무지개', '꽃의 숲', '별바람', '오로라']
     const effects = ['#e1faff', '#ff843c', '#ffbe63', '#ff89f5', '#94eb77', '#a7f3ff', '#b395ff', '#ffe273', '#9bff9d', '#9fb7ff']
     const bonus = window.ODDZ_PROJECTS.find((item) => item.id === 'pj-30')
     const reward = document.createElement('a')
@@ -1224,11 +1400,19 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
       action: () => openBook(true),
       start(p) { source = nearest(p) },
       end(p) {
+        if (result >= 0 && down.y < 315 && p.y >= 315 && p.x > 120 && p.x < 480) {
+          fusion = thirdStage[source]
+          play.selectPoint(source)
+          tell(combinations[result] + ' + ' + elements[source] + ' → ' + fusion)
+          tone()
+          return
+        }
         const target = nearest(p)
         play.selectPoint(target)
         if (source === target) return
         const pair = [source, target].sort((a, b) => a - b).map((i) => elements[i]).join(' + ')
         result = recipes.indexOf(pair)
+        fusion = ''
         remember('mix' + result)
         reward.hidden = result !== 4
         unlock(0)
@@ -1275,9 +1459,43 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
               ctx.globalAlpha = 1
             }
           }
+          if (fusion) {
+            const stage = thirdStage.indexOf(fusion)
+            if (stage === 1) {
+              for (let i = 0; i < 6; i++) {
+                ctx.beginPath()
+                ctx.arc(300, 296, 235 - i * 10, Math.PI, tau)
+                ctx.lineWidth = 9
+                ctx.strokeStyle = 'hsla(' + i * 47 + ',92%,72%,.75)'
+                ctx.stroke()
+              }
+            } else if (stage === 4) {
+              for (let i = 0; i < 100; i++) {
+                const x = i * 6
+                const y = 70 + Math.sin(i / 12 + time) * 25
+                const gradient = ctx.createLinearGradient(x, y, x, y + 160)
+                gradient.addColorStop(0, 'hsla(' + (150 + i) + ',90%,65%,.77)')
+                gradient.addColorStop(1, 'transparent')
+                ctx.fillStyle = gradient
+                ctx.fillRect(x, y, 6, 160)
+              }
+            } else {
+              for (let i = 0; i < 30; i++) {
+                const a = time + i * tau / 30
+                if (stage === 0) {
+                  const r = 97 + Math.sin(time * 6 + i) * 29
+                  line({ x: 300, y: 179 }, { x: 300 + r * Math.cos(a), y: 179 + r * Math.sin(a) }, '#ffbd48', 5)
+                } else if (stage === 2) {
+                  label('✿', i * 73 % 600, 290 + Math.sin(i * 3 + time) * 32, 28, i % 2 ? '#fff3ee' : '#ffb6ce')
+                } else {
+                  label('✦', (i * 183 + time * 95) % 600, 145 + 90 * Math.sin(a), 20, '#fff9d5')
+                }
+              }
+            }
+          }
           ctx.fillStyle = '#091b32d9'
           ctx.fillRect(155, 326, 290, 54)
-          label(combinations[result], 300, 353, 25, '#fff4b7')
+          label(fusion || combinations[result], 300, 353, 25, '#fff4b7')
         }
       },
     }
@@ -1305,7 +1523,7 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     cursor = point(e)
     const dx = cursor.x - down.x
     if (distance(down, cursor) < 12) activity.tap?.(cursor)
-    else if (['sparkle', 'game-water', 'cinema'].includes(key) &&
+    else if (!activity.tracing && ['sparkle', 'game-water', 'cinema'].includes(key) &&
       Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(cursor.y - down.y)) {
       const arrows = zone.querySelectorAll('.scene-nav button, .pad button')
       arrows[dx > 0 ? 0 : arrows.length - 1].click()
@@ -1314,7 +1532,8 @@ window.oddzPlayground = function ({ zone, visual, play, items, key, display, wor
     down = null
   }
   canvas.onpointercancel = () => {
-    if (down && ['bubbles', 'magnet', 'circus', 'fog'].includes(key)) activity.end?.(cursor)
+    activity.cancel?.()
+    if (down && ['bubbles', 'circus', 'fog'].includes(key)) activity.end?.(cursor)
     down = null
   }
   canvas.onclick = (e) => e.stopPropagation()

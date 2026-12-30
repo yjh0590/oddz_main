@@ -237,6 +237,7 @@
         const btn = document.createElement('button')
         btn.type = 'button'
         btn.dataset.work = i
+        btn.title = display(p)
         btn.innerHTML = label(p, i)
         btn.setAttribute('aria-label', w.name + ' · ' + display(p))
         btn.style.setProperty('--n', i)
@@ -443,7 +444,7 @@
         break
       }
       case 'save':
-        row((p, i) => '▶　SAVE 0' + (i + 1) + '　' + display(p))
+        row((p, i) => icon(p) + '<span>0' + (i + 1) + '</span>')
         break
       case 'scroll':
       case 'slab':
@@ -716,6 +717,14 @@
   update(Math.max(0, play.currentIndex()))
   directScene({ k, v, zone, visual, painting, play, items, shot, hero })
   if (v === 0) {
+    const secondary = zone.querySelector('.wear, .ride #toys button, .oracle #toys button, .poles #toys button:last-child')
+    if (secondary) {
+      const nav = zone.querySelector('.scene-nav')
+      secondary.classList.add('scene-extra')
+      nav.querySelector('span').after(secondary)
+      nav.classList.add('with-extra')
+      if (!play.querySelector('#toys button')) play.hidden = true
+    }
     window.oddzPlayground({ zone, visual, play, items, key, display, worlds })
   }
 
@@ -964,7 +973,8 @@
       ctrl.className = 'pad'
       ctrl.innerHTML =
         '<button aria-label="이전 지점">◀</button><button>조사하기</button><button aria-label="다음 지점">▶</button>'
-      visual.append(ctrl)
+      q('.interact').after(ctrl)
+      ctrl.children[1].setAttribute('aria-keyshortcuts', 'Z')
       const player = picture.querySelector('.player'),
         visited = new Set()
       let i = 0
@@ -974,7 +984,8 @@
         player.style.top = route[i][1] + '%'
         picture.querySelector('span').textContent = '탐색 ' + visited.size + ' / 5'
         picture.querySelector('meter').value = visited.size
-        ctrl.children[1].textContent = visited.has(i) ? '다시 보기' : '조사하기'
+        ctrl.children[1].textContent = visited.has(i) ? '미리보기' : '조사하기'
+        ctrl.children[1].title = 'Z · ' + ctrl.children[1].textContent
       }
       // The artwork places fire before water and wind before electricity.
       const elements = [1, 0, 2, 4, 3]
@@ -1011,7 +1022,10 @@
         event.stopPropagation()
       })
       ctrl.children[0].onclick = () => next(-1)
-      ctrl.children[1].onclick = inspect
+      ctrl.children[1].onclick = () => {
+        if (visited.has(i)) q('.work-tools button').click()
+        else inspect()
+      }
       ctrl.children[2].onclick = () => next(1)
       play.resetMap = () => {
         select(k === 17 ? 1 : 0)
