@@ -168,10 +168,14 @@ const knot = (() => {
   find.form.addEventListener('submit', (e) => { e.preventDefault(); submit() })
   find.addEventListener('focus', () => { if (!hits.childElementCount) { shown = ''; suggest() } })
   document.addEventListener('click', (e) => { if (!find.form.contains(e.target)) hits.replaceChildren() })
+  let imeKey = '' // 한글 조합 중에 누른 방향키는 두 번 올 수 있다. app.js의 사전 입력칸과 같다.
+  find.form.addEventListener('keyup', () => { imeKey = '' })
   find.form.addEventListener('keydown', (e) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.code], stops = [find, ...hits.querySelectorAll('button')]
     if (!step || stops.length < 2) return
     e.preventDefault()
+    if (!e.isComposing && imeKey === e.code) { imeKey = ''; return }
+    if (e.isComposing) imeKey = e.code
     stops.at((stops.indexOf(document.activeElement) + step) % stops.length).focus()
   })
   document.getElementById('take').addEventListener('click', () => copy(bare(now)))
