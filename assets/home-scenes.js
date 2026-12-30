@@ -712,7 +712,41 @@
     }
     let select = choose
     let next = (step) => select((Math.max(0, play.currentIndex()) + step + items.length) % items.length)
-    const surface = v === 1 ? q('.photo') : visual
+    const map = v === 0 && group === 'games' && k !== 9
+    if (!map) {
+      const nav = document.createElement('div')
+      nav.className = 'scene-nav'
+      nav.setAttribute('role', 'group')
+      nav.setAttribute('aria-label', '작품 넘기기')
+      nav.innerHTML = '<button type="button" aria-label="이전 작품" aria-keyshortcuts="ArrowLeft">←</button>' +
+        '<span></span><button type="button" aria-label="다음 작품" aria-keyshortcuts="ArrowRight">→</button>'
+      q('.interact').after(nav)
+      const [prev, forward] = nav.querySelectorAll('button')
+      prev.onclick = () => next(-1)
+      forward.onclick = () => next(1)
+      const units = ['반딧불', '부품', '저장 지점', '의뢰', '방울', '길목', '쪽지', '별자리', '조약돌',
+        '두루마리', '창문', '보물', '자석', '깃발', '필름', '관람차', '공연', '원소']
+      function position(i) {
+        nav.querySelector('span').textContent = units[k] + '  ' + (i + 1) + ' / ' + items.length
+        prev.title = '이전 작품 · ' + display(items[(i + items.length - 1) % items.length])
+        forward.title = '다음 작품 · ' + display(items[(i + 1) % items.length])
+      }
+      position(Math.max(0, play.currentIndex()))
+      play.addEventListener('selectwork', (e) => position(e.detail))
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.target.closest('input, select, textarea, [contenteditable], details, #work, #contact')) return
+      const bounds = zone.getBoundingClientRect()
+      if (bounds.bottom <= 0 || bounds.top >= innerHeight) return
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        next(event.key === 'ArrowLeft' ? -1 : 1)
+      } else if (map && event.key.toLowerCase() === 'z') {
+        q('.pad button:nth-child(2)').click()
+      }
+    })
+    const surface = visual
     surface.classList.add('browse-art')
     surface.title = '눌러서 선택하거나 좌우로 넘겨 보세요'
     const preview = document.createElement('span')
@@ -728,13 +762,15 @@
     })
     let start
     let swiped = false
-    surface.addEventListener('pointerdown', (event) => {
+    const composition = q('.composition')
+    composition.addEventListener('pointerdown', (event) => {
       swiped = false
-      if (!event.isPrimary || event.button || event.target.closest('.pad, input')) return
+      if (!event.isPrimary || event.button || event.target.closest('.pad, input, label, canvas, a, .scene-nav, .speed, .wipe, .stroke, .dig')) return
       start = event
+      if (event.target === visual || event.target.matches('.land')) event.target.setPointerCapture(event.pointerId)
     })
-    surface.addEventListener('pointercancel', () => (start = null))
-    surface.addEventListener('pointerup', (event) => {
+    composition.addEventListener('pointercancel', () => (start = null))
+    composition.addEventListener('pointerup', (event) => {
       if (event.pointerId !== start?.pointerId) return
       const dx = event.clientX - start.clientX
       const dy = event.clientY - start.clientY
@@ -743,7 +779,7 @@
       next(dx < 0 ? 1 : -1)
       swiped = true
     })
-    surface.addEventListener('click', (event) => {
+    composition.addEventListener('click', (event) => {
       if (swiped && event.detail) event.stopImmediatePropagation()
     }, true)
     surface.addEventListener('click', (event) => {
@@ -771,6 +807,7 @@
     const picture = document.createElement('div')
     picture.className = 'land'
     painting.replaceWith(picture)
+    if (!reduced) animateLandscape(picture)
     const native = v === 0 && hero.querySelector('.scene,.postcard')
     if (native) {
       if (k === 17) q('.interact').prepend(native.querySelector('fieldset'))
@@ -859,7 +896,7 @@
       play.addEventListener('selectwork', (e) => project(e.detail))
       return
     }
-    if (group === 'games' && k !== 9) {
+    if (map) {
       const route = {
         2: [
           [10, 78],
@@ -890,8 +927,8 @@
           [83, 52],
         ],
       }[k]
-      picture.innerHTML =
-        '<div class="quest"><span></span><meter min="0" max="5"></meter></div><div class="player" aria-hidden="true"></div>'
+      picture.insertAdjacentHTML('beforeend',
+        '<div class="quest"><span></span><meter min="0" max="5"></meter></div><div class="player" aria-hidden="true"></div>')
       const ctrl = document.createElement('div')
       ctrl.className = 'pad'
       ctrl.innerHTML =
@@ -940,24 +977,9 @@
         select(distances.indexOf(Math.min(...distances)))
         event.stopPropagation()
       })
-      ctrl.children[0].onclick = () => move(i - 1)
+      ctrl.children[0].onclick = () => next(-1)
       ctrl.children[1].onclick = inspect
-      ctrl.children[2].onclick = () => move(i + 1)
-      document.addEventListener('keydown', (e) => {
-        if (
-          zone.getBoundingClientRect().bottom < 0 ||
-          e.target.closest('input,select,textarea') ||
-          e.altKey ||
-          e.metaKey ||
-          e.ctrlKey
-        )
-          return
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          e.preventDefault()
-          move(i + (e.key === 'ArrowLeft' ? -1 : 1))
-        }
-        if (e.key.toLowerCase() === 'z') inspect()
-      })
+      ctrl.children[2].onclick = () => next(1)
       move(k === 17 ? 1 : 0)
       return
     }
@@ -1061,11 +1083,116 @@
             700
           )
       })
+    function animateLandscape(picture) {
+      const layer = document.createElement('div')
+      layer.className = 'weather'
+      layer.setAttribute('aria-hidden', 'true')
+      picture.prepend(layer)
+      const style = {
+        sparkle: 'firefly', 'game-water': 'spray', 'game-sunset': 'ember', bubbles: 'bubble',
+        oz: 'petal', hum: 'leaf', olympus: 'star', ripple: 'wave', ink: 'ink',
+        fog: 'rain', sand: 'dust', magnet: 'iron', cloth: 'ribbon', cinema: 'grain',
+        amusement: 'star', circus: 'confetti', elements: 'ember',
+      }[key]
+      layer.classList.add(style)
+      const randomOffset = (range) => (Math.random() - .5) * range
+      const particles = []
+      function spawn(x, y, interactive) {
+        const dot = document.createElement('i')
+        dot.style.left = x + '%'
+        dot.style.top = y + '%'
+        layer.append(dot)
+        let dx = randomOffset(60), dy = -70, spin = 0, scale = 1
+        switch (style) {
+          case 'wave':
+          case 'ink':
+            dx = dy = 0
+            scale = interactive ? 5 : 3
+            break
+          case 'rain':
+          case 'spray':
+            dx = style === 'rain' ? -18 : randomOffset(24)
+            dy = 160
+            break
+          case 'petal':
+          case 'leaf':
+          case 'ribbon':
+          case 'confetti':
+            dx = 90
+            dy = 55
+            spin = 260
+            break
+          case 'dust':
+            dx = 140
+            dy = -18
+            break
+          case 'iron':
+            dx = dy = 0
+            spin = 180
+            break
+          case 'star':
+          case 'grain':
+            dy = -16
+            break
+        }
+        if (interactive && style !== 'wave' && style !== 'ink') {
+          dx = randomOffset(126)
+          dy = randomOffset(106)
+        }
+        const duration = interactive ? 850 : (style === 'rain' ? 1100 : 3300) * (.7 + Math.random())
+        const animation = dot.animate([
+          { opacity: 0, transform: 'scale(.25)' },
+          { opacity: interactive ? 1 : .72, offset: .28 },
+          { opacity: 0, transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg) scale(' + scale + ')' },
+        ], { duration, delay: interactive ? 0 : -duration * Math.random(), iterations: interactive ? 1 : Infinity })
+        if (interactive) animation.onfinish = () => dot.remove()
+        else particles.push({ dot, animation, x, y })
+      }
+      const count = style === 'rain' ? 42 : ['wave', 'ink'].includes(style) ? 5 : 19
+      for (let i = 0; i < count; i++) {
+        const y = style === 'wave' ? 70 + Math.random() * 28 : Math.random() * 100
+        spawn(Math.random() * 100, y, false)
+      }
+      const observer = new IntersectionObserver(([entry]) => {
+        for (const { animation } of particles) {
+          if (entry.isIntersecting) animation.play()
+          else animation.pause()
+        }
+      })
+      observer.observe(picture)
+      let lastTrail = 0
+      visual.addEventListener('pointermove', (event) => {
+        if (event.target.closest('.pad') || event.timeStamp - lastTrail < 45) return
+        lastTrail = event.timeStamp
+        const bounds = picture.getBoundingClientRect()
+        const x = (event.clientX - bounds.left) / bounds.width * 100
+        const y = (event.clientY - bounds.top) / bounds.height * 100
+        if (style === 'iron') {
+          for (const particle of particles) {
+            const angle = Math.atan2(y - particle.y, x - particle.x)
+            particle.dot.style.rotate = angle + 'rad'
+            particle.dot.style.translate = Math.cos(angle) * 16 + 'px ' + Math.sin(angle) * 16 + 'px'
+          }
+        }
+        layer.style.setProperty('--spot', x + '% ' + y + '%')
+        spawn(x, y, true)
+      })
+      play.addEventListener('selectwork', (event) => {
+        const light = picture.querySelectorAll('.light')[event.detail]
+        const x = light ? parseFloat(light.style.left) : 14 + event.detail * 18
+        const y = light ? parseFloat(light.style.top) : 62
+        layer.style.setProperty('--spot', x + '% ' + y + '%')
+        for (let i = 0; i < 8; i++) spawn(x + randomOffset(16), y + randomOffset(12), true)
+      })
+    }
+
     function workshop() {
       zone.classList.remove('flipped')
       visual.querySelectorAll('.pin').forEach((e) => e.remove())
       painting.replaceChildren()
-      const gears = document.createElement('div')
+      const gears = document.createElement('button')
+      gears.type = 'button'
+      gears.setAttribute('aria-label', '톱니 가동·정지')
       gears.className = 'drive'
       const gear = (n, r, x, y, gold) => {
         const points = []
@@ -1101,6 +1228,46 @@
       if (v === 2) painting.append(gears)
       else q('.caption').prepend(gears)
       const rotors = gears.querySelectorAll('.rotor')
+      const wall = document.createElement('div')
+      wall.className = 'gear-wall'
+      wall.setAttribute('aria-hidden', 'true')
+      composition.prepend(wall)
+      // Coordinates and tooth pitches in the original 1672 × 941 workshop photograph.
+      const wheels = [
+        [1209, 446, 302, 62, 1],
+        [1141, 111, 60, 14, -62 / 14],
+        [1406, 64, 164, 36, -62 / 36],
+        [1351, 826, 104, 24, -62 / 24],
+      ].map(([x, y, radius, teeth, ratio]) => {
+        const housing = document.createElement('div')
+        const wheel = document.createElement('div')
+        const diameter = radius * 2
+        housing.style.left = (x - radius) / 1672 * 100 + '%'
+        housing.style.top = (y - radius) / 941 * 100 + '%'
+        housing.style.width = diameter / 1672 * 100 + '%'
+        wheel.style.backgroundSize = 1672 / diameter * 100 + '% auto'
+        wheel.style.backgroundPosition = (x - radius) / (1672 - diameter) * 100 + '% ' +
+          (y - radius) / (941 - diameter) * 100 + '%'
+        const edge = []
+        for (let tooth = 0; tooth < teeth; tooth++) {
+          for (const [phase, inset] of [[-.36, 18], [-.18, 1], [.18, 1], [.36, 18]]) {
+            const a = (tooth + phase) * 2 * Math.PI / teeth - Math.PI / 2
+            const r = 50 * (1 - Math.min(inset, radius * .18) / radius)
+            edge.push((50 + r * Math.cos(a)) + '% ' + (50 + r * Math.sin(a)) + '%')
+          }
+        }
+        wheel.style.clipPath = 'polygon(' + edge.join(',') + ')'
+        // Continue the rim of the top wheel beyond the photo's top edge.
+        if (y < radius) {
+          const rim = document.createElement('div')
+          rim.className = 'rim'
+          wheel.append(rim)
+        }
+        housing.append(wheel)
+        wall.append(housing)
+        return { wheel, ratio }
+      })
+      const backdrop = document.querySelectorAll('.gear-wash svg')
       const desk = document.createElement('div')
       desk.className = 'speed'
       desk.innerHTML =
@@ -1112,14 +1279,37 @@
         angle = 0,
         last = 0,
         frame = 0
-      function tick(now) {
-        angle += (last ? Math.min(80, now - last) : 0) * Number(speed.value) * 0.006
-        last = now
+      let dragX = null
+      function drawGears() {
         rotors[0].setAttribute('transform', 'rotate(' + angle + ')')
         rotors[1].setAttribute('transform', 'rotate(' + (9 - angle * 1.6) + ')')
+        for (const { wheel, ratio } of wheels) wheel.style.rotate = angle * ratio + 'deg'
+        backdrop.forEach((svg, i) => {
+          svg.style.transform = 'rotate(' + angle * [0.6, -0.9, 1.2][i] + 'deg)'
+        })
+      }
+      visual.addEventListener('pointerdown', (event) => {
+        if (event.isPrimary && !event.button) dragX = event.clientX
+      })
+      visual.addEventListener('pointermove', (event) => {
+        if (dragX === null || start?.pointerId !== event.pointerId) return
+        angle += (event.clientX - dragX) * 180 / visual.clientWidth
+        dragX = event.clientX
+        drawGears()
+      })
+      function release() {
+        dragX = null
+      }
+      window.addEventListener('pointerup', release)
+      window.addEventListener('pointercancel', release)
+      function tick(now) {
+        if (dragX === null && last) angle += Math.min(80, now - last) * Number(speed.value) * 0.006
+        last = now
+        drawGears()
         if (!paused) frame = requestAnimationFrame(tick)
       }
       function refresh() {
+        gears.setAttribute('aria-pressed', String(!paused))
         toggle.textContent = paused ? '▶ 가동' : 'Ⅱ 정지'
         desk.querySelector('output').textContent = (paused ? 0 : speed.value) + ' RPM'
         zone.style.setProperty('--period', 12 / speed.value + 's')
@@ -1131,6 +1321,11 @@
       speed.oninput = () => {
         paused = false
         refresh()
+      }
+      gears.title = '톱니 가동·정지'
+      gears.onclick = (event) => {
+        event.stopPropagation()
+        toggle.click()
       }
       toggle.onclick = () => {
         paused = !paused
@@ -1156,7 +1351,7 @@
       refresh()
       if (v === 0) {
         q('h1').innerHTML = '톱니바퀴가 만든<br>작은 발명품들'
-        q('.desc').textContent = '컨베이어에서 꺼내 볼 작품을 고르세요.'
+        q('.desc').textContent = '톱니를 쓸어 작품을 넘기거나 회전 속도를 바꿔 보세요.'
         play.selectWork(0)
         preview.hidden = true
       }

@@ -436,3 +436,89 @@ body[data-dream=bubbles] .curtain{opacity:.2}
 }
 #mix[data-world=elements] input{position:absolute;opacity:0}
 #mix[data-world=elements] label:focus-within{outline:2px solid currentColor;outline-offset:3px}
+
+/* Scene controls */
+#mix .composition{touch-action:pan-y pinch-zoom}
+#mix .scene-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  width:min(100%,360px);gap:10px;margin:16px 0;
+  font:700 14px var(--face);font-variant-numeric:tabular-nums;
+}
+#mix .scene-nav span{display:flex;align-items:center;gap:10px;flex:1;white-space:pre}
+#mix .scene-nav span:before,#mix .scene-nav span:after{content:'';height:1px;flex:1;background:var(--rule)}
+#mix .scene-nav button{
+  display:grid;place-items:center;width:52px;height:44px;
+  cursor:pointer;border-radius:50px;color:inherit;border:1px solid var(--rule);
+  background:color-mix(in srgb,currentColor 6%,transparent);
+  font:700 23px/1 system-ui;transition:translate .18s,box-shadow .2s;
+}
+#mix .scene-nav button:hover{box-shadow:0 0 0 2px currentColor;translate:0 -2px}
+#mix .scene-nav button:active{translate:0 2px}
+#mix[data-world=sparkle] .scene-nav button{color:#fff7af;border-color:#eaff9877;box-shadow:inset 0 0 16px #e6ff662b,0 0 12px #fcff931a;text-shadow:0 0 10px}
+#mix.factory .scene-nav button{background:linear-gradient(#544c43,#292724);border:2px outset #b29d79;color:#ffca50;border-radius:4px;box-shadow:0 4px #080909}
+#mix.games:not([data-world=ink]) .scene-nav button{border-radius:0;border:2px solid #ffce7e;background:#151933;color:#ffdf86;box-shadow:4px 4px #080c1d;font-family:Galmuri11}
+#mix[data-world=game-water] :is(.pad,.scene-nav) button{border-color:#70e4fa;color:#c6ffff;background:#092856}
+#mix[data-world=elements] :is(.pad,.scene-nav) button{border-color:#76d7a7;color:#bdffcd;background:#133535}
+#mix[data-world=circus] :is(.pad,.scene-nav) button{border-color:#ffc777;color:#fffac8;background:#922640}
+#mix[data-world=bubbles] .scene-nav button{width:44px;box-shadow:inset -5px -6px 9px #80ccff88,inset 5px 5px 9px #ffabd488;background:radial-gradient(circle at 28% 20%,white 3%,transparent 11%)}
+#mix[data-world=oz] .scene-nav button{background:#245747;color:#ffde77;border:3px double;border-radius:8px}
+#mix[data-world=hum] .scene-nav button{background:#fff1cb;color:#963b27;border-radius:0 12px 0 0;box-shadow:2px 3px #603a222b}
+#mix[data-world=olympus] .scene-nav button{background:linear-gradient(#fffdfa,#efe6d6);color:#735126;border:3px double #ba975b;border-radius:24px 24px 4px 4px}
+#mix[data-world=ripple] .scene-nav button{border:3px double currentColor;box-shadow:0 0 0 4px #b5f9ff30;border-radius:50%}
+#mix[data-world=ink] .scene-nav{font:24px 'Nanum Brush Script'}
+#mix[data-world=ink] .scene-nav button{background:#982d24;color:#fff7da;border:4px double;border-radius:4px;rotate:-3deg}
+#mix[data-world=fog] .scene-nav button{background:linear-gradient(135deg,#ffffff38,#cee0ff0d);border-color:#fff7;color:#ffda9c;border-radius:9px}
+#mix[data-world=sand] .scene-nav button{border-radius:20px 8px;background:#ffdfac;color:#733116;border-color:#b86c36;box-shadow:0 3px #995121}
+#mix[data-world=magnet] .scene-nav button{background:#b62b38;color:white;border-radius:8px 0 0 8px}
+#mix[data-world=magnet] .scene-nav button:last-child{background:#285aae;border-radius:0 8px 8px 0}
+#mix[data-world=cloth] .scene-nav button{border:2px dashed;border-radius:3px;background:#fff8e6;color:#234784;rotate:3deg}
+#mix[data-world=cinema] .scene-nav button{border-block:4px dashed #ffd39b;border-radius:2px;color:#ffe5b4;background:#571c2d}
+#mix[data-world=amusement] .scene-nav button{border:3px dotted #ffe592;background:#722461;color:#fff6c8;box-shadow:0 0 12px #f994bc66}
+
+/* Moving workshop */
+#mix.factory:is(.explore,.feature,.collect) .composition{isolation:isolate;overflow:hidden;background:#131313}
+#mix.factory .gear-wall{
+  position:absolute;z-index:-2;pointer-events:none;right:0;top:50%;translate:0 -50%;
+  width:100%;aspect-ratio:1672/941;background:url("home-art/gear.jpg") center/100% auto no-repeat;
+  mask-image:linear-gradient(transparent,#000 8% 93%,transparent);
+}
+#mix.factory .gear-wall>div{position:absolute;aspect-ratio:1;background:#100d09;border-radius:50%;box-shadow:0 0 7px 3px #0e0b08}
+#mix.factory .gear-wall>div>div{width:100%;height:100%;background-image:url("home-art/gear.jpg");will-change:rotate}
+#mix.factory.explore .visual{align-self:stretch}
+#mix.factory .drive{cursor:pointer;padding:0;border:none;background:none;display:block}
+#mix.factory .rim{width:100%;height:100%;background:inherit;rotate:180deg;mask-image:linear-gradient(transparent 61%,black 69%)}
+#mix.factory.explore .visual{cursor:grab}
+#mix.factory.explore .visual:active{cursor:grabbing}
+#mix .weather.firefly{background:radial-gradient(circle at var(--spot,50% 50%),#fff29124,transparent 25%)}
+#mix .weather.iron{background:radial-gradient(circle at var(--spot,50% 50%),#ff5a4c3d,transparent 32%)}
+#mix .weather.star{background:radial-gradient(circle at var(--spot,50% 50%),#fff6d742,transparent 28%)}
+#mix .weather.rain{background:radial-gradient(circle at var(--spot,50% 50%),transparent 9%,#bfdeff25 35%)}
+#mix.factory.collect .drive{filter:drop-shadow(0 5px 6px #000);width:65%;margin:auto}
+[data-oddz-theme=machine] .gear-wash svg{animation:none;rotate:0deg}
+@media(max-width:820px){
+  #mix.factory .gear-wall{width:174%;top:0;translate:0 0;mask-image:linear-gradient(#000 55%,transparent 98%)}
+  #mix.factory.explore .visual{min-height:clamp(215px,77vw,465px)}
+  #mix.factory .story{background:linear-gradient(transparent,#131313 66px);padding-top:8px}
+  #mix.factory.collect .visual{min-height:170px}
+  #mix.factory.collect .drive{width:55%}
+}
+
+/* Weather stays inside the illustration and passes gestures through to the scene. */
+#mix .weather{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+#mix .weather i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fffbc1;box-shadow:0 0 6px 2px #ffdc6c}
+#mix .weather.bubble i{width:24px;height:24px;background:radial-gradient(circle at 30% 20%,white,transparent 22%);border:1px solid #fffd;box-shadow:inset -4px -3px 6px #dd8dfbaa}
+#mix .weather.wave i{width:34px;height:9px;background:none;border:1px solid white;box-shadow:0 1px 3px #b5fcff}
+#mix .weather.ink i{background:#151412;box-shadow:0 0 4px #27201e;filter:blur(1px)}
+#mix .weather.rain i,#mix .weather.spray i{height:28px;width:1px;background:linear-gradient(transparent,#caf3ff);box-shadow:none;rotate:7deg}
+#mix .weather.spray i{height:9px;width:3px;rotate:0deg}
+#mix .weather.ember i{border-radius:0;background:#ffcb71;box-shadow:0 0 6px #ff9535}
+#mix .weather.star i{width:14px;height:14px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+#mix .weather.leaf i,#mix .weather.petal i{width:8px;height:14px;border-radius:90% 0;background:#b4d98b;box-shadow:none}
+#mix .weather.petal i{background:#ffd6ab}
+#mix .weather.ribbon i,#mix .weather.confetti i{border-radius:1px;width:6px;height:14px;box-shadow:none;background:#ffe79c}
+#mix .weather:is(.confetti,.ribbon) i:nth-child(odd){background:#ef6173}
+#mix .weather:is(.confetti,.ribbon) i:nth-child(3n){background:#69b7ff}
+#mix .weather.dust i{width:3px;height:2px;background:#ffdc93;box-shadow:0 0 4px #ffa93b}
+#mix .weather.iron i{border-radius:0;width:16px;height:3px;background:linear-gradient(90deg,#ce3547 50%,#4686c4 50%);box-shadow:none;transition:translate .25s,rotate .25s}
+#mix .weather.grain{background:radial-gradient(ellipse at var(--spot,50% 40%),#ffe7bd44,transparent 45%);z-index:1}
+#mix .weather.grain i{width:2px;height:2px;box-shadow:none}
