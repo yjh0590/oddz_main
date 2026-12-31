@@ -23,6 +23,14 @@ const GRADIENTS = [
   ['#312e81', '#111827']
 ];
 const SOLIDS = ['#f3f4f6', '#ffffff', '#f7f3eb', '#18181b'];
+// 스티커는 이모지라서 따로 받는 그림 파일이 없다.
+const STICKERS = ['❤️', '✨', '⭐', '🌸', '🍀', '🌈', '☀️', '🌙', '🎉', '🎂', '🎁', '🎈', '📸', '✈️', '🌊', '⛰️', '🍜', '🍰', '☕', '🐶', '🐱', '👍', '💬', '📌'];
+const FONTS = {
+  sans: '"Pretendard Variable", "Malgun Gothic", sans-serif',
+  serif: '"Nanum Myeongjo", "Batang", "AppleMyungjo", serif',
+  hand: '"Nanum Pen Script", "Pretendard Variable", cursive'
+};
+const WEIGHTS = { sans: 800, serif: 700, hand: 400 };
 
 const state = {
   category: 0,
@@ -34,6 +42,8 @@ const state = {
   borderColor: '#ffffff',
   bg: { colors: ['#f3f4f6', '#f3f4f6'], photo: null },
   slots: Array(12).fill(null), // { img, url, size, fit, back, backColor, zoom, x, y, caption, soft, blur, blurUrl }
+  items: [], // { kind, text, x, y, size, rotate, color, font, look, el } x·y는 콜라주 크기에 대한 비율
+  item: null,
   selected: null,
   swapping: false,
   uploadTo: null,
@@ -201,6 +211,7 @@ function swap(a, b) {
 
 // 누르면 그 칸을 편집한다. 자리는 "자리 바꾸기"를 누른 뒤에만 옮긴다.
 function tapCell(index) {
+  state.item = null;
   if (state.swapping && state.selected !== index) return swap(state.selected, index);
   state.swapping = false;
   if (!state.slots[index]) {
@@ -211,6 +222,150 @@ function tapCell(index) {
   state.selected = state.selected === index ? null : index;
   render();
   if (state.selected !== null) cells[index].cell.scrollIntoView({ block: 'nearest' });
+}
+
+/* ---------- 스티커 · 글자 ---------- */
+
+const itemFont = (item, size) => `${WEIGHTS[item.font]} ${size}px ${FONTS[item.font]}`;
+// 상자 모양은 고른 색을 배경으로 쓰고 글자는 잘 보이는 색으로 둔다.
+const inkOf = item => item.look === 'box' ? (isDark(item.color) ? '#ffffff' : '#18181b') : item.color;
+const edgeOf = item => isDark(item.color) ? '#ffffff' : '#18181b';
+
+function selectItem(item) {
+  state.item = item;
+  state.selected = null;
+  state.swapping = false;
+  render();
+}
+
+function addItem(props) {
+  const step = state.items.length % 5;
+  const item = { kind: 'sticker', text: '', x: 0.5 + step * 0.04, y: 0.4 + step * 0.04, size: 64, rotate: 0, color: '#18181b', font: 'sans', look: 'plain', ...props };
+  delete item.el;
+  state.items.push(item);
+  selectItem(item);
+  item.el.scrollIntoView({ block: 'nearest' });
+}
+
+function removeItem() {
+  state.items = state.items.filter(item => item !== state.item);
+  state.item = null;
+  render();
+}
+
+function makeItem(item) {
+  const el = document.createElement('div');
+  el.tabIndex = 0;
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    el.focus({ preventScroll: true });
+    el.setPointerCapture(e.pointerId);
+    const frame = $('frame').getBoundingClientRect();
+    const from = { x: e.clientX, y: e.clientY, itemX: item.x, itemY: item.y };
+    const clamp = value => Math.min(1, Math.max(0, value));
+    el.onpointermove = move => {
+      item.x = clamp(from.itemX + (move.clientX - from.x) / frame.width);
+      item.y = clamp(from.itemY + (move.clientY - from.y) / frame.height);
+      placeItem(item);
+    };
+    el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; };
+    selectItem(item);
+  });
+  el.addEventListener('keydown', e => {
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (move) {
+      item.x = Math.min(1, Math.max(0, item.x + move[0] * 0.01));
+      item.y = Math.min(1, Math.max(0, item.y + move[1] * 0.01));
+      selectItem(item);
+    } else if (e.key === 'Enter') {
+      selectItem(item);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      state.item = item;
+      removeItem();
+    } else {
+      return;
+    }
+    e.preventDefault();
+  });
+  return el;
+}
+
+function placeItem(item) {
+  Object.assign(item.el.style, {
+    left: `${item.x * 100}%`,
+    top: `${item.y * 100}%`,
+    transform: `translate(-50%, -50%) rotate(${item.rotate}deg)`
+  });
+}
+
+function renderItems() {
+  const layer = $('layer');
+  state.items.forEach((item, i) => {
+    item.el ||= makeItem(item);
+    // 끌고 있는 요소를 다시 끼우면 끌기가 끊기므로 순서가 다를 때만 옮긴다.
+    if (layer.children[i] !== item.el) layer.insertBefore(item.el, layer.children[i] || null);
+    item.el.className = `item ${item.look === 'box' ? 'box' : ''}`;
+    item.el.classList.toggle('selected', state.item === item);
+    item.el.textContent = item.text || ' ';
+    Object.assign(item.el.style, {
+      font: itemFont(item, item.size),
+      lineHeight: '1.25',
+      color: inkOf(item),
+      background: item.look === 'box' ? item.color : 'none',
+      webkitTextStroke: item.look === 'outline' ? `${item.size / 6}px ${edgeOf(item)}` : '0',
+      paintOrder: 'stroke fill'
+    });
+    placeItem(item);
+  });
+  while (layer.children.length > state.items.length) layer.lastChild.remove();
+
+  const item = state.item;
+  $('itemEditor').hidden = !item;
+  if (!item) return;
+  const isText = item.kind === 'text';
+  $('itemName').textContent = isText ? '글자' : '스티커';
+  $('textFields').hidden = !isText;
+  if ($('itemText').value !== item.text) $('itemText').value = item.text;
+  $('itemFont').value = item.font;
+  $('itemLook').value = item.look;
+  $('itemColor').value = item.color;
+  $('itemSize').value = item.size;
+  $('itemRotate').value = item.rotate;
+}
+
+function drawItems(ctx, width, height, scale) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  for (const item of state.items) {
+    if (!item.text.trim()) continue;
+    const size = item.size * scale;
+    const lines = item.text.split('\n');
+    const line = size * 1.25;
+    ctx.save();
+    ctx.translate(item.x * width, item.y * height);
+    ctx.rotate(item.rotate * Math.PI / 180);
+    ctx.font = itemFont(item, size);
+    if (item.look === 'box') {
+      const w = Math.max(...lines.map(t => ctx.measureText(t).width)) + size * 0.9;
+      const h = line * lines.length + size * 0.3;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, size * 0.35);
+      ctx.fillStyle = item.color;
+      ctx.fill();
+    }
+    lines.forEach((text, i) => {
+      const y = (i - (lines.length - 1) / 2) * line;
+      if (item.look === 'outline') {
+        ctx.strokeStyle = edgeOf(item);
+        ctx.lineWidth = size / 6;
+        ctx.strokeText(text, 0, y);
+      }
+      ctx.fillStyle = inkOf(item);
+      ctx.fillText(text, 0, y);
+    });
+    ctx.restore();
+  }
 }
 
 /* ---------- 화면 ---------- */
@@ -358,7 +513,7 @@ function renderCell({ cell, img, empty, label }, i, dark) {
 function renderEditor() {
   const photo = state.selected === null ? null : state.slots[state.selected];
   $('editor').hidden = !photo;
-  document.body.classList.toggle('editing', Boolean(photo));
+  document.body.classList.toggle('editing', Boolean(photo || state.item));
   $('hint').textContent = state.swapping
     ? '바꿀 칸을 눌러 주세요'
     : '빈 칸을 누르면 사진 추가 · 사진을 누르면 꾸미기';
@@ -417,6 +572,7 @@ function render() {
   });
   cells.forEach((cell, i) => renderCell(cell, i, dark));
   renderEditor();
+  renderItems();
 
   $('bgColor').value = colors[0];
   document.querySelector('.swatches[data-key] input').value = state.borderColor;
@@ -446,6 +602,8 @@ function verticalGradient(ctx, [a, b], y, h) {
 
 // 미리보기에 그려진 위치를 그대로 캔버스에 옮긴다. 배치 계산을 두 번 하지 않는다.
 async function drawCollage() {
+  // 손글씨 글꼴은 쓰는 글자만 나눠 받으므로 그 글자로 먼저 불러온다.
+  await Promise.all(state.items.map(item => document.fonts.load(itemFont(item, 40), item.text).catch(() => {})));
   await document.fonts.ready;
   const frame = $('frame').getBoundingClientRect();
   const shape = frame.height / frame.width;
@@ -547,6 +705,7 @@ async function drawCollage() {
     ctx.fillText(fit(label.textContent, lw - (style === 'minimal' ? 6 : 18) * scale), lx + lw / 2, ly + lh / 2);
     ctx.restore();
   });
+  drawItems(ctx, canvas.width, canvas.height, scale);
   return canvas;
 }
 
@@ -716,8 +875,36 @@ $('remove').addEventListener('click', () => {
 });
 $('done').addEventListener('click', () => { state.selected = null; state.swapping = false; render(); });
 
+for (const emoji of STICKERS) chip($('stickers'), emoji, () => addItem({ text: emoji }));
+$('addText').addEventListener('click', () => {
+  addItem({ kind: 'text', text: '글자를 입력하세요', size: 40 });
+  $('itemText').select();
+});
+function editItem(change) {
+  if (!state.item) return;
+  change(state.item);
+  render();
+}
+$('itemText').addEventListener('input', e => editItem(item => { item.text = e.target.value; }));
+for (const [id, key] of [['itemFont', 'font'], ['itemLook', 'look'], ['itemColor', 'color']]) {
+  $(id).addEventListener('input', e => editItem(item => { item[key] = e.target.value; }));
+}
+for (const [id, key] of [['itemSize', 'size'], ['itemRotate', 'rotate']]) {
+  $(id).addEventListener('input', e => editItem(item => { item[key] = Number(e.target.value); }));
+}
+$('itemFront').addEventListener('click', () => editItem(item => {
+  state.items = [...state.items.filter(other => other !== item), item];
+}));
+$('itemCopy').addEventListener('click', () => state.item && addItem({ ...state.item, x: Math.min(1, state.item.x + 0.05), y: Math.min(1, state.item.y + 0.05) }));
+$('itemRemove').addEventListener('click', removeItem);
+$('itemDone').addEventListener('click', () => { state.item = null; render(); });
+// 웹 글꼴이 늦게 도착하면 다시 그린다.
+document.fonts.addEventListener('loadingdone', () => render());
+
 $('reset').addEventListener('click', () => {
-  if (!photoCount() || !confirm('올린 사진을 모두 지울까요?')) return;
+  if (!(photoCount() || state.items.length) || !confirm('올린 사진과 스티커·글자를 모두 지울까요?')) return;
+  state.items = [];
+  state.item = null;
   state.slots.forEach((_, i) => setSlot(i, null));
   state.selected = null;
   state.swapping = false;
@@ -733,7 +920,7 @@ window.addEventListener('drop', e => {
   if (e.dataTransfer.files.length) addPhotos(e.dataTransfer.files);
 });
 window.addEventListener('beforeunload', e => {
-  if (photoCount()) e.preventDefault();
+  if (photoCount() || state.items.length) e.preventDefault();
 });
 window.addEventListener('resize', fitFrame);
 

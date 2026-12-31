@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261231-collage3';
+window.ODDZ_ASSET_VERSION = '20261231-collage4';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -1235,7 +1235,7 @@ window.ODDZ_PROJECTS = Object.freeze([
     "type": "Web App",
     "name": "무료 콜라주 메이커",
     "desc": "사진을 원하는 만큼 골라 배경과 칸 크기를 꾸미고 한 장으로 저장하는 무료 콜라주 도구. 가입도 워터마크도 없다.",
-    "feat": "최대 30장, 칸 크기 4가지, 사진마다 배경과 문구, 배경 사진, 워터마크 없는 PNG 저장",
+    "feat": "최대 30장, 칸 크기 4가지, 사진마다 배경과 문구, 배경 사진, 스티커와 글자, 워터마크 없는 PNG 저장",
     "current": "자유 배치와 사진별 배경 추가",
     "next": "실제 휴대폰에서 써 보며 다듬기",
     "tags": [
