@@ -53,6 +53,74 @@
   }
 
   window.TERMS = [
+    // ───────── 웹 기초 ─────────
+    {
+      id: "client-server", part: "웹 기초", term: "클라이언트와 서버", en: "Client / Server",
+      definition: "클라이언트는 부탁하는 쪽(브라우저, 휴대폰 앱)이고, 서버는 부탁을 받아 처리해 주는 쪽(데이터를 가진 컴퓨터)입니다.\n클라이언트가 요청(request)을 보내면 서버가 처리해서 응답(response)을 돌려줘요. 웹에서 일어나는 거의 모든 일이 이 주고받기예요.\nSupabase를 쓰면 내 앱(클라이언트)이 Supabase(서버)에 요청을 보내는 구조예요.",
+      analogy: "식당 손님과 주방이에요. 손님(클라이언트)은 주문만 하고, 요리는 주방(서버)이 해서 내보내요. 손님은 주방 안이 어떻게 생겼는지 몰라도 돼요.",
+      diagramLabel: "클라이언트가 서버에 요청을 보내고 서버가 응답을 돌려주는 그림",
+      diagram: svg(360, 165,
+        box(10, 50, 110, 60, "클라이언트\n(브라우저·앱)", { fill: C.hi, size: 11, bold: true }) +
+        box(240, 50, 110, 60, "서버\n(Supabase 등)", { fill: C.soft, size: 11, bold: true }) +
+        arrow(122, 68, 238, 68, { label: "요청: 할 일 줘" }) +
+        arrow(238, 94, 122, 94, { color: C.ok, label: "응답: 목록", dy: 14 }) +
+        txt(180, 150, "부탁하는 쪽 ↔ 처리해 주는 쪽", { size: 11, color: C.muted })),
+      related: ["api", "http-methods"],
+    },
+    {
+      id: "api", part: "웹 기초", term: "API", en: "Application Programming Interface",
+      definition: "프로그램끼리 대화하는 정해진 창구와 규칙입니다. \"이 주소로, 이런 형식으로 요청하면, 이런 형식으로 답해 줄게\"라는 약속이에요.\n상대 프로그램 내부를 몰라도 약속대로만 요청하면 결과를 받을 수 있어요.\nSupabase는 테이블을 만들면 그 테이블용 API를 자동으로 만들어 줘요. supabase.from('todos').select()도 결국 이 API로 요청을 보내는 코드예요.",
+      analogy: "식당 메뉴판과 주문 창구예요. 메뉴판(API 문서)에 적힌 이름으로 주문하면 음식이 나오지만, 메뉴에 없는 걸 주방에 직접 들어가서 만들 수는 없어요.",
+      diagramLabel: "내 앱이 정해진 창구인 API를 거쳐 DB와 서버에 요청하고 응답을 받는 그림",
+      diagram: svg(360, 165,
+        box(10, 55, 90, 50, "내 앱", { fill: C.hi, bold: true }) +
+        box(135, 40, 90, 80, "API\n(정해진 창구)\nGET /todos", { fill: C.soft, size: 11 }) +
+        box(260, 55, 90, 50, "DB·서버", { bold: true }) +
+        arrow(100, 70, 133, 70) + arrow(133, 92, 100, 92, { color: C.ok }) +
+        arrow(225, 70, 258, 70) + arrow(258, 92, 225, 92, { color: C.ok }) +
+        txt(180, 150, "테이블마다 API가 자동으로 생겨요 (Supabase)", { size: 11, color: C.muted })),
+      related: ["client-server", "http-methods", "json"],
+    },
+    {
+      id: "http-methods", part: "웹 기초", term: "HTTP 메서드", en: "GET · POST · PATCH · DELETE",
+      definition: "요청을 보낼 때 \"무엇을 하고 싶은지\"를 나타내는 동사입니다.\n• GET: 읽기 (데이터 달라)\n• POST: 만들기 (새로 넣어 줘)\n• PATCH / PUT: 고치기 (PATCH는 일부만, PUT은 통째로)\n• DELETE: 지우기\nDB 쿼리의 SELECT·INSERT·UPDATE·DELETE와 거의 짝이 맞아요.",
+      analogy: "도서관 창구에 내는 신청서 종류예요. \"열람 신청\"(GET), \"새 책 등록\"(POST), \"정보 수정\"(PATCH), \"폐기 신청\"(DELETE). 같은 책이라도 어떤 신청서를 내느냐에 따라 하는 일이 달라요.",
+      diagramLabel: "HTTP 메서드 네 가지 GET, POST, PATCH, DELETE와 짝이 되는 SQL",
+      diagram: svg(360, 150,
+        box(10, 15, 165, 56, "GET\n읽기 (≈ SELECT)", { fill: C.soft, size: 11 }) +
+        box(185, 15, 165, 56, "POST\n만들기 (≈ INSERT)", { fill: C.okSoft, size: 11 }) +
+        box(10, 80, 165, 56, "PATCH\n고치기 (≈ UPDATE)", { fill: C.hi, size: 11 }) +
+        box(185, 80, 165, 56, "DELETE\n지우기 (≈ DELETE)", { fill: C.noSoft, size: 11 })),
+      related: ["query", "status-code"],
+    },
+    {
+      id: "status-code", part: "웹 기초", term: "상태 코드", en: "HTTP Status Code",
+      definition: "서버가 응답에 붙여 주는 세 자리 숫자로, 요청이 어떻게 됐는지 알려 줘요. 맨 앞자리만 봐도 대충 알 수 있어요.\n• 2xx 성공 (200 OK, 201 만들어짐)\n• 3xx 다른 곳으로 가라\n• 4xx 요청한 쪽 문제 (400 요청이 이상함, 401 로그인 필요, 403 권한 없음, 404 없음)\n• 5xx 서버 쪽 문제 (500 서버 오류)\nSupabase 팁: RLS에 막힌 SELECT는 오류 없이 빈 목록([])으로 와요. 데이터가 안 보이면 정책부터 의심해 보세요.",
+      analogy: "택배 조회 결과예요. \"배송 완료\"(2xx), \"주소 이전됨\"(3xx), \"주소가 잘못됐어요\"(4xx, 보낸 사람 탓), \"택배사 사정으로 지연\"(5xx, 택배사 탓).",
+      diagramLabel: "상태 코드 2xx 성공, 3xx 이동, 4xx 요청 문제, 5xx 서버 문제를 나눈 그림",
+      diagram: svg(360, 160,
+        box(10, 10, 165, 68, "2xx 성공\n200 OK\n201 만들어짐", { fill: C.okSoft, size: 11 }) +
+        box(185, 10, 165, 68, "3xx 이동\n다른 주소로 가세요", { fill: C.gray, size: 11 }) +
+        box(10, 86, 165, 68, "4xx 내 요청 문제\n401 로그인 필요\n403 권한 없음 · 404 없음", { fill: C.hi, size: 11 }) +
+        box(185, 86, 165, 68, "5xx 서버 문제\n500 서버 오류", { fill: C.noSoft, size: 11 })),
+      related: ["http-methods", "rls"],
+    },
+    {
+      id: "json", part: "웹 기초", term: "JSON", en: "JavaScript Object Notation",
+      definition: "데이터를 글자로 주고받기 위한 형식입니다. \"이름\": 값 짝을 중괄호 { }로 묶고, 목록은 대괄호 [ ]로 써요.\n글자는 꼭 큰따옴표(\"\")로 감싸고, 숫자·true/false·null은 그대로 써요.\nAPI 요청과 응답은 대부분 JSON이에요. Supabase에서 select()로 받은 결과도 JSON 목록으로 와요.",
+      analogy: "이름표를 붙인 서류 봉투예요. 봉투마다 \"이름\", \"나이\" 같은 이름표가 붙어 있어서, 받는 사람이 무엇이 어디 있는지 바로 알 수 있어요.",
+      diagramLabel: "이름, 나이, 태그 목록이 들어 있는 JSON 예시와 각 부분 설명",
+      diagram: svg(360, 160,
+        box(10, 15, 190, 125, "", { fill: C.box }) +
+        ["{", "\u00a0\u00a0\"name\": \"민지\",", "\u00a0\u00a0\"age\": 20,", "\u00a0\u00a0\"tags\": [\"DB\", \"Git\"]", "}"].map((l, i) =>
+          txt(24, 37 + i * 21, l, { anchor: "start", size: 12 })).join("") +
+        txt(215, 58, "◀ 이름: 값", { anchor: "start", size: 11, color: C.accent, bold: true }) +
+        txt(215, 79, "◀ 숫자는 따옴표 없이", { anchor: "start", size: 11, color: C.muted }) +
+        txt(215, 100, "◀ 목록은 [ ]", { anchor: "start", size: 11, color: C.muted }) +
+        txt(180, 153, "글자는 꼭 큰따옴표로 감싸요", { size: 11, color: C.muted })),
+      related: ["api"],
+    },
+
     // ───────── DB 기초 ─────────
     {
       id: "database", part: "DB 기초", term: "데이터베이스", en: "Database (DB)",
@@ -150,7 +218,7 @@
         box(185, 15, 165, 56, "INSERT\n추가: 새 회원 넣기", { fill: C.okSoft, size: 11 }) +
         box(10, 80, 165, 56, "UPDATE\n수정: 이메일 바꾸기", { fill: C.hi, size: 11 }) +
         box(185, 80, 165, 56, "DELETE\n삭제: 탈퇴 회원 지우기", { fill: C.noSoft, size: 11 })),
-      related: ["sql", "join"],
+      related: ["sql", "join", "http-methods"],
     },
     {
       id: "schema", part: "DB 기초", term: "스키마", en: "Schema",
@@ -268,7 +336,7 @@
         txt(180, 98, "DB 안에서 auth.uid()를 부르면", { size: 12 }) +
         box(95, 113, 170, 30, "→ a1b2… (민지의 id)", { fill: C.okSoft, size: 12 }) +
         txt(180, 162, "로그인 안 했으면 → null", { size: 11, color: C.muted })),
-      related: ["policy", "rls"],
+      related: ["policy", "rls", "auth"],
     },
     {
       id: "api-keys", part: "Supabase", term: "anon 키와 service_role 키", en: "API Keys",
@@ -283,7 +351,7 @@
         arrow(105, 132, 253, 132, { color: C.no, dash: true, label: "RLS 건너뜀" }) +
         box(255, 110, 95, 44, "모든 행", { size: 11, bold: true }) +
         txt(180, 180, "service_role 키가 새면 누구나 모든 데이터에 접근해요", { size: 11, color: C.no })),
-      related: ["rls", "env"],
+      related: ["rls", "env", "edge-function"],
     },
     {
       id: "rls-vs-fk", part: "Supabase", term: "RLS vs 외래키", en: "헷갈리기 쉬운 두 가지",
@@ -343,6 +411,47 @@
         txt(180, 158, "버킷 = 파일을 담는 큰 폴더", { size: 11, color: C.muted })),
       related: ["policy", "rls"],
     },
+    {
+      id: "auth", part: "Supabase", term: "Auth와 세션", en: "Authentication / Session",
+      definition: "Auth는 회원가입·로그인을 맡는 Supabase 기능이에요. 이메일·비밀번호, 매직 링크, 구글 로그인 등을 지원해요. 가입한 회원은 auth 스키마의 auth.users 테이블에 저장돼요.\n세션은 \"로그인한 상태\"예요. 로그인하면 짧게 쓰는 출입증(access token, JWT)과 그걸 새로 받는 교환권(refresh token)을 받고, supabase-js가 알아서 출입증을 갱신해 줘요.\n닉네임 같은 내 앱의 회원 정보는 auth.users를 직접 고치지 말고, public.profiles 테이블을 만들어 id를 외래키로 연결하는 게 보통이에요.",
+      analogy: "놀이공원 입장 절차예요. 매표소(Auth)에서 신분 확인을 하면 손목 밴드(세션)를 채워 줘요. 밴드가 있는 동안은 놀이기구마다 다시 신분증을 안 보여 줘도 돼요.",
+      diagramLabel: "로그인하면 Supabase Auth가 세션 출입증을 주고, 회원은 auth.users 테이블에 저장되는 그림",
+      diagram: svg(360, 180,
+        box(10, 20, 95, 44, "회원가입·로그인\n(이메일 등)", { size: 10, fill: C.hi }) + arrow(105, 42, 128, 42) +
+        box(130, 15, 100, 54, "Supabase\nAuth", { fill: C.soft, bold: true }) + arrow(230, 42, 253, 42, { color: C.ok }) +
+        box(255, 20, 95, 44, "세션\n(출입증 JWT)", { fill: C.okSoft, size: 11 }) +
+        arrow(180, 69, 180, 101) +
+        box(95, 103, 170, 44, "auth.users\n(회원 명부)", { size: 11 }) +
+        txt(180, 168, "내 앱의 회원 정보는 profiles 테이블로 따로", { size: 11, color: C.muted })),
+      related: ["auth-uid", "foreign-key", "schema"],
+    },
+    {
+      id: "edge-function", part: "Supabase", term: "Edge Function", en: "Edge Functions",
+      definition: "Supabase 서버에서 돌아가는 내 코드(TypeScript)입니다. 브라우저 코드에 두면 안 되는 일을 여기서 해요.\n• 비밀 키가 필요한 일: 결제, 메일 보내기, AI API 부르기\n• service_role 키로 RLS를 건너뛰어야 하는 관리 작업\n• 외부 서비스가 보내는 알림(웹훅) 받기\n브라우저는 함수 주소로 요청만 보내고, 비밀 키는 함수 쪽 환경 변수(시크릿)에만 둬요.",
+      analogy: "가게 카운터 뒤의 직원이에요. 손님(브라우저)은 금고 열쇠를 받을 수 없으니, \"환불해 주세요\"라고 부탁만 하면 직원이 뒤에서 금고(비밀 키)를 열어 처리해 줘요.",
+      diagramLabel: "브라우저가 Edge Function에 요청하면 함수가 비밀 키로 외부 API와 DB를 대신 처리하는 그림",
+      diagram: svg(360, 175,
+        box(10, 60, 90, 50, "브라우저\n(anon 키)", { fill: C.okSoft, size: 11 }) + arrow(100, 85, 128, 85) +
+        box(130, 40, 110, 90, "Edge Function\n(서버 코드)\n비밀 키 보관", { fill: C.soft, size: 11 }) +
+        arrow(240, 70, 268, 45) + arrow(240, 100, 268, 125) +
+        box(270, 25, 80, 40, "결제·메일\nAPI", { size: 10 }) +
+        box(270, 105, 80, 40, "DB\n(service_role)", { size: 10 }) +
+        txt(180, 163, "브라우저에 둘 수 없는 일을 대신 해요", { size: 11, color: C.muted })),
+      related: ["api-keys", "env", "client-server"],
+    },
+    {
+      id: "realtime", part: "Supabase", term: "Realtime", en: "실시간 구독",
+      definition: "DB의 행이 추가·수정·삭제되면 그 소식을 구독 중인 화면에 바로 보내 주는 기능입니다. 새로고침 없이 채팅, 알림, 함께 보는 할 일 목록 같은 걸 만들 수 있어요.\n코드에서 채널을 열고 postgres_changes를 구독해요. 테이블마다 Realtime을 켜 줘야 하고(대시보드의 Replication 설정), RLS도 그대로 적용돼서 볼 권한이 있는 변경만 와요.",
+      analogy: "유튜브 알림 설정이에요. 구독해 두면 새 영상이 올라올 때 내가 들어가 보지 않아도 알림이 와요.",
+      diagramLabel: "DB 테이블에 행이 바뀌면 구독 중인 여러 화면에 변경 알림이 동시에 가는 그림",
+      diagram: svg(360, 170,
+        box(10, 60, 90, 50, "DB\ntodos", { fill: C.soft, bold: true }) +
+        txt(55, 128, "행이 바뀌면", { size: 10, color: C.muted }) +
+        box(250, 15, 100, 34, "민지 화면", { size: 11 }) + box(250, 68, 100, 34, "준호 화면", { size: 11 }) + box(250, 121, 100, 34, "서연 화면", { size: 11 }) +
+        arrow(100, 85, 248, 32, { color: C.ok }) + arrow(100, 85, 248, 85, { color: C.ok, label: "변경 알림" }) + arrow(100, 85, 248, 138, { color: C.ok }) +
+        txt(55, 150, "새로고침 없이\n바로 반영", { size: 10, color: C.ok, bold: true })),
+      related: ["rls"],
+    },
 
     // ───────── Git ─────────
     {
@@ -380,7 +489,7 @@
         txt(40, 86, "첫 화면", { size: 10 }) + txt(133, 86, "로그인 추가", { size: 10 }) + txt(226, 86, "버그 수정", { size: 10 }) + txt(319, 86, "디자인 변경", { size: 10 }) +
         txt(319, 32, "지금 여기", { size: 11, bold: true, color: C.ok }) +
         txt(180, 125, "커밋 하나 = 그 순간의 사진 + 메모", { size: 11, color: C.muted })),
-      related: ["stages", "push"],
+      related: ["stages", "push", "undo"],
     },
     {
       id: "remote", part: "Git", term: "원격 저장소", en: "Remote (origin)",
@@ -423,7 +532,7 @@
         ln(110, 125, 160, 125) + dot(110, 125, "A") + dot(160, 125, "B") + dot(210, 125, "", { fill: C.box, stroke: C.ok, dash: true }) +
         arrow(210, 60, 210, 110, { color: C.ok }) + txt(255, 85, "pull", { bold: true, color: C.ok }) +
         txt(180, 158, "다른 곳에서 올린 C를 받아와요", { size: 11, color: C.muted })),
-      related: ["push", "merge", "remote"],
+      related: ["push", "merge", "remote", "fetch"],
     },
     {
       id: "branch", part: "Git", term: "브랜치", en: "Branch",
@@ -505,6 +614,66 @@
         box(275, 50, 75, 44, "main", { fill: C.okSoft, bold: true }) +
         txt(180, 138, "GitHub에서 \"합쳐도 될까요?\" 묻는 요청", { size: 11, color: C.muted })),
       related: ["branch", "merge"],
+    },
+    {
+      id: "head", part: "Git", term: "HEAD", en: "지금 내가 있는 위치",
+      definition: "\"지금 내가 보고 있는 커밋\"을 가리키는 표시입니다. 보통은 브랜치 이름(main 등)을 가리키고, 그 브랜치는 맨 끝 커밋을 가리켜요. 그래서 HEAD → main → 최신 커밋 순서로 이어져요.\n브랜치를 옮기면(git switch) HEAD도 같이 옮겨 가요.\n브랜치가 아니라 옛 커밋을 직접 열면 \"detached HEAD\"(떨어진 HEAD) 상태가 되는데, 이때 만든 커밋은 브랜치를 만들어 두지 않으면 잃기 쉬워요.",
+      analogy: "지도 앱의 \"현재 위치\" 핀이에요. main은 \"우리 집\" 같은 저장된 장소이고, HEAD 핀이 보통 그 위에 꽂혀 있어요.",
+      diagramLabel: "HEAD가 main을 가리키고 main이 가장 최근 커밋을 가리키는 그림",
+      diagram: svg(360, 150,
+        ln(40, 100, 280, 100) + dot(40, 100, "A") + dot(120, 100, "B") + dot(200, 100, "C") + dot(280, 100, "D", { fill: C.ok }) +
+        box(250, 8, 60, 24, "HEAD", { fill: C.hi, size: 11, bold: true }) + arrow(280, 32, 280, 44) +
+        box(250, 46, 60, 24, "main", { fill: C.okSoft, size: 11, bold: true }) + arrow(280, 70, 280, 86) +
+        txt(140, 138, "HEAD = 지금 내가 서 있는 곳", { size: 11, color: C.muted })),
+      related: ["branch", "commit"],
+    },
+    {
+      id: "fetch", part: "Git", term: "fetch", en: "git fetch",
+      definition: "원격 저장소의 새 커밋을 내 컴퓨터로 받아만 오고, 내 작업에는 아직 합치지 않는 것입니다. 받아 온 내용은 origin/main 같은 이름으로 따로 보관돼요.\n먼저 무엇이 바뀌었는지 살펴보고 합치고 싶을 때 써요. pull은 fetch + merge를 한 번에 하는 거예요.",
+      analogy: "택배를 현관까지만 받아 두는 거예요. 상자를 열어 정리(merge)하는 건 내용물을 확인한 뒤에 해요. pull은 받자마자 바로 뜯어서 정리까지 하는 거고요.",
+      diagramLabel: "fetch로 GitHub의 새 커밋 C를 origin/main에 받아 두지만 내 main에는 아직 합치지 않은 그림",
+      diagram: svg(360, 175,
+        txt(10, 35, "GitHub", { anchor: "start", bold: true, size: 11 }) +
+        ln(130, 35, 230, 35) + dot(130, 35, "A") + dot(180, 35, "B") + dot(230, 35, "C", { fill: C.ok }) +
+        txt(10, 95, "origin/main\n(받아 둔 사본)", { anchor: "start", bold: true, size: 11 }) +
+        ln(130, 95, 230, 95, C.soft) + dot(130, 95, "A", { fill: C.soft, color: C.ink }) + dot(180, 95, "B", { fill: C.soft, color: C.ink }) + dot(230, 95, "C", { fill: C.okSoft, color: C.ink, stroke: C.ok }) +
+        arrow(230, 50, 230, 80, { color: C.ok }) + txt(245, 65, "fetch", { anchor: "start", bold: true, color: C.ok }) +
+        txt(10, 150, "내 main", { anchor: "start", bold: true, size: 11 }) +
+        ln(130, 150, 180, 150) + dot(130, 150, "A") + dot(180, 150, "B") +
+        txt(215, 150, "◀ 아직 안 합침", { anchor: "start", size: 11, color: C.muted })),
+      related: ["pull", "remote"],
+    },
+    {
+      id: "undo", part: "Git", term: "되돌리기: revert와 reset", en: "git revert / git reset",
+      definition: "커밋을 되돌리는 방법은 두 가지예요.\n• revert: 잘못된 커밋을 거꾸로 적용하는 새 커밋을 하나 더 만들어요. 기록은 그대로 남아서, 이미 푸시한 커밋을 되돌릴 때 안전해요.\n• reset: 브랜치가 가리키는 위치를 옛 커밋으로 옮겨서, 그 뒤 커밋들을 기록에서 빼요. --soft(변경은 스테이징에 남김), --hard(변경까지 지움, 되살리기 어려움)가 있어요. 푸시하기 전, 내 컴퓨터에서만 써요.\n헷갈리면 revert를 쓰세요.",
+      analogy: "revert는 장부에 \"앞의 3번 거래 취소\"라고 새 줄을 적는 거예요. reset은 3번 줄을 지우개로 지우는 거예요. 장부를 남들과 같이 보고 있다면(푸시했다면) 지우면 안 돼요.",
+      diagramLabel: "revert는 잘못된 커밋 C를 되돌리는 새 커밋을 추가하고, reset은 main을 B로 옮겨 C를 기록에서 빼는 비교 그림",
+      diagram: svg(360, 180,
+        txt(10, 18, "revert", { anchor: "start", bold: true, color: C.accent }) +
+        ln(40, 50, 250, 50) + dot(40, 50, "A") + dot(110, 50, "B") + dot(180, 50, "C", { fill: C.no }) + dot(250, 50, "C'", { fill: C.ok }) +
+        txt(180, 76, "잘못된 커밋", { size: 10, color: C.no }) + txt(250, 76, "되돌림 커밋", { size: 10, color: C.ok }) +
+        txt(282, 50, "기록 유지\n(푸시 후 OK)", { anchor: "start", size: 10, color: C.ok, bold: true }) +
+        txt(10, 108, "reset", { anchor: "start", bold: true, color: C.no }) +
+        ln(40, 140, 110, 140) + dot(40, 140, "A") + dot(110, 140, "B") +
+        `<line x1="110" y1="140" x2="180" y2="140" stroke="${C.line}" stroke-width="2" stroke-dasharray="4 3"/>` +
+        dot(180, 140, "C", { fill: C.box, stroke: C.no, dash: true, color: C.no }) +
+        txt(110, 166, "main이 여기로", { size: 10, bold: true }) +
+        txt(215, 140, "C가 기록에서 빠짐\n(푸시 전에만)", { anchor: "start", size: 10, color: C.no, bold: true })),
+      related: ["commit", "head", "push"],
+    },
+    {
+      id: "stash", part: "Git", term: "stash", en: "git stash",
+      definition: "아직 커밋하지 않은 변경을 잠깐 서랍에 넣어 두고, 작업 폴더를 깨끗하게 만드는 명령입니다.\n고치던 중에 급히 풀을 받거나 다른 브랜치로 옮겨야 할 때 써요. 볼일을 마친 뒤 git stash pop으로 꺼내면 고치던 상태로 돌아와요.\n여러 번 넣으면 쌓이고, git stash list로 목록을 볼 수 있어요.",
+      analogy: "요리하다가 손님이 오면 도마 위 재료를 쟁반에 옮겨 냉장고에 잠깐 넣어 두는 거예요. 손님이 가면 다시 꺼내서 하던 데부터 이어서 해요.",
+      diagramLabel: "고치던 변경을 stash로 서랍에 넣고, 다른 일을 한 뒤 pop으로 다시 꺼내는 그림",
+      diagram: svg(360, 165,
+        box(10, 60, 95, 50, "고치던 중\n(커밋 전)", { fill: C.hi, size: 11 }) +
+        box(132, 10, 96, 44, "stash\n(임시 서랍)", { fill: C.soft, size: 11, bold: true }) +
+        box(132, 110, 96, 44, "그사이 다른 일\n(풀·브랜치 이동)", { fill: C.gray, size: 10 }) +
+        box(255, 60, 95, 50, "꺼내서\n이어서 작업", { fill: C.okSoft, size: 11 }) +
+        arrow(80, 58, 130, 36) + txt(82, 34, "stash", { size: 11, bold: true, color: C.accent }) +
+        arrow(230, 36, 280, 58, { color: C.ok }) + txt(280, 34, "pop", { size: 11, bold: true, color: C.ok })),
+      related: ["stages", "pull", "branch"],
     },
   ];
 })();
