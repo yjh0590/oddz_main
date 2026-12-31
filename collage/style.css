@@ -22,11 +22,14 @@ input[type="checkbox"] { accent-color: #18181b; vertical-align: -2px; }
 label.range { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; }
 label.range input { grid-column: 1 / -1; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); }
+.chips.grid6 { display: grid; grid-template-columns: repeat(6, 1fr); }
+.stepper { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.stepper output { min-width: 2ch; text-align: center; }
 .chips button[aria-pressed="true"] { background: #18181b; border-color: #18181b; color: #fff; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .row select { width: auto; margin: 0; }
-.swatches { display: flex; align-items: center; gap: 9px; }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.pick { display: flex !important; align-items: center; gap: 6px; cursor: pointer; }
 .swatches button { width: 28px; height: 28px; padding: 0; border-radius: 50%; border-color: #d4d4d8; }
 .swatches button[aria-pressed="true"] { outline: 2px solid #18181b; outline-offset: 2px; }
 .swatches .pick { margin-left: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -37,9 +40,12 @@ aside footer { padding: 14px 16px; border-top: 1px solid #e4e4e7; }
 
 main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 24px; gap: 12px; background-image: radial-gradient(#d4d4d8 1px, transparent 1px); background-size: 20px 20px; }
 .hint { color: #52525b; font-size: 12px; text-align: center; background: #fff; border: 1px solid #e4e4e7; border-radius: 999px; padding: 5px 14px; margin-top: auto; }
-.editor { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 8px 12px; }
-.editor label { display: flex; align-items: center; gap: 5px; }
-.editor input { width: 90px; }
+.editor { position: sticky; bottom: 0; z-index: 5; width: 100%; max-width: 640px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; padding: 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16); }
+.editor .row { justify-content: flex-start; flex-wrap: wrap; }
+.editor strong { margin-right: auto; }
+.editor .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.editor .fields label { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; }
+.editor select, .editor input[type="text"] { margin: 0; padding: 5px 8px; }
 #stage { width: 100%; display: flex; justify-content: center; margin-bottom: auto; }
 
 /* 콜라주는 레이아웃마다 정해진 너비로 그리고 좁은 화면에서는 zoom으로 줄인다. 저장 결과가 기기마다 같아진다. */
@@ -49,12 +55,12 @@ main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: flex; flex
 #badge { flex-shrink: 0; color: #fff; font-size: 11px; font-weight: 700; line-height: 22px; padding: 0 10px; border-radius: 999px; }
 #titleText { font-size: 20px; line-height: 28px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #subtitleText { font-size: 12px; line-height: 16px; min-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#grid { display: grid; }
+#grid { display: grid; grid-auto-flow: dense; }
 
-.cell { position: relative; overflow: hidden; min-width: 0; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.cell { position: relative; overflow: hidden; min-width: 0; min-height: 0; background-size: cover; background-position: center; cursor: pointer; scroll-margin: 12px 0 52vh; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.cell img { position: absolute; max-width: none; pointer-events: none; }
 .cell .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #71717a; border: 1px dashed #a1a1aa; border-radius: inherit; }
-.cell .month { position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none; line-height: 1; white-space: nowrap; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 4px 9px; }
+.cell .month { max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none; line-height: 1; white-space: nowrap; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 4px 9px; }
 .month.dark { background: rgba(0, 0, 0, 0.72); color: #fff; }
 .month.white { background: rgba(255, 255, 255, 0.92); color: #18181b; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 .month.minimal { color: #fff; font-size: 14px; font-weight: 800; padding: 2px 3px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
@@ -69,4 +75,7 @@ main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: flex; flex
   main { order: -1; height: auto; padding: 14px; }
   aside { width: 100%; height: auto; position: static; border-right: 0; }
   aside footer { position: sticky; bottom: 0; background: #fff; }
+  .editor { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; max-height: 50vh; overflow-y: auto; border-radius: 14px 14px 0 0; }
+  body.editing { padding-bottom: 50vh; }
+  #toast { top: 12px; bottom: auto; }
 }

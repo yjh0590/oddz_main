@@ -4,46 +4,57 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="1월부터 12월까지 사진 12장을 한 장으로 모으는 콜라주 메이커. 사진은 내 기기 밖으로 나가지 않아요.">
-  <title>12컷 콜라주 메이커 · oddz</title>
+  <meta name="description" content="사진을 원하는 만큼 골라 한 장으로 꾸미는 무료 콜라주 메이커. 가입도 워터마크도 없고, 사진은 내 기기 밖으로 나가지 않아요.">
+  <title>무료 콜라주 메이커 · oddz</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <aside>
     <header>
       <div>
         <a class="home" href="https://oddz.click/">oddz</a>
-        <h1>12컷 콜라주 메이커</h1>
-        <p>1월부터 12월까지 기록을 한 장으로. 사진은 내 기기 밖으로 나가지 않아요.</p>
+        <h1>무료 콜라주 메이커</h1>
+        <p>가입·결제·워터마크 없이 누구나. 사진은 내 기기 밖으로 나가지 않아요.</p>
       </div>
       <button id="reset" type="button">전체 초기화</button>
     </header>
 
     <div class="controls">
       <section>
-        <h2>사진 올리기 <output id="count">0 / 12장</output></h2>
-        <button id="bulk" class="primary" type="button">사진 한 번에 올리기 (최대 12장)</button>
+        <h2>사진 올리기 <output id="count"></output></h2>
+        <button id="bulk" class="primary" type="button">사진 한 번에 올리기</button>
         <input id="bulkInput" type="file" accept="image/*" multiple hidden>
         <input id="singleInput" type="file" accept="image/*" hidden>
+        <input id="bgInput" type="file" accept="image/*" hidden>
+        <div class="row">
+          <span class="stepper">칸 수
+            <button id="fewer" type="button" aria-label="칸 줄이기">−</button>
+            <output id="cellCount"></output>
+            <button id="more" type="button" aria-label="칸 늘리기">+</button>
+          </span>
+          <button id="trim" type="button">빈 칸 지우기</button>
+        </div>
       </section>
 
       <section>
-        <h2>카테고리 · 제목</h2>
+        <h2>카테고리 · 제목 <label class="check"><input id="headOn" type="checkbox" checked> 표시</label></h2>
         <div id="categories" class="chips"></div>
         <label>상단 제목 <input id="title" type="text" maxlength="60"></label>
         <label>부제목 <input id="subtitle" type="text" maxlength="80"></label>
       </section>
 
       <section>
-        <h2>레이아웃 (가로 × 세로)</h2>
-        <div id="layouts" class="chips grid4">
-          <button type="button" data-layout="3x4">3×4</button>
-          <button type="button" data-layout="4x3">4×3</button>
-          <button type="button" data-layout="2x6">2×6</button>
-          <button type="button" data-layout="6x2">6×2</button>
-        </div>
+        <h2>가로 칸 수</h2>
+        <div id="cols" class="chips grid6"></div>
+        <label>칸 비율
+          <select id="ratio">
+            <option value="1">정사각형 (1:1)</option>
+            <option value="1.3333">가로 (4:3)</option>
+            <option value="0.75">세로 (3:4)</option>
+          </select>
+        </label>
       </section>
 
       <section>
@@ -66,9 +77,13 @@
       </section>
 
       <section>
-        <h2>월 라벨</h2>
+        <h2>칸 라벨</h2>
         <div class="row">
-          <label class="check"><input id="labelsOn" type="checkbox" checked> 1월~12월 표시</label>
+          <select id="labelMode" aria-label="라벨 내용">
+            <option value="month">1월, 2월 …</option>
+            <option value="number">1, 2, 3 …</option>
+            <option value="none">없음</option>
+          </select>
           <select id="labelStyle" aria-label="라벨 모양">
             <option value="dark">다크 배지</option>
             <option value="white">화이트 배지</option>
@@ -78,37 +93,27 @@
       </section>
 
       <section>
-        <h2>배경색</h2>
-        <div class="swatches" data-key="bgColor">
-          <button type="button" data-color="#f3f4f6" aria-label="라이트 그레이"></button>
-          <button type="button" data-color="#ffffff" aria-label="화이트"></button>
-          <button type="button" data-color="#f7f3eb" aria-label="웜 베이지"></button>
-          <button type="button" data-color="#18181b" aria-label="다크 블랙"></button>
-          <label class="pick"><input type="color"> 직접 선택</label>
+        <h2>전체 배경</h2>
+        <div class="swatches" id="backgrounds"></div>
+        <label class="pick"><input id="bgColor" type="color" value="#f3f4f6"> 색 직접 선택</label>
+        <div class="row">
+          <button id="bgMatch" type="button">사진 색에 맞추기</button>
+          <button id="bgPhoto" type="button">배경 사진 고르기</button>
         </div>
       </section>
     </div>
 
     <footer>
-      <button id="download" class="download" type="button">PNG로 저장 (가로 2400px)</button>
+      <button id="download" class="download" type="button">PNG로 저장 (무료, 워터마크 없음)</button>
     </footer>
   </aside>
 
   <main>
     <p class="hint" id="hint"></p>
 
-    <div id="editor" class="editor" hidden>
-      <strong id="editorName"></strong>
-      <label>좌우 <input type="range" id="posX" min="0" max="100"></label>
-      <label>상하 <input type="range" id="posY" min="0" max="100"></label>
-      <button type="button" id="replace">바꾸기</button>
-      <button type="button" id="remove">삭제</button>
-      <button type="button" id="done">완료</button>
-    </div>
-
     <div id="stage">
       <div id="frame">
-        <div class="head">
+        <div class="head" id="head">
           <div class="title-line">
             <span id="badge"></span>
             <h2 id="titleText"></h2>
@@ -117,6 +122,39 @@
         </div>
         <div id="grid"></div>
       </div>
+    </div>
+
+    <div id="editor" class="editor" hidden>
+      <div class="row">
+        <strong id="editorName"></strong>
+        <button type="button" id="swapButton">자리 바꾸기</button>
+        <button type="button" id="replace">바꾸기</button>
+        <button type="button" id="remove">삭제</button>
+        <button type="button" id="done">완료</button>
+      </div>
+      <div class="fields">
+        <label>칸 크기
+          <select id="size">
+            <option value="1x1">기본</option>
+            <option value="2x1">가로로 길게</option>
+            <option value="1x2">세로로 길게</option>
+            <option value="2x2">크게</option>
+          </select>
+        </label>
+        <label>사진
+          <select id="fit">
+            <option value="fill">꽉 채우기</option>
+            <option value="whole">전체 보이기 + 배경</option>
+          </select>
+        </label>
+        <label>배경 <select id="back"></select></label>
+        <label>배경색 <input type="color" id="backColor"></label>
+        <label>확대 <input type="range" id="zoom"></label>
+        <label>좌우 <input type="range" id="posX" min="0" max="100"></label>
+        <label>상하 <input type="range" id="posY" min="0" max="100"></label>
+        <label>문구 <input type="text" id="caption" maxlength="30" placeholder="이 사진만의 라벨"></label>
+      </div>
+      <button type="button" id="applyAll">사진 배경·채우기 방식을 모든 사진에 적용</button>
     </div>
   </main>
 
