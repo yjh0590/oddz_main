@@ -1,0 +1,79 @@
+:root {
+  --bg: #f7f6f2;
+  --card: #fff;
+  --ink: #1d1d1f;
+  --muted: #62625f;
+  --line: #e2e0d8;
+  --accent: #2f6fdb;
+  --accent-soft: #e7effc;
+  --warn: #d9534f;
+  --ok: #2e9d6a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.7 "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+.top, .controls, main { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.top { padding-top: 40px; }
+h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+.intro { margin: 4px 0 20px; color: var(--muted); }
+
+.controls {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 12px 20px; background: var(--bg);
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button {
+  min-height: 40px; padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: 99px; background: var(--card);
+  color: var(--ink); font: inherit; font-size: .95rem; cursor: pointer;
+}
+.tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.count { margin-left: 6px; font-size: .8rem; opacity: .6; }
+#search {
+  flex: 0 1 280px; min-height: 40px; padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit;
+}
+button:focus-visible, #search:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.part-title { margin: 36px 0 12px; font-size: 1.25rem; }
+.card {
+  margin-bottom: 16px; padding: 20px 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  scroll-margin-top: 80px;
+}
+.card.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 4px var(--accent); } to { box-shadow: 0 0 0 4px transparent; } }
+.card header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.card h2 { margin: 0; font-size: 1.3rem; }
+.en { color: var(--muted); font-size: .9rem; }
+
+.cells { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 14px; }
+.cells.no-figure { grid-template-columns: 1fr 1fr; }
+.cell { padding: 14px 16px; border-radius: 10px; background: var(--bg); }
+.cell h3 { margin: 0 0 6px; font-size: .85rem; color: var(--accent); }
+.cell p { margin: 0; white-space: pre-line; }
+.cell-figure { background: var(--accent-soft); }
+.figure svg { display: block; width: 100%; height: auto; }
+.figure text { font-family: inherit; }
+
+.related { margin: 12px 0 0; font-size: .9rem; color: var(--muted); }
+.related a { color: var(--accent); }
+.empty { padding: 40px 0; text-align: center; color: var(--muted); }
+
+@media (max-width: 980px) {
+  .cells { grid-template-columns: 1fr 1fr; }
+  .cell-figure { grid-column: 1 / -1; }
+  .figure svg { max-width: 520px; margin: 0 auto; }
+}
+@media (max-width: 720px) {
+  .cells, .cells.no-figure { grid-template-columns: 1fr; }
+  #search { flex-basis: 100%; }
+  .controls { position: static; } /* 접히면 높아서 카드를 가림 */
+  .card { padding: 16px 12px; }
+  .cell-figure { padding: 12px 6px; }
+}
