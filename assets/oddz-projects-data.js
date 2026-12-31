@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261231-collage2';
+window.ODDZ_ASSET_VERSION = '20261231-collage3';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {

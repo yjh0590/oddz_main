@@ -368,7 +368,7 @@ function renderEditor() {
   $('swapButton').setAttribute('aria-pressed', state.swapping);
   $('size').value = photo.size;
   $('fit').value = photo.fit;
-  $('back').value = photo.back;
+  $('back').value = photo.fit === 'fill' ? 'none' : photo.back;
   $('backColor').value = photo.backColor;
   Object.assign($('zoom'), { min: photo.fit === 'fill' ? 100 : 40, max: 250 });
   $('zoom').value = photo.zoom;
@@ -418,6 +418,8 @@ function render() {
   cells.forEach((cell, i) => renderCell(cell, i, dark));
   renderEditor();
 
+  $('bgColor').value = colors[0];
+  document.querySelector('.swatches[data-key] input').value = state.borderColor;
   [...$('cols').children].forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === state.cols));
   [...$('categories').children].forEach((b, i) => b.setAttribute('aria-pressed', i === state.category));
   [...$('backgrounds').children].forEach(b => b.setAttribute('aria-pressed', !backdrop && b.dataset.colors === colors.join()));
@@ -669,7 +671,7 @@ $('bulk').addEventListener('click', () => { $('bulkInput').value = ''; $('bulkIn
 $('bulkInput').addEventListener('change', e => addPhotos(e.target.files));
 $('singleInput').addEventListener('change', e => putPhoto(e.target.files[0], state.uploadTo));
 
-for (const [value, text] of [['auto', '사진 색'], ['blur', '흐린 사진'], ['color', '직접 고른 색'], ['0', '노을'], ['1', '하늘'], ['2', '숲'], ['3', '밤']]) {
+for (const [value, text] of [['none', '없음'], ['auto', '사진 색'], ['blur', '흐린 사진'], ['color', '직접 고른 색'], ['0', '노을'], ['1', '하늘'], ['2', '숲'], ['3', '밤']]) {
   $('back').add(new Option(text, value));
 }
 
@@ -680,14 +682,19 @@ function edit(change) {
   render();
 }
 $('size').addEventListener('input', e => edit(p => { p.size = e.target.value; }));
-$('fit').addEventListener('input', e => edit(p => {
-  p.fit = e.target.value;
-  p.zoom = p.fit === 'fill' ? 100 : 90; // 전체 보이기는 배경이 살짝 보이게 시작한다.
+function setFit(p, fit) {
+  p.fit = fit;
+  p.zoom = fit === 'fill' ? 100 : 90; // 전체 보이기는 배경이 살짝 보이게 시작한다.
   p.x = p.y = 50;
-}));
+}
+$('fit').addEventListener('input', e => edit(p => setFit(p, e.target.value)));
 // 배경을 고르면 배경이 보이도록 "전체 보이기"로 바꿔 준다.
-const showBack = p => { if (p.fit === 'fill') { p.fit = 'whole'; p.zoom = 90; p.x = p.y = 50; } };
-$('back').addEventListener('input', e => edit(p => { p.back = e.target.value; showBack(p); }));
+const showBack = p => { if (p.fit === 'fill') setFit(p, 'whole'); };
+$('back').addEventListener('input', e => edit(p => {
+  if (e.target.value === 'none') return setFit(p, 'fill');
+  p.back = e.target.value;
+  showBack(p);
+}));
 $('backColor').addEventListener('input', e => edit(p => { p.backColor = e.target.value; p.back = 'color'; showBack(p); }));
 for (const [id, key] of [['zoom', 'zoom'], ['posX', 'x'], ['posY', 'y']]) {
   $(id).addEventListener('input', e => edit(p => { p[key] = Number(e.target.value); }));
