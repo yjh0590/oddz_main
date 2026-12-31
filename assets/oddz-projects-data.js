@@ -1056,21 +1056,30 @@ window.ODDZ_PROJECTS = Object.freeze([
     "id": "pj-46",
     "no": "PJ 46",
     "icon": "/assets/icons/pj-46.png",
-    "tile": ["#ffd36b","#f08f2a"],
-    "stage": "next",
-    "type": "Game · 구상",
-    "name": "가상 낭비 게임",
-    "desc": "가상의 공간에서라도 마음껏 낭비를 해 보는 게임 구상.",
-    "feat": "돈·물건·시간 중 무엇을 낭비할지, 낭비하는 순간의 해방감과 그 뒤에 달라지는 공간",
-    "current": "아이디어 기록 단계",
-    "next": "첫 플레이에서 할 수 있는 행동 정하기",
+    "tile": [
+      "#ffd36b",
+      "#f08f2a"
+    ],
+    "stage": "done",
+    "type": "3D Web Game",
+    "name": "오늘은 안 아껴",
+    "desc": "집과 길거리, 회사, 학교에서 물건을 복제하고 던지고 분해하는 3D 낭비 게임.",
+    "feat": "자유 모드에서 가구를 옮기고 폭주 모드에서 거실을 키친타월로 채워 보세요.",
+    "current": "자유 모드와 폭주 모드 첫 공개",
+    "next": "소품별 반응과 충돌 다듬기",
     "tags": [
       "게임",
-      "낭비",
-      "구상"
+      "3D",
+      "샌드박스",
+      "가상 낭비 게임"
     ],
     "date": "2026.11.27",
-    "dateBasis": "저장소 생성"
+    "dateBasis": "저장소 생성",
+    "shot": "/assets/shots/pj-46.jpg",
+    "app": "/virtual-waste-game/",
+    "appLabel": "게임 시작",
+    "url": "/projects/virtual-waste-game.html",
+    "link": "프로젝트 보기"
   },
   {
     "id": "pj-47",

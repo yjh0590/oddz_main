@@ -1,0 +1,77 @@
+﻿<!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>오늘은 안 아껴 · oddz</title><link rel="icon" href="../assets/icons/pj-46.png">
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}
+body{margin:0;background:#483322;color:#fffaf1;font:600 15px system-ui,sans-serif;letter-spacing:-.04em}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}
+main{background:linear-gradient(#25150772,transparent 23%,transparent 68%,#1a0e0699);pointer-events:none}
+header,footer,nav,button,h1,section{display:flex;align-items:center;gap:10px}
+header,footer{position:absolute;left:3%;right:3%;justify-content:space-between}
+header{top:4%}footer{bottom:5%}
+h1{font-size:clamp(18px,2vw,28px);margin:0;letter-spacing:-.075em;text-shadow:0 2px 14px #3219}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1 svg{width:36px;height:36px}
+button{pointer-events:auto;color:inherit;cursor:pointer;justify-content:center;border:none;border-radius:40px;padding:0 19px;height:52px;font:inherit;letter-spacing:inherit;transition:transform .15s}
+button,section{background:#251e19ad;backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px #ffffff38,0 3px 12px #210f041a}
+button:hover{filter:brightness(1.15)}button:active,.active{transform:scale(.96)}
+nav button{height:43px;width:43px;padding:0}
+section{border-radius:40px;padding:6px;gap:0}
+section button{background:none;box-shadow:none;backdrop-filter:none}
+#pull{background:#fff4de;color:#382215;min-width:158px}
+#pull.active{background:#ffcc83}
+#fan{min-width:125px}
+#fan svg{animation:spin var(--speed,2s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+b{font-size:34px;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-right:5px}
+small{display:block;font-size:13px;opacity:.9}
+aside{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 5px #100,0 0 13px #100;background:#28170675;border-radius:30px;padding:10px 18px;font-size:14px;transition:opacity .4s}
+@media(max-width:630px){footer{flex-direction:column;gap:14px}footer div{text-align:center}small{display:inline;margin-right:10px}b{font-size:23px}aside{bottom:calc(5% + 125px);font-size:12px}nav{gap:4px}nav button{width:36px;height:36px}section button{padding:0 10px}#fan{min-width:110px}#pull{min-width:146px}}
+#places,#items{display:flex;border-radius:28px;background:#18171aba;backdrop-filter:blur(14px);padding:4px;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#places{top:4%}#items{bottom:calc(5% + 76px);right:3%;left:auto;transform:none}
+#places button,#items button{padding:0 17px;font-size:14px;height:36px;background:transparent;box-shadow:none;backdrop-filter:none}
+#places .selected,#items .selected{background:#fff4de;color:#312219}
+[hidden]{display:none!important}
+body.away #fan svg{display:none}
+body.away aside{bottom:calc(5% + 134px)}
+@media(max-width:850px){#places{top:calc(4% + 54px)}#places button,#items button{padding:0 12px}}
+@media(max-width:630px){#items{bottom:calc(5% + 119px);right:auto;left:50%;transform:translateX(-50%)}body.away aside{bottom:calc(5% + 174px)}}
+@media(max-height:460px){aside{display:none}#places{top:4%}#places button,#items button{padding:0 9px;font-size:12px}h1{font-size:0}nav{gap:3px}nav button{width:31px;height:31px}}
+#mode{position:absolute;top:calc(4% + 55px);left:3%;height:38px;font-size:14px}
+.free footer,.free aside,.free #items,body:not(.free) #sandbox{display:none}
+#sandbox{position:absolute;inset:0}
+#tools,#hint,#pad{position:absolute;display:flex;align-items:center;gap:6px}
+#tools{right:3%;bottom:4%;flex-wrap:wrap;justify-content:flex-end}
+#tools button{padding:0 14px;height:44px;font-size:14px}
+#tools button:first-child,#mode{color:#332210;background:#fff2d8}
+#hint{left:50%;transform:translateX(-50%);bottom:calc(4% + 60px);white-space:nowrap;background:#171920bf;border-radius:24px;padding:10px 17px;font-size:14px}
+#pad{bottom:4%;left:3%;display:grid;grid-template-columns:repeat(3,36px);gap:3px}
+#pad button{height:36px;padding:0}
+#pad button:first-child{grid-column:2}
+#pad button:nth-child(2){grid-column:1}
+#tools button:disabled{opacity:.54;cursor:default}
+#marker{position:absolute;top:50%;left:50%;width:6px;height:6px;background:white;border-radius:100%;box-shadow:0 0 4px #000;transform:translate(-50%,-50%)}
+@media(max-width:850px){#mode{top:calc(4% + 106px);font-size:12px;height:31px;padding:0 12px}#hint{bottom:calc(4% + 98px);font-size:12px}#tools{max-width:59%}#tools button{height:37px;padding:0 9px;font-size:12px}}
+@media(max-height:460px){#mode{top:calc(4% + 47px)}#hint{bottom:calc(4% + 85px)}}
+</style>
+<canvas></canvas>
+<main>
+<header><h1><a href="../" aria-label="oddz 홈으로" title="oddz 홈으로" style="display:flex;color:inherit;pointer-events:auto"><svg viewBox="0 0 32 32"><path d="M6 23C0 19 3 7 10 7h11c10 0 4 16 10 17H19c-7 0-1-17-9-17M7 23h9"/><ellipse cx="8" cy="15" rx="2" ry="3.5"/></svg></a>오늘은 안 아껴</h1>
+<nav>
+<button id="sound" aria-label="소리 끄기" title="소리 끄기"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="reset" aria-label="처음처럼" title="처음처럼"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 1 7"/></svg></button>
+<button id="full" aria-label="전체 화면" title="전체 화면 (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></nav></header>
+<div id="places"><button class="selected">집</button><button>길거리</button><button>회사</button><button>학교</button></div>
+<button id="mode">폭주 모드로</button>
+<div id="sandbox">
+<div id="marker"></div><div id="hint">물건을 누르면 집어요 · 드래그로 둘러보기</div>
+<div id="pad"><button data-key="KeyW">↑</button><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div>
+<div id="tools"><button id="use">사용</button><button id="split">분해</button><button id="copy">복제</button><button id="hurl">던지기</button><button id="drop">놓기</button><button id="boom">전부 띄우기</button></div>
+</div>
+<div id="items" hidden><button></button><button></button><button></button></div>
+<aside>한 롤이 끝나도 계속 눌러보세요</aside>
+<footer><div><small>풀어 쓴 길이</small><b>0.0</b><span id="unit">m</span></div>
+<section><button id="fan" title="풍량 바꾸기"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M11 10Q6 2 14 2Q22 3 14 11M14 13Q24 13 19 20Q14 25 12 14M10 13Q5 22 2 14Q0 7 10 11"/></svg><span>약풍</span></button>
+<button id="pull"><svg viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg><span>꾹 눌러 폭주</span></button></section></footer>
+</main><script type="module" src="./game.js"></script></html>
+

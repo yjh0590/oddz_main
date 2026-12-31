@@ -7,7 +7,7 @@
       name: '반딧불이의 밤',
       title: '오늘 밤,\n무슨 빛을 담을까?',
       modes: ['glow', 'jar', 'sky'],
-      projects: [30, 19, 43, 27, 14],
+      projects: [46, 30, 19, 43, 27],
       accent: '#b3f897',
       font: 'MaruBuri',
       flip: false,
