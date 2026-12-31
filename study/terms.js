@@ -65,7 +65,7 @@
         arrow(122, 68, 238, 68, { label: "요청: 할 일 줘" }) +
         arrow(238, 94, 122, 94, { color: C.ok, label: "응답: 목록", dy: 14 }) +
         txt(180, 150, "부탁하는 쪽 ↔ 처리해 주는 쪽", { size: 11, color: C.muted })),
-      related: ["api", "http-methods"],
+      related: ["api", "http-methods", "frontend-backend"],
     },
     {
       id: "api", part: "웹 기초", term: "API", en: "Application Programming Interface",
@@ -119,6 +119,61 @@
         txt(215, 100, "◀ 목록은 [ ]", { anchor: "start", size: 11, color: C.muted }) +
         txt(180, 153, "글자는 꼭 큰따옴표로 감싸요", { size: 11, color: C.muted })),
       related: ["api"],
+    },
+    {
+      id: "frontend-backend", part: "웹 기초", term: "프론트엔드와 백엔드", en: "Frontend / Backend",
+      definition: "프론트엔드는 사용자가 보고 누르는 화면 쪽이에요. HTML(뼈대), CSS(꾸밈), JavaScript(동작)로 만들고 브라우저에서 실행돼요.\n백엔드는 화면 뒤에서 데이터를 저장하고, 로그인을 확인하고, 계산하는 쪽이에요. 서버와 DB가 여기에 속해요.\nSupabase는 DB, 인증, 파일 저장 같은 백엔드를 빌려 쓰게 해 주는 서비스(BaaS)라서, 프론트엔드만 만들어도 앱이 돌아가요.",
+      analogy: "식당의 홀과 주방이에요. 홀(프론트엔드)은 손님이 앉아서 메뉴를 보고 주문하는 곳이고, 주방(백엔드)은 손님 눈에 안 보이지만 재료를 보관하고 요리하는 곳이에요.",
+      diagramLabel: "화면을 맡는 프론트엔드와 DB·인증·파일을 맡는 백엔드가 주고받는 그림",
+      diagram: svg(360, 170,
+        box(10, 12, 150, 135, "", { fill: C.hi }) + txt(85, 30, "프론트엔드", { bold: true }) + txt(85, 48, "보이는 화면", { size: 10, color: C.muted }) +
+        box(25, 60, 120, 23, "HTML 뼈대", { size: 10 }) + box(25, 88, 120, 23, "CSS 꾸밈", { size: 10 }) + box(25, 116, 120, 23, "JS 동작", { size: 10 }) +
+        box(200, 12, 150, 135, "", { fill: C.soft }) + txt(275, 30, "백엔드", { bold: true }) + txt(275, 48, "보이지 않는 뒤쪽", { size: 10, color: C.muted }) +
+        box(215, 60, 120, 23, "DB", { size: 10 }) + box(215, 88, 120, 23, "로그인·인증", { size: 10 }) + box(215, 116, 120, 23, "파일 저장", { size: 10 }) +
+        arrow(160, 72, 198, 72) + arrow(198, 100, 160, 100, { color: C.ok }) +
+        txt(180, 162, "Supabase = 백엔드를 빌려 쓰는 서비스", { size: 11, color: C.muted })),
+      related: ["client-server", "api"],
+    },
+    {
+      id: "dns", part: "웹 기초", term: "도메인과 DNS", en: "Domain / DNS",
+      definition: "도메인은 oddz.click처럼 사람이 외우기 쉬운 사이트 이름이에요. 컴퓨터는 실제로는 숫자 주소(IP 주소)로 서로를 찾아요.\nDNS는 도메인을 IP 주소로 바꿔 주는 인터넷의 전화번호부예요. 주소창에 도메인을 치면 브라우저가 DNS에 먼저 물어봐요.\n• A 레코드: 이름 → IP 주소\n• CNAME 레코드: 이름 → 다른 이름(별명). GitHub Pages에 내 도메인을 연결할 때 써요.\nDNS를 바꾸면 전 세계에 퍼지는 데 몇 분에서 몇 시간이 걸릴 수 있어요.",
+      analogy: "휴대폰 연락처예요. \"엄마\"라고 저장된 이름(도메인)을 누르면, 폰이 연락처(DNS)에서 실제 전화번호(IP 주소)를 찾아 전화를 걸어요.",
+      diagramLabel: "도메인 이름을 DNS가 서버의 IP 주소로 바꿔 주는 그림과 A, CNAME 레코드 설명",
+      diagram: svg(360, 155,
+        box(10, 20, 100, 44, "oddz.click\n(도메인)", { fill: C.hi, size: 11, bold: true }) + arrow(110, 42, 133, 42) +
+        box(135, 15, 90, 54, "DNS\n(전화번호부)", { fill: C.soft, bold: true, size: 11 }) + arrow(225, 42, 248, 42, { color: C.ok }) +
+        box(250, 20, 100, 44, "185.199.…\n(서버 IP 주소)", { size: 11 }) +
+        box(10, 95, 165, 44, "A 레코드\n이름 → IP 주소", { size: 11 }) +
+        box(185, 95, 165, 44, "CNAME 레코드\n이름 → 다른 이름", { size: 11 })),
+      related: ["deploy", "client-server"],
+    },
+    {
+      id: "deploy", part: "웹 기초", term: "배포와 호스팅", en: "Deploy / Hosting",
+      definition: "배포는 내 컴퓨터에서만 돌던 코드를 다른 사람도 쓸 수 있는 곳에 올리는 일이에요. 호스팅은 그 코드를 24시간 켜 둔 컴퓨터에 맡아 주는 서비스예요.\n• 정적 호스팅: HTML·CSS·JS 파일을 그대로 보여 줘요. GitHub Pages, Netlify, Vercel 등. oddz.click도 GitHub Pages예요.\n• 서버 호스팅: 서버 코드가 계속 돌아가야 할 때 써요.\nGitHub Pages는 푸시하면 자동으로 배포돼서, 1분쯤 뒤에 사이트에 반영돼요.",
+      analogy: "집에서 만든 빵(코드)을 가게 진열대(호스팅)에 올려놓는 거예요. 집에만 두면 나만 먹지만, 진열대에 올리면(배포) 손님 누구나 사 갈 수 있어요.",
+      diagramLabel: "내 컴퓨터의 코드를 GitHub에 푸시하면 호스팅으로 배포되어 누구나 접속하는 그림",
+      diagram: svg(360, 165,
+        box(10, 55, 80, 50, "내 컴퓨터\n(코드)", { fill: C.hi, size: 11 }) + arrow(90, 80, 113, 80) +
+        box(115, 55, 80, 50, "GitHub", { fill: C.soft, bold: true }) + arrow(195, 80, 218, 80, { color: C.ok }) +
+        box(220, 55, 130, 50, "호스팅\n(GitHub Pages)", { fill: C.okSoft, size: 11, bold: true }) +
+        txt(102, 42, "push", { size: 10, bold: true, color: C.accent }) + txt(207, 42, "배포", { size: 10, bold: true, color: C.ok }) +
+        txt(285, 122, "▶ 누구나 주소로 접속", { size: 10, color: C.ok }) +
+        txt(180, 152, "배포 = 남들이 쓸 수 있는 곳에 올리기", { size: 11, color: C.muted })),
+      related: ["push", "dns"],
+    },
+    {
+      id: "cors", part: "웹 기초", term: "CORS", en: "Cross-Origin Resource Sharing",
+      definition: "브라우저 보안 규칙이에요. 내 페이지(예: oddz.click)의 JavaScript가 다른 주소(출처)의 서버에 요청하면, 그 서버가 응답에 \"이 출처는 읽어도 돼\"라는 허락 표시(Access-Control-Allow-Origin 헤더)를 붙여 줘야만 브라우저가 결과를 읽게 해 줘요.\n출처(origin) = 프로토콜 + 도메인 + 포트. http://localhost:5173과 https://oddz.click은 다른 출처예요.\nCORS 오류는 내 코드보다 서버 설정 문제인 경우가 많아요. Supabase의 기본 API는 알아서 허락해 주지만, Edge Function은 허락 헤더와 OPTIONS 요청 처리를 직접 넣어야 해요.",
+      analogy: "다른 반 교실에 심부름 가는 거예요. 그 반 선생님(서버)이 \"너희 반 학생은 들어와도 돼\"라고 문에 붙여 둬야, 복도 지킴이(브라우저)가 들여보내 줘요.",
+      diagramLabel: "내 페이지가 다른 서버에 요청했을 때, 응답에 허락 표시가 있으면 읽게 해 주고 없으면 브라우저가 막는 그림",
+      diagram: svg(360, 185,
+        box(10, 20, 110, 50, "내 페이지\noddz.click", { fill: C.hi, size: 11 }) +
+        box(240, 20, 110, 50, "다른 서버\napi.example.com", { fill: C.soft, size: 10 }) +
+        arrow(120, 37, 238, 37, { label: "요청" }) + arrow(238, 55, 120, 55, { color: C.ok }) +
+        box(10, 95, 165, 50, "응답에 허락 표시 있음\n→ 브라우저가 읽게 해 줌", { fill: C.okSoft, size: 10 }) +
+        box(185, 95, 165, 50, "허락 표시 없음\n→ 브라우저가 막음 (CORS 오류)", { fill: C.noSoft, size: 10 }) +
+        txt(180, 168, "허락 표시 = Access-Control-Allow-Origin 헤더", { size: 10, color: C.muted })),
+      related: ["client-server", "edge-function", "status-code"],
     },
 
     // ───────── DB 기초 ─────────
@@ -192,7 +247,7 @@
         box(230, 15, 110, 34, "주문: 책") + box(230, 70, 110, 34, "주문: 펜") + box(230, 125, 110, 34, "주문: 컵") +
         arrow(110, 87, 228, 32) + arrow(110, 87, 228, 87) + arrow(110, 87, 228, 142) +
         txt(65, 128, "1명", { bold: true, color: C.accent }) + txt(285, 168, "N개", { bold: true, color: C.accent })),
-      related: ["foreign-key"],
+      related: ["foreign-key", "many-to-many"],
     },
     {
       id: "sql", part: "DB 기초", term: "SQL", en: "Structured Query Language",
@@ -234,7 +289,7 @@
         arrow(182, 78, 208, 78) +
         table(212, 45, ["id", "name"], [["a1…", "민지"], ["b2…", "준호"]], { w: [50, 88], title: "실제 데이터" }) +
         txt(180, 158, "설계도와 안 맞는 값은 거절해요", { size: 11, color: C.muted })),
-      related: ["table", "migration", "null"],
+      related: ["table", "migration", "null", "constraints"],
     },
     {
       id: "null", part: "DB 기초", term: "NULL", en: "Null (값 없음)",
@@ -291,6 +346,47 @@
         arrow(180, 62, 208, 47, { color: C.ok }) + arrow(180, 100, 208, 117, { color: C.no }) +
         txt(180, 160, "반만 처리되는 일은 없어요", { size: 11, color: C.muted })),
       related: ["query"],
+    },
+    {
+      id: "constraints", part: "DB 기초", term: "제약 조건", en: "Constraints",
+      definition: "열에 걸어 두는 규칙으로, 어긋나는 값은 DB가 저장을 거절해요. 앱 코드에서 실수해도 DB가 마지막으로 막아 줘요.\n• PRIMARY KEY: 기본키 (겹치면 안 되고 비면 안 됨)\n• FOREIGN KEY: 외래키 (가리키는 행이 실제로 있어야 함)\n• UNIQUE: 겹치면 안 됨 (예: 이메일)\n• NOT NULL: 비우면 안 됨\n• CHECK: 조건을 지켜야 함 (예: price >= 0)\n덧붙여 DEFAULT는 값을 안 넣었을 때 들어갈 기본값이에요(예: created_at default now()).",
+      analogy: "회원가입 화면의 빨간 경고 문구예요. \"이미 쓰는 이메일입니다\", \"이름은 필수입니다\"처럼, 규칙에 안 맞으면 다음 단계로 못 넘어가요. 다만 이 경고는 DB가 직접 해요.",
+      diagramLabel: "열마다 기본키, UNIQUE, NOT NULL, CHECK 규칙이 걸려 있고 규칙에 어긋난 값은 거절되는 그림",
+      diagram: svg(360, 165,
+        txt(35, 30, "PK", { size: 10, bold: true, color: C.accent }) + txt(120, 30, "UNIQUE", { size: 10, bold: true, color: C.accent }) +
+        txt(220, 30, "NOT NULL", { size: 10, bold: true, color: C.accent }) + txt(305, 30, "CHECK ≥ 0", { size: 10, bold: true, color: C.accent }) +
+        table(10, 42, ["id", "email", "name", "price"], [["1", "a@x.com", "민지", "3000"]], { w: [50, 120, 80, 90] }) +
+        box(10, 100, 340, 26, "✖ email 중복   ✖ name 비움   ✖ price −500", { fill: C.noSoft, stroke: C.no, color: C.no, size: 11 }) +
+        txt(180, 150, "규칙에 어긋난 값은 DB가 저장을 거절해요", { size: 11, color: C.muted })),
+      related: ["schema", "null", "primary-key", "foreign-key"],
+    },
+    {
+      id: "many-to-many", part: "DB 기초", term: "N:M 관계", en: "Many-to-Many (중간 테이블)",
+      definition: "양쪽 모두 여러 개와 이어지는 관계예요. 학생 한 명이 여러 수업을 듣고, 수업 하나에도 여러 학생이 있어요.\n이럴 땐 어느 한쪽에 외래키를 두면 안 되고, 중간 테이블(예: enrollments)을 따로 만들어요. 중간 테이블에는 student_id와 class_id 두 외래키가 있고, 한 줄이 \"누가 무엇을 듣는다\"는 연결 하나예요.\n(student_id, class_id) 짝을 기본키나 UNIQUE로 묶으면 같은 연결이 두 번 들어가지 않아요.",
+      analogy: "동아리 가입 명단이에요. 학생 명부와 동아리 목록은 따로 두고, \"민지-독서부\", \"민지-밴드부\", \"준호-독서부\"처럼 가입 한 건당 한 줄씩 적는 명단을 하나 더 만드는 거예요.",
+      diagramLabel: "students와 classes 테이블을 중간 테이블 enrollments가 두 외래키로 이어 주는 그림",
+      diagram: svg(360, 175,
+        table(10, 40, ["id", "이름"], [["1", "민지"], ["2", "준호"]], { w: [30, 50], title: "students", cellFill: (r, c) => c === 0 ? C.hi : null }) +
+        table(133, 40, ["student_id", "class_id"], [["1", "A"], ["1", "B"], ["2", "A"]], { w: [62, 55], title: "enrollments", cellFill: () => C.soft }) +
+        table(285, 40, ["id", "수업"], [["A", "DB"], ["B", "Git"]], { w: [25, 45], title: "classes", cellFill: (r, c) => c === 0 ? C.hi : null }) +
+        arrow(131, 73, 93, 73) + arrow(131, 95, 93, 77) + arrow(131, 117, 93, 95) +
+        arrow(252, 73, 283, 73) + arrow(252, 95, 283, 95) + arrow(252, 117, 283, 77) +
+        txt(180, 160, "학생 여러 명 ↔ 수업 여러 개: 중간 테이블로 연결", { size: 11, color: C.muted })),
+      related: ["relation", "foreign-key", "join"],
+    },
+    {
+      id: "order-limit", part: "DB 기초", term: "정렬과 페이지 나누기", en: "ORDER BY · LIMIT · OFFSET",
+      definition: "ORDER BY는 결과를 어떤 열 기준으로 정렬할지 정해요. DESC는 큰 것(최신)부터, ASC는 작은 것부터예요. 정렬을 안 정하면 순서는 보장되지 않아요.\nLIMIT은 몇 개만 가져올지, OFFSET은 앞에서 몇 개를 건너뛸지 정해요. 둘을 합치면 \"한 쪽에 10개씩\" 같은 페이지 나누기가 돼요.\nSupabase: .order('created_at', { ascending: false }).range(0, 9) → 최신 10개. 한 번 요청에 기본 최대 1000행까지만 와요.",
+      analogy: "게시판 목록이에요. 최신 글이 맨 위로 오게 줄 세우고(ORDER BY), 한 화면에 10개씩만 보여 주고(LIMIT), 2쪽을 누르면 앞의 10개를 건너뛰어요(OFFSET).",
+      diagramLabel: "글을 최신순으로 정렬한 뒤 앞의 세 개는 1쪽, 다음 세 개는 2쪽으로 나누는 그림",
+      diagram: svg(360, 172,
+        txt(60, 45, "ORDER BY\n최신순 ▶", { size: 11, bold: true, color: C.accent }) +
+        ["12/31 글", "12/30 글", "12/29 글", "12/28 글", "12/27 글", "12/26 글"].map((s, i) =>
+          box(120, 12 + i * 23, 120, 20, s, { size: 10, rx: 4, fill: i < 3 ? C.hi : C.gray })).join("") +
+        txt(252, 45, "◀ 1쪽: LIMIT 3", { anchor: "start", size: 11, bold: true }) +
+        txt(252, 114, "◀ 2쪽: OFFSET 3", { anchor: "start", size: 11, color: C.muted }) +
+        txt(180, 162, "Supabase: .order(…).range(0, 2)", { size: 11, color: C.muted })),
+      related: ["query", "index"],
     },
 
     // ───────── Supabase ─────────
@@ -423,7 +519,7 @@
         arrow(180, 69, 180, 101) +
         box(95, 103, 170, 44, "auth.users\n(회원 명부)", { size: 11 }) +
         txt(180, 168, "내 앱의 회원 정보는 profiles 테이블로 따로", { size: 11, color: C.muted })),
-      related: ["auth-uid", "foreign-key", "schema"],
+      related: ["auth-uid", "foreign-key", "schema", "function-trigger"],
     },
     {
       id: "edge-function", part: "Supabase", term: "Edge Function", en: "Edge Functions",
@@ -451,6 +547,36 @@
         arrow(100, 85, 248, 32, { color: C.ok }) + arrow(100, 85, 248, 85, { color: C.ok, label: "변경 알림" }) + arrow(100, 85, 248, 138, { color: C.ok }) +
         txt(55, 150, "새로고침 없이\n바로 반영", { size: 10, color: C.ok, bold: true })),
       related: ["rls"],
+    },
+    {
+      id: "supabase-js", part: "Supabase", term: "supabase-js 클라이언트", en: "createClient",
+      definition: "JavaScript 코드에서 Supabase를 쓰게 해 주는 공식 라이브러리예요. 프로젝트 주소와 anon 키로 클라이언트를 한 번 만들고(createClient), 앱 전체에서 그걸 같이 써요.\n이 클라이언트가 DB 조회, 로그인, 파일 업로드 요청을 대신 만들어 보내요.\n결과는 항상 { data, error } 모양으로 와요. 요청이 실패해도 예외가 나지 않을 때가 많으니 error를 꼭 확인하세요. 그리고 RLS에 막히면 error 없이 data가 빈 목록일 수 있어요.",
+      analogy: "Supabase 전용 리모컨이에요. 처음에 내 TV(프로젝트 주소)와 짝을 맞춰 두면, 버튼(from, select, auth.signIn…)만 눌러도 알아서 신호를 보내 줘요.",
+      diagramLabel: "createClient로 클라이언트를 만들고, 요청 결과가 data와 error로 나뉘어 돌아오는 그림",
+      diagram: svg(360, 165,
+        box(10, 10, 340, 32, "createClient(주소, anon 키) → supabase", { fill: C.hi, size: 11 }) +
+        arrow(180, 42, 180, 58) +
+        box(10, 60, 340, 32, "await supabase.from('todos').select('*')", { fill: C.soft, size: 11 }) +
+        arrow(110, 92, 90, 113, { color: C.ok }) + arrow(250, 92, 270, 113, { color: C.no }) +
+        box(10, 115, 160, 40, "data: 결과 목록", { fill: C.okSoft, size: 11 }) +
+        box(190, 115, 160, 40, "error: 무엇이 틀렸는지", { fill: C.noSoft, size: 11 })),
+      related: ["api", "api-keys", "env"],
+    },
+    {
+      id: "function-trigger", part: "Supabase", term: "DB 함수와 트리거", en: "Database Function / Trigger",
+      definition: "DB 함수는 DB 안에 저장해 두는 SQL 코드 묶음이에요. 여러 단계를 한 번에 처리하거나 계산할 때 쓰고, 코드에서 supabase.rpc('함수이름', { 인자 })로 불러요.\n트리거는 \"이 테이블에 행이 추가·수정·삭제되면 이 함수를 자동으로 실행해\"라는 설정이에요.\n가장 흔한 예: 회원가입으로 auth.users에 행이 생기면, 트리거가 함수를 실행해 public.profiles에 그 사람의 행을 자동으로 만들어요.",
+      analogy: "도어벨 카메라 설정이에요. \"문 앞에 누가 오면(이벤트) → 녹화하고 알림 보내기(함수)\"를 정해 두면, 내가 지켜보지 않아도 알아서 실행돼요.",
+      diagramLabel: "회원가입으로 auth.users에 행이 생기면 트리거가 함수를 실행해 profiles에 행을 자동으로 만드는 그림",
+      diagram: svg(360, 180,
+        box(10, 20, 95, 44, "회원가입", { fill: C.hi, size: 11 }) + arrow(105, 42, 128, 42) +
+        box(130, 20, 100, 44, "auth.users\n새 행 추가", { size: 11 }) + arrow(230, 42, 253, 42) +
+        box(255, 15, 95, 54, "트리거\n자동 실행", { fill: C.soft, size: 11, bold: true }) +
+        arrow(302, 69, 302, 98) +
+        box(230, 100, 120, 44, "함수\nhandle_new_user()", { fill: C.soft, size: 10 }) +
+        arrow(230, 122, 172, 122, { color: C.ok }) +
+        box(40, 100, 130, 44, "profiles\n새 행 자동 생성", { fill: C.okSoft, size: 11 }) +
+        txt(180, 166, "직접 부를 때: supabase.rpc('함수이름')", { size: 11, color: C.muted })),
+      related: ["auth", "transaction"],
     },
 
     // ───────── Git ─────────
@@ -518,7 +644,7 @@
         arrow(210, 60, 210, 110, { color: C.ok }) + arrow(260, 60, 260, 110, { color: C.ok }) +
         txt(310, 85, "push", { bold: true, color: C.ok }) +
         txt(180, 158, "아직 없는 C, D만 올라가요", { size: 11, color: C.muted })),
-      related: ["commit", "pull", "remote"],
+      related: ["commit", "pull", "remote", "deploy"],
     },
     {
       id: "pull", part: "Git", term: "풀", en: "Pull (git pull)",
@@ -674,6 +800,48 @@
         arrow(80, 58, 130, 36) + txt(82, 34, "stash", { size: 11, bold: true, color: C.accent }) +
         arrow(230, 36, 280, 58, { color: C.ok }) + txt(280, 34, "pop", { size: 11, bold: true, color: C.ok })),
       related: ["stages", "pull", "branch"],
+    },
+    {
+      id: "diff", part: "Git", term: "diff", en: "git diff",
+      definition: "무엇이 바뀌었는지 줄 단위로 보여 주는 명령이에요. 빼거나 바뀌기 전 줄은 −(빨강), 추가된 줄은 +(초록)로 표시돼요.\n• git diff: 아직 스테이징 안 한 변경\n• git diff --staged: 스테이징한(커밋될) 변경\n커밋하기 전에 한 번 훑어보면 실수로 넣은 코드나 비밀 값을 잡을 수 있어요. GitHub의 커밋·PR 화면도 같은 방식으로 보여 줘요.",
+      analogy: "선생님이 빨간 펜으로 고쳐 준 작문 숙제예요. 지운 부분엔 줄을 긋고, 새로 쓴 부분은 따로 표시해서 무엇이 달라졌는지 한눈에 보여요.",
+      diagramLabel: "지운 줄은 빨간색 빼기, 추가한 줄은 초록색 더하기로 표시된 변경 내용 그림",
+      diagram: svg(360, 160,
+        box(10, 12, 340, 112, "", { fill: C.box }) +
+        `<rect x="11" y="45" width="338" height="22" fill="${C.noSoft}"/><rect x="11" y="67" width="338" height="22" fill="${C.okSoft}"/>` +
+        txt(22, 34, "\u00a0\u00a0<h1>할 일</h1>", { anchor: "start", size: 11, color: C.muted }) +
+        txt(22, 56, "− <button>저장</button>", { anchor: "start", size: 11, color: C.no, bold: true }) +
+        txt(22, 78, "+ <button>저장하기</button>", { anchor: "start", size: 11, color: C.ok, bold: true }) +
+        txt(22, 100, "\u00a0\u00a0<ul id=\"list\"></ul>", { anchor: "start", size: 11, color: C.muted }) +
+        txt(180, 145, "− 지운 줄 / + 추가한 줄", { size: 11, color: C.muted })),
+      related: ["stages", "commit", "pull-request"],
+    },
+    {
+      id: "log", part: "Git", term: "log", en: "git log",
+      definition: "지금까지의 커밋 기록을 최신순으로 보여 주는 명령이에요. 커밋마다 고유 번호(해시), 작성자, 날짜, 메시지가 나와요.\n• git log --oneline: 한 줄에 하나씩 짧게\n• git log --oneline --graph: 브랜치 갈래까지 그림으로\n해시 앞 7자리 정도만 있어도 그 커밋을 가리킬 수 있어서, 되돌리거나(revert) 살펴볼 때(git show 해시) 써요. 커밋 메시지를 잘 써 두면 log가 일기장처럼 읽혀요.",
+      analogy: "가계부나 일기장의 목록이에요. 날짜별로 무슨 일이 있었는지 한 줄씩 적혀 있어서, \"그 버튼 언제 바꿨더라?\" 할 때 찾아볼 수 있어요.",
+      diagramLabel: "커밋 해시와 메시지가 최신순으로 한 줄씩 나열된 log 그림",
+      diagram: svg(360, 160,
+        [["fc5b7cb", "웹 기초 파트 추가"], ["839ee99", "용어 12개 추가"], ["3fe8d29", "탭 줄 고정"], ["43d41c9", "설계 문서 추가"]].map((r, i) =>
+          box(10, 12 + i * 30, 340, 26, "", { fill: i === 0 ? C.okSoft : C.box, rx: 4 }) +
+          txt(22, 25 + i * 30, r[0], { anchor: "start", size: 11, bold: true, color: C.accent }) +
+          txt(95, 25 + i * 30, r[1], { anchor: "start", size: 11 })).join("") +
+        txt(340, 25, "← 최신", { anchor: "end", size: 10, bold: true, color: C.ok }) +
+        txt(180, 148, "git log --oneline", { size: 11, color: C.muted })),
+      related: ["commit", "undo", "head"],
+    },
+    {
+      id: "tag", part: "Git", term: "태그", en: "Tag (git tag)",
+      definition: "특정 커밋에 붙이는 고정 이름표예요. v1.0처럼 배포 버전을 표시하거나, \"리뉴얼 전\" 같은 백업 지점을 표시할 때 써요.\n브랜치는 커밋할 때마다 앞으로 따라 움직이지만, 태그는 처음 붙인 커밋에 계속 머물러요.\n• git tag v1.0: 지금 커밋에 태그 붙이기\n• git push origin v1.0: 태그는 그냥 git push로는 안 올라가서 따로 올려야 해요.",
+      analogy: "책에 꽂아 두는 책갈피예요. 계속 읽어 나가도(새 커밋) 책갈피는 그 쪽에 그대로 꽂혀 있어서, 언제든 그 쪽으로 돌아갈 수 있어요.",
+      diagramLabel: "커밋 B에 v1.0, 커밋 D에 backup 태그가 고정되어 있고 main은 최신 커밋 E를 가리키는 그림",
+      diagram: svg(360, 150,
+        ln(40, 95, 320, 95) + dot(40, 95, "A") + dot(110, 95, "B") + dot(180, 95, "C") + dot(250, 95, "D") + dot(320, 95, "E", { fill: C.ok }) +
+        box(85, 40, 50, 22, "v1.0", { fill: C.hi, size: 10, bold: true }) + ln(110, 62, 110, 83, C.line) +
+        box(220, 40, 60, 22, "backup", { fill: C.hi, size: 10, bold: true }) + ln(250, 62, 250, 83, C.line) +
+        box(295, 40, 50, 22, "main", { fill: C.okSoft, size: 10, bold: true }) + arrow(320, 62, 320, 81, { color: C.ok }) +
+        txt(180, 132, "main은 따라 움직이고, 태그는 그 자리에 고정", { size: 10, color: C.muted })),
+      related: ["commit", "branch", "deploy"],
     },
   ];
 })();
