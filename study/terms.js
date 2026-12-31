@@ -76,7 +76,7 @@
         table(20, 40, ["id", "name", "email"], [["1", "민지", "mj@a.com"], ["2", "준호", "jh@b.com"], ["3", "서연", "sy@c.com"]], { w: [40, 70, 110], title: "members 테이블" }) +
         txt(252, 51, "◀ 머리줄: 항목 이름", { anchor: "start", size: 11, color: C.muted }) +
         txt(252, 95, "◀ 한 줄에\n   회원 한 명", { anchor: "start", size: 11, color: C.muted })),
-      related: ["row-column", "primary-key"],
+      related: ["row-column", "primary-key", "schema"],
     },
     {
       id: "row-column", part: "DB 기초", term: "행과 열", en: "Row / Column",
@@ -112,7 +112,7 @@
         arrow(172, 73, 237, 73) + arrow(172, 95, 237, 77) + arrow(172, 117, 237, 95) +
         box(15, 150, 165, 26, "member_id 9 → 없는 회원, 거절", { fill: C.noSoft, stroke: C.no, color: C.no, size: 11 }) +
         txt(292, 140, "외래키는\n기본키를 가리켜요", { size: 11, color: C.muted })),
-      related: ["primary-key", "relation", "rls-vs-fk"],
+      related: ["primary-key", "relation", "join", "rls-vs-fk"],
     },
     {
       id: "relation", part: "DB 기초", term: "관계 (1:N)", en: "Relationship (One-to-Many)",
@@ -150,7 +150,79 @@
         box(185, 15, 165, 56, "INSERT\n추가: 새 회원 넣기", { fill: C.okSoft, size: 11 }) +
         box(10, 80, 165, 56, "UPDATE\n수정: 이메일 바꾸기", { fill: C.hi, size: 11 }) +
         box(185, 80, 165, 56, "DELETE\n삭제: 탈퇴 회원 지우기", { fill: C.noSoft, size: 11 })),
-      related: ["sql"],
+      related: ["sql", "join"],
+    },
+    {
+      id: "schema", part: "DB 기초", term: "스키마", en: "Schema",
+      definition: "테이블에 어떤 열이 있고, 각 열에 어떤 종류의 값(글자, 숫자, 날짜 등)이 들어가며, 어떤 규칙(비어 있으면 안 됨, 겹치면 안 됨)을 지켜야 하는지 정한 설계도입니다.\nDB는 스키마와 맞지 않는 값을 거절해요. 예를 들어 날짜 열에 \"안녕\"은 들어가지 않아요.\n(Supabase에서는 테이블을 묶어 두는 폴더 같은 것도 스키마라고 불러요. public, auth 같은 이름이 그거예요.)",
+      analogy: "회원가입 신청서 양식이에요. \"이름(필수), 생년월일(날짜만), 이메일(중복 불가)\"처럼 칸과 규칙이 미리 인쇄되어 있어서, 양식에 안 맞게 쓰면 접수가 안 돼요.",
+      diagramLabel: "열 이름과 종류, 규칙을 적은 스키마 설계도대로 실제 데이터가 채워지는 그림",
+      diagram: svg(360, 170,
+        box(10, 15, 170, 125, "", { fill: C.box }) + txt(95, 33, "스키마 (설계도)", { bold: true }) +
+        [["id", "uuid", "기본키"], ["name", "text", "필수"], ["email", "text", "중복 불가"], ["birth", "date", ""]].map((r, i) =>
+          txt(22, 60 + i * 22, r[0], { anchor: "start", size: 11, bold: true }) +
+          txt(70, 60 + i * 22, r[1], { anchor: "start", size: 11, color: C.accent }) +
+          txt(112, 60 + i * 22, r[2], { anchor: "start", size: 11, color: C.muted })).join("") +
+        arrow(182, 78, 208, 78) +
+        table(212, 45, ["id", "name"], [["a1…", "민지"], ["b2…", "준호"]], { w: [50, 88], title: "실제 데이터" }) +
+        txt(180, 158, "설계도와 안 맞는 값은 거절해요", { size: 11, color: C.muted })),
+      related: ["table", "migration", "null"],
+    },
+    {
+      id: "null", part: "DB 기초", term: "NULL", en: "Null (값 없음)",
+      definition: "칸에 값이 아예 없다(모른다)는 뜻의 특별한 표시입니다. 0이나 빈 글자('')와는 달라요. 0은 \"영\"이라는 값이 있는 거고, ''는 \"빈 글자\"라는 값이 있는 거예요.\nNULL은 비교도 특별해요. WHERE phone = NULL로는 못 찾고, WHERE phone IS NULL로 찾아야 해요.\n열에 NOT NULL 규칙을 걸면 그 칸은 비워 둘 수 없어요.",
+      analogy: "설문지에서 \"0개\"라고 적은 것, 빈칸에 줄을 그어 \"없음\"이라고 쓴 것, 아예 답을 안 한 것은 다르잖아요. NULL은 \"아예 답을 안 한\" 상태예요.",
+      diagramLabel: "숫자 0, 빈 글자, NULL이 서로 다른 것임을 비교한 그림",
+      diagram: svg(360, 160,
+        box(10, 20, 105, 70, "0\n숫자 영", { fill: C.soft, bold: true }) +
+        box(127, 20, 105, 70, "''\n빈 글자", { fill: C.hi, bold: true }) +
+        box(244, 20, 105, 70, "NULL\n값이 없음·모름", { fill: C.gray, bold: true, dash: true }) +
+        txt(120, 112, "값이 있음", { size: 11, color: C.muted }) + txt(296, 112, "값 자체가 없음", { size: 11, color: C.muted }) +
+        box(60, 125, 240, 26, "찾을 때: WHERE phone IS NULL", { size: 11, fill: C.box })),
+      related: ["schema", "primary-key"],
+    },
+    {
+      id: "join", part: "DB 기초", term: "JOIN", en: "Join (테이블 합치기)",
+      definition: "외래키로 이어진 두 테이블을 하나의 결과 표로 합쳐서 읽는 쿼리입니다.\n예를 들어 orders에는 member_id만 있으니, members와 JOIN해야 \"누가 무엇을 주문했는지\"를 이름으로 볼 수 있어요.\nSELECT members.name, orders.item FROM orders JOIN members ON orders.member_id = members.id;\n(Supabase에서는 select('item, members(name)')처럼 쓰면 알아서 JOIN해 줘요.)",
+      analogy: "주문서 더미와 회원 명부를 나란히 펴 놓고, 주문서의 회원번호를 명부에서 찾아 이름을 옆에 적어 넣는 거예요.",
+      diagramLabel: "orders와 members 테이블을 member_id와 id로 맞춰 이름과 주문을 한 표로 합친 그림",
+      diagram: svg(360, 215,
+        table(10, 35, ["item", "member_id"], [["책", "1"], ["펜", "2"]], { w: [50, 75], title: "orders", cellFill: (r, c) => c === 1 ? C.soft : null }) +
+        table(215, 35, ["id", "name"], [["1", "민지"], ["2", "준호"]], { w: [45, 90], title: "members", cellFill: (r, c) => c === 0 ? C.hi : null }) +
+        arrow(137, 68, 213, 68) + arrow(137, 90, 213, 90) + txt(72, 118, "member_id = id 끼리 연결", { size: 10, color: C.muted }) +
+        arrow(180, 104, 180, 136, { color: C.ok }) +
+        table(110, 140, ["name", "item"], [["민지", "책"], ["준호", "펜"]], { w: [70, 70], cellFill: () => C.okSoft }) +
+        txt(50, 162, "JOIN 결과 ▶", { size: 11, bold: true, color: C.ok })),
+      related: ["foreign-key", "query"],
+    },
+    {
+      id: "index", part: "DB 기초", term: "인덱스", en: "Index",
+      definition: "특정 열의 값을 미리 정렬해 \"어떤 값이 어디에 있는지\" 적어 둔 목록입니다. 이게 있으면 DB가 테이블 전체를 처음부터 훑지 않고 바로 찾아가요.\n행이 많아질수록 차이가 커져요. 대신 데이터를 넣거나 고칠 때마다 인덱스도 고쳐야 해서 쓰기는 조금 느려지고 공간도 더 써요.\n기본키에는 자동으로 인덱스가 생기고, 자주 검색하거나 JOIN하는 열(예: 외래키)에 직접 만들어 주면 좋아요.",
+      analogy: "두꺼운 책 맨 뒤의 \"찾아보기\"예요. \"RLS → 142쪽\"이라고 적혀 있으니 첫 장부터 넘길 필요 없이 바로 펼치면 돼요.",
+      diagramLabel: "인덱스가 없으면 처음부터 하나씩 확인하고, 인덱스가 있으면 바로 찾아가는 비교 그림",
+      diagram: svg(360, 175,
+        txt(10, 18, "인덱스 없이", { anchor: "start", bold: true, size: 11 }) +
+        [0, 1, 2, 3, 4, 5, 6, 7].map(i => box(10 + i * 42, 28, 36, 24, "", { fill: i === 7 ? C.hi : C.box, rx: 4 })).join("") +
+        arrow(14, 62, 334, 62, { color: C.no, label: "처음부터 하나씩 확인", dy: 12 }) +
+        txt(10, 102, "인덱스 있으면", { anchor: "start", bold: true, size: 11 }) +
+        box(10, 115, 90, 44, "인덱스\n민지 → 8번", { fill: C.soft, size: 11 }) +
+        [0, 1, 2, 3, 4, 5, 6, 7].map(i => box(110 + i * 30, 135, 26, 24, "", { fill: i === 7 ? C.hi : C.box, rx: 4 })).join("") +
+        arrow(100, 122, 322, 131, { color: C.ok, label: "바로 이동", dy: -8 })),
+      related: ["primary-key", "query"],
+    },
+    {
+      id: "transaction", part: "DB 기초", term: "트랜잭션", en: "Transaction",
+      definition: "여러 쿼리를 \"전부 성공하거나, 전부 없던 일로\" 처리하는 한 묶음입니다. 중간에 하나라도 실패하면 앞에서 한 것까지 모두 되돌려요(ROLLBACK). 다 성공해야 확정돼요(COMMIT).\n돈 이체처럼 반만 처리되면 큰일 나는 작업에 써요.\n(Git의 커밋과 이름은 같지만 다른 것이에요. 여기서 COMMIT은 \"이 묶음을 확정한다\"는 뜻이에요.)",
+      analogy: "계좌 이체예요. 내 통장에서 돈이 빠졌는데 친구 통장에 안 들어가면 안 되잖아요. 은행은 둘 다 되거나, 둘 다 안 된 걸로 해요.",
+      diagramLabel: "출금과 입금 두 단계를 묶어서, 둘 다 성공하면 확정되고 중간에 실패하면 되돌리는 그림",
+      diagram: svg(360, 170,
+        box(10, 20, 170, 120, "", { fill: C.soft, dash: true }) + txt(95, 37, "트랜잭션 (한 묶음)", { bold: true, size: 11 }) +
+        box(25, 52, 140, 32, "① 민지 −10,000원", { size: 11 }) + box(25, 94, 140, 32, "② 준호 +10,000원", { size: 11 }) +
+        box(210, 25, 140, 44, "둘 다 성공\n→ COMMIT (확정)", { fill: C.okSoft, size: 11 }) +
+        box(210, 95, 140, 44, "중간에 실패\n→ ROLLBACK (되돌림)", { fill: C.noSoft, size: 11 }) +
+        arrow(180, 62, 208, 47, { color: C.ok }) + arrow(180, 100, 208, 117, { color: C.no }) +
+        txt(180, 160, "반만 처리되는 일은 없어요", { size: 11, color: C.muted })),
+      related: ["query"],
     },
 
     // ───────── Supabase ─────────
@@ -211,7 +283,7 @@
         arrow(105, 132, 253, 132, { color: C.no, dash: true, label: "RLS 건너뜀" }) +
         box(255, 110, 95, 44, "모든 행", { size: 11, bold: true }) +
         txt(180, 180, "service_role 키가 새면 누구나 모든 데이터에 접근해요", { size: 11, color: C.no })),
-      related: ["rls"],
+      related: ["rls", "env"],
     },
     {
       id: "rls-vs-fk", part: "Supabase", term: "RLS vs 외래키", en: "헷갈리기 쉬운 두 가지",
@@ -229,6 +301,48 @@
         txt(270, 152, "\"이 사람이 이 행을\n보거나 고칠 수 있나?\"", { size: 11, color: C.muted })),
       related: ["foreign-key", "rls"],
     },
+    {
+      id: "migration", part: "Supabase", term: "마이그레이션", en: "Migration",
+      definition: "DB 구조(스키마)를 바꾼 내용을 SQL 파일로 하나씩 남겨 두고, 순서대로 적용하는 방식입니다. 파일 이름 앞에 시간이 붙어서 순서가 정해져요.\n대시보드에서 손으로 테이블을 고치면 무엇을 바꿨는지 기록이 안 남아요. 마이그레이션 파일로 남기면 내 컴퓨터 DB와 배포용 DB를 똑같이 맞출 수 있고, 파일도 Git으로 함께 관리돼요.\nSupabase CLI: supabase migration new 이름 → 파일에 SQL 작성 → supabase db push",
+      analogy: "가구 조립 설명서의 단계 번호예요. 1번, 2번, 3번을 순서대로 따라 하면 누가 조립해도 같은 가구가 나와요. 마이그레이션 파일도 순서대로 실행하면 어느 DB든 같은 구조가 돼요.",
+      diagramLabel: "번호가 붙은 마이그레이션 파일 세 개가 순서대로 DB에 적용되는 그림",
+      diagram: svg(360, 165,
+        box(10, 15, 100, 54, "001\ntodos 만들기", { size: 11 }) + arrow(110, 42, 128, 42) +
+        box(130, 15, 100, 54, "002\ndone 열 추가", { size: 11 }) + arrow(230, 42, 248, 42) +
+        box(250, 15, 100, 54, "003\nRLS 켜기", { size: 11 }) +
+        arrow(180, 72, 180, 106, { color: C.ok }) + txt(195, 89, "supabase db push", { anchor: "start", size: 11, bold: true, color: C.ok }) +
+        box(105, 108, 150, 44, "DB\n(어디서든 같은 구조)", { fill: C.soft, size: 11 })),
+      related: ["schema", "rls", "commit"],
+    },
+    {
+      id: "env", part: "Supabase", term: "환경 변수 (.env)", en: "Environment Variables",
+      definition: "API 주소나 키처럼 코드에 직접 적으면 곤란한 값을 코드 밖 .env 파일에 따로 적어 두고, 코드에서는 이름으로 불러 쓰는 방식입니다.\n.env 파일은 .gitignore에 적어서 GitHub에 올라가지 않게 해요.\n주의: Vite의 VITE_로 시작하는 값처럼 화면(브라우저) 코드에서 쓰는 환경 변수는 완성된 코드 안에 그대로 들어가서 누구나 볼 수 있어요. 그래서 브라우저 쪽에는 anon 키만 넣고, service_role 키는 서버 쪽에만 둬요.",
+      analogy: "현관 비밀번호를 벽에 써 붙이는 대신 내 수첩에 적어 두고, 필요할 때만 꺼내 보는 거예요. 집 사진(코드)을 인터넷에 올려도 수첩(.env)은 안 올라가요.",
+      diagramLabel: ".env 파일의 값을 코드가 이름으로 읽어 가고, .gitignore 덕분에 .env는 GitHub에 올라가지 않는 그림",
+      diagram: svg(360, 175,
+        box(10, 15, 150, 74, ".env\nSUPABASE_URL=https://…\nSUPABASE_ANON_KEY=eyJ…", { size: 10, fill: C.hi }) +
+        arrow(160, 52, 213, 52, { label: "읽기" }) +
+        box(215, 15, 135, 74, "코드\nimport.meta.env\n.VITE_SUPABASE_URL", { size: 10 }) +
+        box(10, 115, 160, 40, ".gitignore에 .env 적기", { size: 11, fill: C.box }) +
+        arrow(170, 135, 203, 135, { color: C.no, dash: true, label: "✖" }) +
+        box(205, 115, 145, 40, "GitHub엔 안 올라감", { size: 11, fill: C.okSoft })),
+      related: ["api-keys", "gitignore"],
+    },
+    {
+      id: "storage", part: "Supabase", term: "Storage 버킷", en: "Storage Bucket",
+      definition: "Supabase에서 이미지, PDF 같은 파일을 저장하는 곳이 Storage이고, 그 안에서 파일을 담는 큰 폴더가 버킷이에요.\n• 공개(public) 버킷: 파일 주소만 알면 누구나 볼 수 있어요. 프로필 사진에 써요.\n• 비공개(private) 버킷: RLS 정책을 통과한 사람만 올리고 볼 수 있어요. 파일 권한도 테이블처럼 정책으로 정해요(storage.objects 테이블).\nDB에는 파일 자체 대신 파일 경로(예: avatars/minji.png)만 적어 두는 게 보통이에요.",
+      analogy: "건물의 사물함 구역이에요. 로비의 공용 진열장(공개 버킷)은 지나가는 누구나 볼 수 있고, 개인 사물함(비공개 버킷)은 자기 열쇠가 있어야 열려요.",
+      diagramLabel: "누구나 볼 수 있는 공개 버킷과 정책을 통과한 사람만 볼 수 있는 비공개 버킷 비교 그림",
+      diagram: svg(360, 170,
+        box(10, 15, 165, 125, "", { fill: C.okSoft }) + txt(92, 33, "avatars (공개)", { bold: true, size: 12 }) +
+        box(25, 48, 135, 26, "minji.png", { size: 11 }) + box(25, 80, 135, 26, "junho.png", { size: 11 }) +
+        txt(92, 124, "주소만 알면 누구나", { size: 11, color: C.ok, bold: true }) +
+        box(185, 15, 165, 125, "", { fill: C.noSoft }) + txt(267, 33, "receipts (비공개)", { bold: true, size: 12 }) +
+        box(200, 48, 135, 26, "민지/12월.pdf", { size: 11 }) + box(200, 80, 135, 26, "준호/12월.pdf", { size: 11 }) +
+        txt(267, 124, "정책 통과한 사람만", { size: 11, color: C.no, bold: true }) +
+        txt(180, 158, "버킷 = 파일을 담는 큰 폴더", { size: 11, color: C.muted })),
+      related: ["policy", "rls"],
+    },
 
     // ───────── Git ─────────
     {
@@ -242,7 +356,7 @@
         box(145, 48, 190, 98, "", { fill: C.soft, dash: true }) + txt(240, 66, ".git 폴더 = 기록 보관함", { size: 11, bold: true }) +
         ln(180, 105, 300, 105) + dot(180, 105, "1") + dot(240, 105, "2") + dot(300, 105, "3") +
         txt(240, 132, "커밋 기록", { size: 10, color: C.muted })),
-      related: ["commit", "stages"],
+      related: ["commit", "stages", "clone", "gitignore"],
     },
     {
       id: "stages", part: "Git", term: "작업 폴더 · 스테이징 · 커밋", en: "Working tree / Staging area / Commit",
@@ -336,7 +450,61 @@
         dot(170, 110, "C") + dot(240, 110, "D") + dot(300, 50, "M", { fill: C.ok, r: 14 }) +
         txt(300, 22, "합친 커밋", { size: 11, bold: true, color: C.ok }) +
         txt(180, 140, "갈래에서 한 작업을 main에 합쳐요", { size: 11, color: C.muted })),
-      related: ["branch", "pull"],
+      related: ["branch", "pull", "conflict", "pull-request"],
+    },
+    {
+      id: "clone", part: "Git", term: "클론", en: "Clone (git clone)",
+      definition: "원격 저장소(GitHub)를 내 컴퓨터로 통째로 복사해 오는 것입니다. 파일뿐 아니라 지금까지의 커밋 기록 전부와 원격 저장소 연결(origin)까지 함께 와요.\n처음 한 번만 하면 되고, 그다음부터는 풀로 새 커밋만 받아요.\n예) git clone https://github.com/아이디/저장소.git",
+      analogy: "클라우드 앨범을 새 폰에 처음 통째로 내려받는 거예요. 한 번 받아 두면, 그 뒤로는 새로 올라온 사진만 받으면 돼요(풀).",
+      diagramLabel: "GitHub 저장소가 git clone으로 내 컴퓨터에 파일과 기록 전부 복사되는 그림",
+      diagram: svg(360, 160,
+        box(105, 10, 150, 46, "GitHub 저장소\n(커밋 A·B·C)", { fill: C.soft, size: 11, rx: 23, bold: true }) +
+        arrow(180, 58, 180, 92, { color: C.ok, label: "git clone", dx: 36, dy: 0 }) +
+        box(70, 94, 220, 50, "내 컴퓨터\n파일 + 커밋 기록 전부 + origin 연결", { fill: C.hi, size: 11 }) +
+        txt(310, 30, "처음\n한 번만", { size: 10, color: C.muted })),
+      related: ["remote", "pull", "repository"],
+    },
+    {
+      id: "gitignore", part: "Git", term: ".gitignore", en: "Git이 무시할 파일 목록",
+      definition: "Git이 못 본 척할 파일과 폴더를 적어 두는 파일입니다. 여기에 적힌 것은 git add를 해도 담기지 않아서 커밋에도, GitHub에도 올라가지 않아요.\n주로 적는 것: .env(비밀 값), node_modules/(다시 설치하면 되는 큰 폴더), 빌드 결과물, 운영체제가 만드는 파일.\n주의: 이미 커밋된 파일은 나중에 적어도 계속 추적돼요. 그럴 땐 git rm --cached 파일로 추적을 끊어요.",
+      analogy: "이삿짐 센터에 주는 \"이건 옮기지 마세요\" 쪽지예요. 쪽지에 적힌 물건은 상자에 안 담아요.",
+      diagramLabel: "내 폴더 파일 중 .gitignore에 적힌 .env와 node_modules는 GitHub에 올라가지 않는 그림",
+      diagram: svg(360, 180,
+        box(10, 15, 150, 140, "", { fill: C.box }) + txt(85, 32, "내 폴더", { bold: true }) +
+        box(25, 45, 120, 24, "index.html", { size: 11 }) + box(25, 73, 120, 24, "app.js", { size: 11 }) +
+        box(25, 101, 120, 24, ".env", { size: 11, fill: C.noSoft }) + box(25, 129, 120, 24, "node_modules/", { size: 11, fill: C.noSoft }) +
+        box(260, 15, 90, 140, "", { fill: C.soft }) + txt(305, 32, "GitHub", { bold: true }) +
+        box(270, 45, 70, 24, "index.html", { size: 10 }) + box(270, 73, 70, 24, "app.js", { size: 10 }) +
+        arrow(147, 57, 268, 57, { color: C.ok }) + arrow(147, 85, 268, 85, { color: C.ok }) +
+        txt(205, 127, "✖ 안 올라감", { size: 11, bold: true, color: C.no }) +
+        txt(180, 170, ".gitignore에 적은 것은 Git이 못 본 척해요", { size: 11, color: C.muted })),
+      related: ["env", "stages"],
+    },
+    {
+      id: "conflict", part: "Git", term: "충돌", en: "Merge Conflict",
+      definition: "머지나 풀을 할 때, 두 쪽이 같은 파일의 같은 줄을 서로 다르게 고쳐서 Git이 어느 쪽을 쓸지 정하지 못하는 상태입니다.\nGit은 파일 안에 두 버전을 표시해 두고 멈춰요.\n<<<<<<< 와 ======= 사이가 지금 갈래, ======= 와 >>>>>>> 사이가 들어오는 갈래예요.\n원하는 모습으로 고치고 표시 줄을 지운 뒤 git add → git commit 하면 끝나요. 고장이 아니라 \"골라 주세요\"라는 질문이에요.",
+      analogy: "같은 문서를 두 사람이 동시에 고쳤는데, 한 명은 \"파랑\", 한 명은 \"빨강\"으로 같은 문장을 바꾼 거예요. 편집자(나)가 어느 쪽을 쓸지 정해 줘야 해요.",
+      diagramLabel: "main은 파랑, feature는 빨강으로 같은 줄을 고쳐서 파일에 충돌 표시가 생긴 그림",
+      diagram: svg(360, 195,
+        box(10, 15, 150, 42, "main\n버튼 색 = 파랑", { fill: C.soft, size: 11 }) +
+        box(200, 15, 150, 42, "feature\n버튼 색 = 빨강", { fill: C.hi, size: 11 }) +
+        arrow(85, 57, 118, 84, { color: C.no }) + arrow(275, 57, 242, 84, { color: C.no }) +
+        box(60, 86, 240, 80, "<<<<<<< HEAD\n버튼 색 = 파랑\n=======\n버튼 색 = 빨강\n>>>>>>> feature", { fill: C.noSoft, size: 10 }) +
+        txt(180, 184, "골라서 고친 뒤 add → commit", { size: 11, color: C.muted })),
+      related: ["merge", "pull"],
+    },
+    {
+      id: "pull-request", part: "Git", term: "풀 리퀘스트 (PR)", en: "Pull Request",
+      definition: "GitHub에서 \"내 갈래의 변경을 main에 합쳐 주세요\" 하고 올리는 요청입니다. Git 명령이 아니라 GitHub의 기능이에요.\nPR 화면에서 무엇이 바뀌었는지 한눈에 보고, 줄마다 댓글을 달고, 자동 검사 결과를 확인한 뒤 Merge 버튼으로 합쳐요.\n혼자 작업할 때도 쓰면, 합치기 전에 변경 내용을 한 번 더 훑어볼 수 있어요.",
+      analogy: "보고서를 제출하고 결재를 받는 거예요. 팀장이 읽고 빨간 펜으로 고칠 곳을 적어 주면, 고친 뒤 결재 도장(Merge)을 받아요.",
+      diagramLabel: "feature 갈래에서 풀 리퀘스트를 올려 리뷰를 받은 뒤 main에 합치는 그림",
+      diagram: svg(360, 150,
+        box(10, 50, 85, 44, "feature\n갈래", { fill: C.hi, size: 11 }) + arrow(95, 72, 128, 72) +
+        box(130, 30, 110, 84, "풀 리퀘스트\n바뀐 내용 보기\n댓글·리뷰", { fill: C.soft, size: 11 }) +
+        arrow(240, 72, 273, 72, { color: C.ok, label: "Merge", dy: -30, dx: 3 }) +
+        box(275, 50, 75, 44, "main", { fill: C.okSoft, bold: true }) +
+        txt(180, 138, "GitHub에서 \"합쳐도 될까요?\" 묻는 요청", { size: 11, color: C.muted })),
+      related: ["branch", "merge"],
     },
   ];
 })();
