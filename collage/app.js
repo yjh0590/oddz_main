@@ -401,7 +401,32 @@ function makeCell(i) {
   const label = document.createElement('div');
   cell.append(img, empty, label);
 
-  cell.addEventListener('click', () => tapCell(i));
+  // 선택한 사진은 끌어서 위치를 옮긴다. 끌고 난 뒤의 클릭은 선택 해제로 보지 않는다.
+  let panned = false;
+  cell.addEventListener('pointerdown', e => {
+    panned = false;
+    if (!cell.classList.contains('pan') || !e.isPrimary || e.button !== 0) return;
+    const photo = state.slots[i];
+    const [width, height] = innerSize(photo);
+    const [, , w, h] = placePhoto(photo, width, height);
+    const zoom = Number($('frame').style.zoom) || 1;
+    const from = { x: e.clientX, y: e.clientY, photoX: photo.x, photoY: photo.y };
+    // 사진과 칸의 폭(높이)이 같으면 그 방향은 그대로 둔다.
+    const moved = (start, delta, room) => Math.abs(room) < 1 ? start : Math.min(100, Math.max(0, start + delta / zoom / room * 100));
+    cell.setPointerCapture(e.pointerId);
+    cell.onpointermove = move => {
+      const dx = move.clientX - from.x;
+      const dy = move.clientY - from.y;
+      if (!panned && Math.hypot(dx, dy) < 4) return;
+      panned = true;
+      photo.x = moved(from.photoX, dx, width - w);
+      photo.y = moved(from.photoY, dy, height - h);
+      renderCell(cells[i], i);
+      renderEditor();
+    };
+    cell.onpointerup = cell.onpointercancel = () => { cell.onpointermove = null; };
+  });
+  cell.addEventListener('click', () => { if (!panned) tapCell(i); panned = false; });
   cell.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapCell(i); }
   });
@@ -500,7 +525,9 @@ function renderCell({ cell, img, empty, label }, i, dark) {
     backgroundImage: back.blur ? `url("${photo.blurUrl}")` : back.colors ? gradientCss(back.colors) : 'none',
     backgroundOrigin: 'padding-box'
   });
-  cell.draggable = Boolean(photo);
+  const pan = Boolean(photo) && state.selected === i && !state.swapping;
+  cell.draggable = Boolean(photo) && !pan;
+  cell.classList.toggle('pan', pan);
   cell.classList.toggle('selected', state.selected === i);
   cell.setAttribute('aria-label', `${i + 1}번 칸 ${photo ? '편집' : '사진 추가'}`);
 
@@ -531,7 +558,8 @@ function renderEditor() {
   document.body.classList.toggle('editing', Boolean(photo || state.item));
   $('hint').textContent = state.swapping
     ? '바꿀 칸을 눌러 주세요'
-    : '빈 칸을 누르면 사진 추가 · 사진을 누르면 꾸미기';
+    : photo ? '사진을 끌어서 위치를 옮길 수 있어요 · 안 움직이면 확대를 올려 주세요'
+    : '빈 칸을 누르면 사진 추가 · 사진을 누르면 위치·확대 조정';
   if (!photo) return;
 
   $('editorName').textContent = `${state.selected + 1}번 칸`;

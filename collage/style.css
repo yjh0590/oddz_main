@@ -40,7 +40,7 @@ aside footer { padding: 14px 16px; border-top: 1px solid #e4e4e7; }
 .download { width: 100%; padding: 13px; background: #2563eb; border-color: #2563eb; color: #fff; font-size: 14px; }
 
 main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 24px; gap: 12px; background-image: radial-gradient(#d4d4d8 1px, transparent 1px); background-size: 20px 20px; }
-.hint { color: #52525b; font-size: 12px; text-align: center; background: #fff; border: 1px solid #e4e4e7; border-radius: 999px; padding: 5px 14px; margin-top: auto; }
+.hint { color: #fff; font-size: 13px; font-weight: 600; text-align: center; word-break: keep-all; background: #2563eb; border: 1px solid #2563eb; border-radius: 999px; padding: 5px 14px; margin-top: auto; }
 .editor { position: sticky; bottom: 0; z-index: 5; width: 100%; max-width: 640px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; padding: 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16); }
 .editor .row { justify-content: flex-start; flex-wrap: wrap; }
 .editor strong { margin-right: auto; }
@@ -72,6 +72,7 @@ main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: flex; flex
 .month.dark { background: rgba(0, 0, 0, 0.72); color: #fff; }
 .month.white { background: rgba(255, 255, 255, 0.92); color: #18181b; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 .month.minimal { color: #fff; font-size: 14px; font-weight: 800; padding: 2px 3px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
+.cell.pan { cursor: grab; touch-action: none; }
 .cell.over, .cell.selected { outline: 3px solid #2563eb; outline-offset: -3px; }
 .cell.selected::after { content: ''; position: absolute; inset: 0; z-index: 1; box-shadow: inset 0 0 0 3px #2563eb; border-radius: inherit; }
 
