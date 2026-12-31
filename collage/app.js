@@ -225,6 +225,11 @@ function render() {
     $('editorName').textContent = `${state.selected + 1}월`;
     $('posX').value = photo.x;
     $('posY').value = photo.y;
+    // cover로 넘치는 방향만 움직일 수 있다.
+    const { cell } = cells[state.selected];
+    const extra = photo.img.naturalWidth / photo.img.naturalHeight - cell.clientWidth / cell.clientHeight;
+    $('posX').disabled = extra < 0.01;
+    $('posY').disabled = extra > -0.01;
   }
   $('hint').textContent = photo
     ? '다른 칸을 누르면 자리를 바꿔요'
