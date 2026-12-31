@@ -5,12 +5,17 @@ const today = new Date();
 const YEAR = today.getMonth() < 2 ? today.getFullYear() - 1 : today.getFullYear();
 
 const CATEGORIES = [
-  { label: '음식', title: `${YEAR} 음식 결산`, subtitle: '올해 가장 맛있었던 순간들', color: '#ea580c' },
-  { label: '여행', title: `${YEAR} 여행 기록`, subtitle: '한 해 동안 다녀온 도시와 풍경', color: '#0284c7' },
-  { label: '모먼트', title: '기억에 남는 모먼트', subtitle: '오래 기억하고 싶은 장면들', color: '#7c3aed' },
-  { label: '공간·풍경', title: '시선이 머문 공간·풍경', subtitle: '계절의 색과 빛이 담긴 스냅', color: '#059669' },
-  { label: '도전·성취', title: `${YEAR} 도전과 성취 기록`, subtitle: '한 걸음씩 쌓아 올린 나의 로그', color: '#dc2626' },
-  { label: '자유', title: '우리의 순간들', subtitle: '', color: '' } // 분류 배지 없음
+  { label: '음식', title: `${YEAR} 음식 결산`, subtitle: '올해 맛보고 마신 것들', color: '#ea580c',
+    about: '맛보거나 마신 것 (외식, 집밥, 카페, 디저트, 술, 간식)' },
+  { label: '여정', title: `${YEAR} 여정 기록`, subtitle: '익숙한 동네 밖으로 떠났던 날들', color: '#0284c7',
+    about: '평소 생활 반경 밖으로 떠난 모든 이동 (여행, 근교 나들이, MT·LT, 답사, 새로운 동네)' },
+  { label: '모먼트', title: '기억에 남는 모먼트', subtitle: '한 줄 썰이 있는 순간들', color: '#7c3aed',
+    about: '한 줄 썰(스토리)이 있는 순간 (해프닝, 행사, 축하, 웃긴 컷, 캡처)' },
+  { label: '공간·풍경', title: '시선이 머문 공간·풍경', subtitle: '날짜와 장소를 지워도 예쁜 장면들', color: '#059669',
+    about: '날짜·장소 지워도 예쁜 정적인 배경·계절감 (하늘, 노을, 동네 스냅, 창밖)' },
+  { label: '도전·성취', title: `${YEAR} 도전과 성취 기록`, subtitle: '시간과 노력을 들여 남긴 것들', color: '#dc2626',
+    about: '시간과 노력을 들여 남긴 결과물·루틴 (운동, 작업물, 공부, 프로젝트)' },
+  { label: '자유', title: '우리의 순간들', subtitle: '', color: '', about: '분류 배지 없이 자유롭게' } // 분류 배지 없음
 ];
 
 const MAX_CELLS = 30;
@@ -546,6 +551,7 @@ function render() {
   const category = CATEGORIES[state.category];
 
   $('count').textContent = `${photoCount()}장`;
+  $('about').textContent = category.about;
   $('cellCount').textContent = state.slots.length;
   Object.assign($('frame').style, {
     padding: `${state.padding}px`,
