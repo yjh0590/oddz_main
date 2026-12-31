@@ -33,6 +33,7 @@
     'pj-50': { note: '맨홀을 찾아가 찍어야 칸이 채워지는 도감.', links: [journal('rotom-dex')] },
     'pj-51': { note: '별이 많은 스킬을 세 가지 기준으로 나눠 모았다.', links: [journal('skills-ranking')] },
     'pj-52': { note: '불 조절을 놓치면 붕어빵이 탄다.', links: [journal('bungeobbang')] },
+    'pj-53': { note: '사진 열두 장이 한 해 한 장이 된다.', links: [journal('collage')] },
     'pj-49': { note: '바꾸기 전에 결과를 먼저 보여 주는 이름 정리 도구.', links: [journal('nametag')] },
     'pj-41': { note: '쌓인 저장 목록에서 먼저 정리 대상을 골라 확인하는 흐름을 만들었다.', links: [journal('social-saves')] },
     'pj-42': { note: '다시 만들어 볼 요리를 찾기 쉽게, 링크와 짧은 메모를 모으려는 구상이다.', links: [journal('recipe-links')] },

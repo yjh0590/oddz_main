@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261230-bbang';
+window.ODDZ_ASSET_VERSION = '20261231-collage';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -1221,6 +1221,34 @@ window.ODDZ_PROJECTS = Object.freeze([
     "dateBasis": "저장소 첫 커밋",
     "app": "/bungeobbang/",
     "appLabel": "장사 시작"
+  },
+  {
+    "id": "pj-53",
+    "no": "PJ 53",
+    "icon": "/assets/icons/pj-53.png",
+    "tile": [
+      "#5b8def",
+      "#1d4ed8"
+    ],
+    "shot": "/assets/shots/pj-53.jpg",
+    "stage": "done",
+    "type": "Web App",
+    "name": "12컷 콜라주 메이커",
+    "desc": "1월부터 12월까지 사진 12장을 골라 제목과 월 라벨이 붙은 한 장짜리 이미지로 저장하는 도구.",
+    "feat": "한 번에 올리기, 자리 바꾸기와 사진 위치 조정, 레이아웃 4종, 2400px PNG 저장",
+    "current": "첫 버전 공개",
+    "next": "실제 휴대폰에서 써 보며 다듬기",
+    "tags": [
+      "사진",
+      "콜라주",
+      "연말 결산"
+    ],
+    "url": "/journal/collage.html",
+    "link": "개발일지",
+    "date": "2026.12.31",
+    "dateBasis": "저장소 첫 커밋",
+    "app": "/collage/",
+    "appLabel": "콜라주 만들기"
   }
 ]);
 
