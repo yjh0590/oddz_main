@@ -175,6 +175,83 @@
         txt(180, 168, "허락 표시 = Access-Control-Allow-Origin 헤더", { size: 10, color: C.muted })),
       related: ["client-server", "edge-function", "status-code"],
     },
+    {
+      id: "url", part: "웹 기초", term: "URL 구조", en: "URL (인터넷 주소)",
+      definition: "인터넷 주소는 여러 조각으로 이루어져 있어요.\n• 프로토콜(https://): 어떤 방식으로 통신할지\n• 도메인(oddz.click): 어느 서버인지\n• 경로(/study/): 서버 안의 어느 페이지·파일인지\n• 쿼리(?q=rls): 페이지에 넘기는 추가 값. 여러 개면 &로 이어요.\n• 해시(#foreign-key): 페이지 안의 위치. 서버로는 보내지지 않고 브라우저만 써요.\n이 공부집도 해시를 써서 #rls처럼 카드로 바로 이동해요.",
+      analogy: "편지 주소예요. 나라(프로토콜) → 건물(도메인) → 호수(경로)로 찾아가고, 봉투 겉에 \"빠른 처리\" 같은 메모(쿼리)를 붙이고, 편지지 안의 \"3쪽 참고\"(해시)는 받는 사람만 봐요.",
+      diagramLabel: "주소를 프로토콜, 도메인, 경로, 쿼리, 해시 다섯 조각으로 나눈 그림",
+      diagram: svg(360, 120,
+        [["https://", 62, C.gray, "프로토콜"], ["oddz.click", 78, C.hi, "도메인"], ["/study/", 58, C.soft, "경로"], ["?q=rls", 56, C.okSoft, "쿼리"], ["#foreign-key", 84, C.noSoft, "해시"]].reduce((acc, [s, w, f, l]) => {
+          acc.out += box(acc.x, 30, w, 32, s, { fill: f, size: 11, rx: 0 }) + txt(acc.x + w / 2, 80, l, { size: 11, bold: true });
+          acc.x += w; return acc;
+        }, { x: 11, out: "" }).out +
+        txt(180, 106, "해시(#)는 서버로 안 보내고 브라우저만 써요", { size: 10, color: C.muted })),
+      related: ["dns", "http-methods"],
+    },
+    {
+      id: "https", part: "웹 기초", term: "HTTPS", en: "HTTP Secure",
+      definition: "브라우저와 서버가 주고받는 내용을 암호화하는 HTTP예요. 중간에서 누가 가로채도 내용을 읽거나 바꿀 수 없어요.\n주소창의 자물쇠 표시가 HTTPS라는 뜻이고, 서버가 인증서로 \"내가 진짜 그 사이트\"임을 증명해요.\n요즘은 거의 모든 사이트가 HTTPS를 쓰고, 로그인·키를 다루는 페이지는 반드시 HTTPS여야 해요. GitHub Pages와 Supabase는 기본으로 HTTPS예요.",
+      analogy: "HTTP는 엽서, HTTPS는 잠긴 금고 상자예요. 엽서는 배달하는 사람 누구나 읽을 수 있지만, 금고 상자는 열쇠를 가진 받는 사람만 열 수 있어요.",
+      diagramLabel: "HTTP는 중간에서 내용이 그대로 보이고, HTTPS는 암호화되어 읽을 수 없는 비교 그림",
+      diagram: svg(360, 150,
+        box(10, 15, 80, 40, "브라우저", { fill: C.hi, size: 11 }) + box(270, 15, 80, 40, "서버", { fill: C.soft, size: 11 }) +
+        arrow(90, 35, 268, 35, { color: C.no, label: "HTTP: pw=1234" }) + txt(180, 60, "👀 중간에서 그대로 보여요", { size: 10, color: C.no }) +
+        box(10, 85, 80, 40, "브라우저", { fill: C.hi, size: 11 }) + box(270, 85, 80, 40, "서버", { fill: C.soft, size: 11 }) +
+        arrow(90, 105, 268, 105, { color: C.ok, label: "HTTPS: 🔒 x8#@k!…" }) + txt(180, 132, "암호화돼서 못 읽어요", { size: 10, color: C.ok })),
+      related: ["url", "client-server"],
+    },
+    {
+      id: "cookie-storage", part: "웹 기초", term: "쿠키와 localStorage", en: "Cookie / localStorage",
+      definition: "둘 다 브라우저에 작은 데이터를 저장하는 곳이에요.\n• 쿠키: 같은 사이트에 요청할 때마다 브라우저가 자동으로 서버에 같이 보내요. 만료 날짜를 정할 수 있고, 로그인 유지에 많이 써요.\n• localStorage: 브라우저 안에만 보관되고 서버로 자동으로 가지 않아요. JavaScript로 읽고 써요(약 5MB). 창을 닫아도 남아요.\n(sessionStorage는 탭을 닫으면 지워져요.)\nsupabase-js는 브라우저에서 로그인 세션을 기본으로 localStorage에 저장해요.",
+      analogy: "쿠키는 가게에 갈 때마다 자동으로 내미는 멤버십 카드예요. localStorage는 내 가방 속 메모장이라, 내가 꺼내 보기 전엔 아무에게도 안 보여요.",
+      diagramLabel: "쿠키는 요청마다 서버로 자동으로 같이 가고, localStorage는 브라우저에만 보관되는 그림",
+      diagram: svg(360, 160,
+        box(10, 12, 200, 135, "", { fill: C.box }) + txt(110, 30, "브라우저", { bold: true }) +
+        box(25, 45, 170, 42, "쿠키 🍪\n요청마다 자동으로 같이 감", { fill: C.hi, size: 10 }) +
+        box(25, 97, 170, 42, "localStorage\n브라우저에만 보관", { fill: C.soft, size: 10 }) +
+        box(260, 45, 90, 42, "서버", { bold: true }) + arrow(195, 66, 258, 66) +
+        txt(220, 118, "◀ supabase-js 세션\n   기본 저장소", { anchor: "start", size: 10, color: C.muted })),
+      related: ["auth", "jwt"],
+    },
+    {
+      id: "jwt", part: "웹 기초", term: "JWT", en: "JSON Web Token",
+      definition: "로그인한 사람이 누구인지 담은 출입증 문자열이에요. 점(.)으로 나뉜 세 부분으로 되어 있어요.\n• 헤더: 어떤 방식으로 서명했는지\n• 내용(payload): 사용자 id, 역할, 만료 시각(exp) 등\n• 서명: 서버만 아는 비밀로 만든 값. 내용을 한 글자라도 고치면 서명이 안 맞아서 가짜인 게 들통나요.\n주의: 내용은 암호화가 아니라 단순 인코딩이라 누구나 풀어 볼 수 있어요. 비밀번호 같은 비밀은 넣으면 안 돼요.\nSupabase의 access token과 anon 키가 모두 JWT예요.",
+      analogy: "도장이 찍힌 출입증이에요. 이름과 유효기간은 누구나 읽을 수 있지만, 위조 방지 도장(서명) 때문에 내용을 몰래 고치면 경비원이 바로 알아채요.",
+      diagramLabel: "JWT를 헤더, 내용, 서명 세 부분으로 나누고 내용은 누구나 읽을 수 있다는 그림",
+      diagram: svg(360, 150,
+        box(10, 30, 104, 30, "eyJhbGci…", { fill: C.noSoft, size: 11, rx: 0 }) + txt(120, 45, ".", { bold: true, size: 16 }) +
+        box(127, 30, 104, 30, "eyJzdWIi…", { fill: C.soft, size: 11, rx: 0 }) + txt(237, 45, ".", { bold: true, size: 16 }) +
+        box(244, 30, 104, 30, "SflKxwRJ…", { fill: C.okSoft, size: 11, rx: 0 }) +
+        txt(62, 82, "헤더\n서명 방식", { size: 10 }) + txt(179, 82, "내용\nid · 역할 · 만료", { size: 10 }) + txt(296, 82, "서명\n위조 방지", { size: 10 }) +
+        txt(180, 130, "내용은 누구나 읽을 수 있어요 (비밀은 넣지 않기)", { size: 11, color: C.no })),
+      related: ["auth-uid", "auth", "api-keys"],
+    },
+    {
+      id: "cache", part: "웹 기초", term: "캐시", en: "Cache",
+      definition: "한 번 받은 파일이나 결과를 가까운 곳에 저장해 두고, 다음에는 다시 받지 않고 바로 쓰는 것이에요. 사이트가 빨라지고 서버 부담이 줄어요.\n대신 서버의 파일이 바뀌어도 브라우저가 옛 파일을 계속 쓰는 일이 생겨요. 그럴 땐 Ctrl+F5(강력 새로고침)로 새로 받아요.\n사이트를 만드는 쪽에서는 파일 주소 뒤에 ?v=2처럼 꼬리표를 바꿔서 \"새 파일\"로 인식하게 해요. oddz.click도 이 방법을 써요.",
+      analogy: "자주 쓰는 양념을 찬장 대신 조리대 위에 꺼내 두는 거예요. 매번 찬장을 열 필요가 없어 빠르지만, 새 양념을 사 왔는데 조리대의 옛 양념을 계속 쓰는 실수가 생길 수 있어요.",
+      diagramLabel: "처음 한 번 서버에서 받은 파일을 브라우저 캐시에 저장하고 다음부터는 캐시에서 빠르게 쓰는 그림",
+      diagram: svg(360, 150,
+        box(10, 50, 85, 50, "서버", { fill: C.soft, bold: true }) + arrow(95, 75, 133, 75) +
+        box(135, 40, 90, 70, "브라우저 캐시\nstyle.css\nlogo.png", { fill: C.hi, size: 10 }) + arrow(225, 75, 263, 75, { color: C.ok }) +
+        box(265, 50, 85, 50, "화면\n(빠르게)", { fill: C.okSoft, size: 11 }) +
+        txt(114, 32, "처음 한 번", { size: 10, color: C.muted }) + txt(244, 32, "다음부터", { size: 10, color: C.ok }) +
+        txt(180, 136, "새 버전이 안 보이면 Ctrl+F5, 또는 주소에 ?v=2", { size: 11, color: C.muted })),
+      related: ["deploy", "url"],
+    },
+    {
+      id: "webhook", part: "웹 기초", term: "웹훅", en: "Webhook",
+      definition: "어떤 일이 생기면 상대 서비스가 내가 정해 둔 주소로 먼저 요청(보통 POST)을 보내 알려 주는 방식이에요.\n\"결제 끝났어?\"를 계속 묻는(폴링) 대신, 결제 서비스가 결제가 끝나는 순간 내 주소로 결과를 보내 줘요.\n받는 쪽은 항상 켜져 있는 서버 주소여야 해서, Supabase에서는 보통 Edge Function 주소를 웹훅으로 등록해요. 아무나 가짜 알림을 보낼 수 있으니 서명 확인이 필요해요.",
+      analogy: "택배 도착 문자예요. 내가 현관문을 몇 분마다 열어 볼 필요 없이, 택배가 도착하면 기사님이 먼저 문자를 보내 줘요.",
+      diagramLabel: "결제 서비스가 결제가 끝나면 내 주소로 먼저 알림을 보내는 웹훅 그림",
+      diagram: svg(360, 145,
+        txt(180, 22, "✖ \"끝났어?\" 하고 계속 묻지 않아도", { size: 10, color: C.muted }) +
+        box(10, 50, 100, 50, "결제 서비스", { fill: C.soft, size: 11, bold: true }) +
+        arrow(110, 75, 238, 75, { color: C.ok, label: "결제 완료! (POST)" }) +
+        box(240, 50, 110, 50, "내 주소\n(Edge Function)", { fill: C.hi, size: 10 }) +
+        txt(180, 128, "일이 생기면 상대가 먼저 알려 줘요", { size: 11, color: C.muted })),
+      related: ["edge-function", "http-methods"],
+    },
 
     // ───────── DB 기초 ─────────
     {
@@ -388,6 +465,55 @@
         txt(180, 162, "Supabase: .order(…).range(0, 2)", { size: 11, color: C.muted })),
       related: ["query", "index"],
     },
+    {
+      id: "group-by", part: "DB 기초", term: "집계 (GROUP BY)", en: "COUNT · SUM · AVG · GROUP BY",
+      definition: "여러 행을 묶어서 개수·합계·평균 같은 하나의 값으로 줄이는 것을 집계라고 해요.\n• COUNT(*): 몇 개인지 • SUM(price): 합계 • AVG(price): 평균 • MAX / MIN: 가장 큰·작은 값\nGROUP BY는 \"무엇별로\" 묶을지 정해요. 예) SELECT member, COUNT(*), SUM(price) FROM orders GROUP BY member; → 회원별 주문 수와 합계\n묶은 결과에 조건을 걸 때는 WHERE 대신 HAVING을 써요(예: HAVING COUNT(*) >= 2).",
+      analogy: "반별 성적표 정리예요. 학생 한 명 한 명의 점수를 반별로 모은 뒤(GROUP BY), 반마다 인원수(COUNT)와 평균(AVG)을 한 줄로 적어요.",
+      diagramLabel: "주문 테이블을 회원별로 묶어서 주문 수와 합계를 구한 그림",
+      diagram: svg(360, 150,
+        table(10, 40, ["member", "price"], [["민지", "3000"], ["준호", "1000"], ["민지", "2000"]], { w: [60, 60], title: "orders", cellFill: r => r === 1 ? C.soft : C.hi }) +
+        arrow(134, 84, 172, 84, { color: C.ok }) + txt(153, 106, "GROUP\nBY", { size: 10, bold: true, color: C.ok }) +
+        table(175, 51, ["member", "COUNT", "SUM"], [["민지", "2", "5000"], ["준호", "1", "1000"]], { w: [60, 50, 65], title: "회원별 결과", cellFill: r => r === 0 ? C.hi : C.soft }) +
+        txt(180, 138, "여러 행을 묶어서 한 줄로 줄여요", { size: 11, color: C.muted })),
+      related: ["query", "join"],
+    },
+    {
+      id: "view", part: "DB 기초", term: "뷰", en: "View",
+      definition: "자주 쓰는 SELECT 쿼리에 이름을 붙여 저장해 둔 가상 테이블이에요. 실제 데이터는 원래 테이블에 있고, 뷰는 \"어떻게 보여 줄지\"만 저장해요. 그래서 원래 테이블이 바뀌면 뷰 결과도 바로 바뀌어요.\n복잡한 JOIN을 매번 쓰지 않고 테이블처럼 select할 수 있어요.\nSupabase 주의: 뷰는 기본적으로 만든 사람 권한으로 실행돼서 RLS를 건너뛸 수 있어요. create view … with (security_invoker = true)로 만들면 요청한 사람 기준으로 RLS가 적용돼요.",
+      analogy: "쇼핑몰의 \"내 주문 내역\" 화면이에요. 주문 정보는 창고 장부에 있고, 이 화면은 그중 내게 필요한 칸만 골라 보기 좋게 보여 주는 창일 뿐이에요.",
+      diagramLabel: "JOIN 쿼리를 저장한 뷰가 원래 테이블에서 데이터를 가져와 가상 표처럼 보여 주는 그림",
+      diagram: svg(360, 150,
+        box(10, 25, 150, 76, "뷰 = 저장한 쿼리\nSELECT name, item\nFROM orders JOIN …", { fill: C.soft, size: 10 }) +
+        arrow(160, 63, 198, 63) +
+        table(200, 40, ["name", "item"], [["민지", "책"], ["준호", "펜"]], { w: [70, 80], title: "order_view (가상 표)", cellFill: () => C.okSoft }) +
+        txt(180, 130, "실제 데이터는 원래 테이블에, 뷰는 보는 방법만", { size: 11, color: C.muted })),
+      related: ["join", "rls"],
+    },
+    {
+      id: "uuid", part: "DB 기초", term: "UUID", en: "Universally Unique Identifier",
+      definition: "3f2a9c1e-7b4d-4c2a-9e1f-…처럼 생긴, 사실상 겹칠 일이 없는 아주 긴 무작위 id예요(32자리 16진수).\n1, 2, 3 같은 번호 id는 다음 번호를 짐작할 수 있고, 여러 곳에서 따로 만들면 겹칠 수 있어요. UUID는 어디서 만들어도 겹치지 않아서 안심하고 써요.\nSupabase의 auth.users의 id가 UUID라서, 사용자와 이어지는 user_id 열도 uuid 타입으로 만들어요. 기본값은 gen_random_uuid()로 자동 생성해요.",
+      analogy: "번호표 대신 주는 복권 번호 같은 거예요. 대기 번호 15번 다음은 16번인 걸 누구나 알지만, 복권 번호는 다음 번호를 짐작할 수 없고 겹치지도 않아요.",
+      diagramLabel: "1, 2, 3 같은 숫자 id와 짐작할 수 없는 긴 UUID를 비교한 그림",
+      diagram: svg(360, 145,
+        box(10, 15, 130, 92, "숫자 id\n1\n2\n3", { fill: C.gray, size: 11 }) +
+        box(160, 15, 190, 92, "UUID\n3f2a9c1e-…\n9b07d4aa-…\nc81e5f02-…", { fill: C.soft, size: 11 }) +
+        txt(75, 126, "다음 번호 짐작 가능", { size: 10, color: C.no }) +
+        txt(255, 126, "겹치지 않고 짐작도 못 해요", { size: 10, color: C.ok })),
+      related: ["primary-key", "auth"],
+    },
+    {
+      id: "timestamptz", part: "DB 기초", term: "시간과 시간대", en: "timestamptz / UTC",
+      definition: "같은 순간이라도 나라마다 시계가 달라요. 그래서 DB에는 기준 시각(UTC)으로 저장하고, 보여 줄 때 사용자의 시간대로 바꾸는 게 원칙이에요.\nPostgreSQL의 timestamptz(시간대 포함 시각) 타입이 이걸 해 줘요. timestamp(시간대 없음)는 어느 나라 시각인지 몰라서 헷갈리기 쉬워요.\n한국 시간(KST)은 UTC+9예요. 생성 시각 열은 보통 created_at timestamptz default now()로 만들어요.",
+      analogy: "세계 시계예요. 서울이 오전 10시일 때 런던은 새벽 1시지만 같은 순간이잖아요. 기록은 \"런던 기준\" 하나로 해 두고, 보는 사람이 자기 시계로 바꿔 읽는 거예요.",
+      diagramLabel: "UTC로 저장한 한 순간을 한국과 런던에서 각자 시각으로 바꿔 보는 그림",
+      diagram: svg(360, 160,
+        box(110, 12, 140, 44, "저장: UTC\n12-31 01:00", { fill: C.soft, size: 11, bold: true }) +
+        arrow(150, 56, 95, 92) + arrow(210, 56, 265, 92) +
+        box(10, 94, 165, 44, "한국에서 보면 (+9)\n12-31 오전 10:00", { fill: C.hi, size: 10 }) +
+        box(185, 94, 165, 44, "런던에서 보면 (+0)\n12-31 새벽 1:00", { fill: C.okSoft, size: 10 }) +
+        txt(180, 152, "같은 순간, 보는 곳에 따라 시계만 달라요", { size: 10, color: C.muted })),
+      related: ["schema", "constraints"],
+    },
 
     // ───────── Supabase ─────────
     {
@@ -577,6 +703,45 @@
         box(40, 100, 130, 44, "profiles\n새 행 자동 생성", { fill: C.okSoft, size: 11 }) +
         txt(180, 166, "직접 부를 때: supabase.rpc('함수이름')", { size: 11, color: C.muted })),
       related: ["auth", "transaction"],
+    },
+    {
+      id: "editors", part: "Supabase", term: "Table Editor와 SQL Editor", en: "Supabase 대시보드",
+      definition: "Supabase 대시보드에서 DB를 다루는 두 화면이에요.\n• Table Editor: 엑셀처럼 표를 보면서 행을 추가·수정하고, 열을 만들 수 있어요. 처음 배울 때 편해요.\n• SQL Editor: SQL을 직접 써서 실행해요. 테이블 만들기, RLS 정책, 함수·트리거처럼 Table Editor로 하기 어려운 일을 해요. 자주 쓰는 쿼리는 저장해 둘 수 있어요.\n주의: 대시보드에서 바꾼 구조는 기록이 안 남으니, 오래 갈 프로젝트라면 마이그레이션 파일로도 남겨 두세요.",
+      analogy: "자동차의 자동 변속기와 수동 변속기예요. Table Editor는 버튼만 누르면 되는 자동, SQL Editor는 직접 조작해서 무엇이든 할 수 있는 수동이에요.",
+      diagramLabel: "표로 보고 고치는 Table Editor와 SQL을 직접 실행하는 SQL Editor 비교 그림",
+      diagram: svg(360, 150,
+        box(10, 12, 165, 115, "", { fill: C.box }) + txt(92, 30, "Table Editor", { bold: true }) +
+        table(25, 48, ["id", "title"], [["1", "장보기"], ["2", "운동"]], { w: [30, 105] }) +
+        box(185, 12, 165, 115, "", { fill: C.box }) + txt(267, 30, "SQL Editor", { bold: true }) +
+        box(198, 46, 140, 70, "select *\nfrom todos\nwhere done = false;", { fill: "#1d1d1f", color: "#e8e8e8", size: 10 }) +
+        txt(180, 142, "쉬운 표 화면 ↔ 무엇이든 되는 SQL 화면", { size: 10, color: C.muted })),
+      related: ["sql", "migration"],
+    },
+    {
+      id: "gen-types", part: "Supabase", term: "타입 생성", en: "supabase gen types",
+      definition: "DB의 테이블·열 구조를 읽어서 TypeScript 타입 파일을 자동으로 만들어 주는 명령이에요.\nsupabase gen types typescript --project-id 프로젝트ID > database.types.ts\n이 파일을 createClient에 알려 주면, 편집기가 테이블 이름과 열 이름을 자동완성해 주고 오타(예: tilte)를 미리 빨간 줄로 잡아 줘요.\nDB 구조를 바꾸면 다시 실행해서 파일을 새로 만들어요.",
+      analogy: "새 가구를 들일 때 집 도면을 복사해 주는 거예요. 도면이 있으면 \"이 방에 이 소파가 들어가나?\"를 미리 확인할 수 있어서, 들고 갔다가 안 맞는 일이 없어요.",
+      diagramLabel: "DB 스키마를 읽어 타입 파일을 만들고 편집기가 자동완성하는 흐름 그림",
+      diagram: svg(360, 145,
+        box(10, 40, 95, 54, "DB 구조\n(todos 등)", { fill: C.soft, size: 11 }) + arrow(105, 67, 133, 67) +
+        box(135, 40, 95, 54, "supabase\ngen types", { fill: C.hi, size: 11, bold: true }) + arrow(230, 67, 258, 67, { color: C.ok }) +
+        box(260, 40, 90, 54, "database\n.types.ts", { fill: C.okSoft, size: 11 }) +
+        txt(180, 126, "편집기가 열 이름을 자동완성하고 오타를 잡아 줘요", { size: 10, color: C.muted })),
+      related: ["schema", "supabase-js"],
+    },
+    {
+      id: "local-dev", part: "Supabase", term: "로컬 개발", en: "supabase start",
+      definition: "Supabase 전체(DB, Auth, Storage, 대시보드)를 내 컴퓨터에 띄워 놓고 연습하는 방식이에요. Docker가 필요하고, supabase start로 켜고 supabase stop으로 꺼요.\n실제 서비스 DB를 건드리지 않으니 마음껏 실험하고 망가뜨려도 돼요. 테이블 구조를 바꿨으면 마이그레이션 파일로 남긴 뒤 supabase db push로 실제 프로젝트에 반영해요.",
+      analogy: "실제 무대에 오르기 전 연습실이에요. 연습실에서 아무리 넘어져도 관객은 모르고, 완성된 동작만 무대(실제 서비스)에서 보여 줘요.",
+      diagramLabel: "내 컴퓨터에 Supabase를 띄워 연습하고, 완성된 변경만 클라우드로 올리는 그림",
+      diagram: svg(360, 150,
+        box(10, 15, 165, 115, "", { fill: C.hi }) + txt(92, 33, "내 컴퓨터 (Docker)", { bold: true, size: 11 }) +
+        box(25, 48, 135, 24, "DB · Auth · Storage", { size: 10 }) + box(25, 78, 135, 24, "대시보드", { size: 10 }) +
+        txt(92, 118, "supabase start", { size: 10, bold: true, color: C.accent }) +
+        arrow(175, 72, 233, 72, { color: C.ok, label: "db push" }) +
+        box(235, 37, 115, 70, "Supabase 클라우드\n(실제 서비스)", { fill: C.soft, size: 10 }) +
+        txt(180, 144, "마음껏 망가뜨려도 되는 연습장", { size: 10, color: C.muted })),
+      related: ["migration", "editors"],
     },
 
     // ───────── Git ─────────
@@ -842,6 +1007,295 @@
         box(295, 40, 50, 22, "main", { fill: C.okSoft, size: 10, bold: true }) + arrow(320, 62, 320, 81, { color: C.ok }) +
         txt(180, 132, "main은 따라 움직이고, 태그는 그 자리에 고정", { size: 10, color: C.muted })),
       related: ["commit", "branch", "deploy"],
+    },
+    {
+      id: "commit-message", part: "Git", term: "커밋 메시지", en: "Commit Message",
+      definition: "커밋에 붙이는 설명이에요. 나중에 log를 볼 때 이 한 줄만 보고 무엇을 바꿨는지 알 수 있어야 해요.\n• 첫 줄: 무엇을 했는지 짧게(50자 안팎)\n• 한 줄 비우고 본문: 왜 바꿨는지, 주의할 점\n• 한 커밋에는 한 가지 일만 담기\n\"수정\", \"asdf\", \"최종\" 같은 메시지는 일주일 뒤의 나도 못 알아봐요. feat:(기능), fix:(버그) 같은 머리말을 붙이는 규칙도 많이 써요.",
+      analogy: "냉동실 반찬통에 붙이는 라벨이에요. \"12/31 김치찌개\"라고 적어 두면 한눈에 알지만, 라벨 없이 넣으면 나중에 하나하나 열어 봐야 해요.",
+      diagramLabel: "알아볼 수 없는 나쁜 커밋 메시지와 무엇을 했는지 보이는 좋은 커밋 메시지 비교",
+      diagram: svg(360, 145,
+        box(10, 15, 165, 95, "✖ 나쁜 예\n수정\nasdf\n최종_진짜최종", { fill: C.noSoft, size: 11 }) +
+        box(185, 15, 165, 95, "✔ 좋은 예\n로그인 버튼 색 수정\nRLS에 삭제 정책 추가\n용어 12개 추가", { fill: C.okSoft, size: 10 }) +
+        txt(180, 130, "무엇을 했는지 한 줄로, 왜는 본문에", { size: 11, color: C.muted })),
+      related: ["commit", "log"],
+    },
+    {
+      id: "rebase", part: "Git", term: "rebase", en: "git rebase",
+      definition: "내 갈래의 커밋들을 떼어서 최신 main 끝에 다시 붙이는 거예요. 머지 커밋 없이 기록이 한 줄로 깔끔해져요.\n• git switch feature → git rebase main\n다시 붙인 커밋은 내용은 같아도 새 커밋(새 해시)이 돼요. 그래서 이미 푸시해서 남과 같이 쓰는 커밋은 rebase하면 안 돼요. 혼자 쓰는 갈래를 정리할 때만 쓰세요.\ngit pull --rebase는 풀할 때 머지 대신 rebase를 해요.",
+      analogy: "줄을 서 있다가, 앞사람들이 새로 끼어든 걸 보고 내 일행을 데리고 줄 맨 뒤로 다시 서는 거예요. 줄은 한 줄로 반듯해지지만, 내 순서표는 새로 받아요.",
+      diagramLabel: "rebase 전에는 feature 갈래가 B에서 갈라져 있고, rebase 후에는 C와 D가 main의 E 뒤에 한 줄로 붙은 그림",
+      diagram: svg(360, 165,
+        txt(10, 16, "rebase 전", { anchor: "start", bold: true, size: 11 }) +
+        ln(40, 40, 180, 40) + ln(110, 40, 160, 74, C.accent) + ln(160, 74, 230, 74, C.accent) +
+        dot(40, 40, "A", { fill: C.muted }) + dot(110, 40, "B", { fill: C.muted }) + dot(180, 40, "E", { fill: C.muted }) +
+        dot(160, 74, "C") + dot(230, 74, "D") + txt(250, 74, "feature", { anchor: "start", size: 10, bold: true, color: C.accent }) +
+        txt(10, 108, "rebase 후", { anchor: "start", bold: true, size: 11 }) +
+        ln(40, 135, 320, 135) + dot(40, 135, "A", { fill: C.muted }) + dot(110, 135, "B", { fill: C.muted }) + dot(180, 135, "E", { fill: C.muted }) +
+        dot(250, 135, "C'", { fill: C.ok }) + dot(320, 135, "D'", { fill: C.ok }) +
+        txt(285, 112, "새 커밋으로 다시 붙음", { size: 10, color: C.ok })),
+      related: ["merge", "branch", "pull"],
+    },
+    {
+      id: "fork", part: "Git", term: "fork", en: "Fork",
+      definition: "남의 GitHub 저장소를 내 GitHub 계정으로 통째로 복사하는 GitHub 기능이에요. 원본에 쓰기 권한이 없어도 내 복사본에서는 마음대로 고칠 수 있어요.\n흐름: fork → 내 복사본을 clone → 고치고 push → 원본 저장소에 PR을 보내 \"이 변경 받아 주세요\" 제안\n오픈소스에 기여할 때 이렇게 해요. 원본의 새 변경을 받아 오려면 원본을 upstream이라는 이름의 원격 저장소로 추가해요.",
+      analogy: "도서관 책을 복사해서 내 공책에 붙여 두는 거예요. 내 복사본엔 마음껏 메모하고, 좋은 수정이 있으면 도서관에 \"이렇게 고치면 좋겠어요\" 하고 제안서(PR)를 내요.",
+      diagramLabel: "원본 저장소를 내 계정으로 fork하고 clone해서 고친 뒤 원본에 PR로 제안하는 그림",
+      diagram: svg(360, 150,
+        box(10, 15, 130, 50, "원본 저장소\n(남의 계정)", { fill: C.soft, size: 11 }) +
+        box(220, 15, 130, 50, "내 계정의 복사본", { fill: C.hi, size: 11 }) +
+        arrow(140, 32, 218, 32, { label: "fork" }) + arrow(218, 50, 140, 50, { color: C.ok, label: "PR로 제안", dy: 14 }) +
+        arrow(285, 65, 285, 98, { label: "clone", dx: 26, dy: 0 }) +
+        box(220, 100, 130, 40, "내 컴퓨터", { size: 11 })),
+      related: ["pull-request", "clone", "remote"],
+    },
+    {
+      id: "actions", part: "Git", term: "GitHub Actions", en: "CI/CD 자동화",
+      definition: "푸시나 PR 같은 일이 생기면 GitHub 서버가 내가 정해 둔 작업을 자동으로 실행해 주는 기능이에요.\n작업 순서는 저장소의 .github/workflows/ 폴더에 YAML 파일로 적어요(예: 테스트 실행 → 빌드 → 배포).\n자동으로 검사하는 걸 CI, 자동으로 배포하는 걸 CD라고 불러요. 결과는 GitHub의 Actions 탭과 커밋 옆 ✔/✖ 표시로 볼 수 있어요.",
+      analogy: "공장 컨베이어 벨트예요. 재료(코드)를 벨트에 올리기만(push) 하면, 검사 → 포장 → 출고가 정해진 순서대로 알아서 진행돼요.",
+      diagramLabel: "푸시하면 GitHub Actions가 테스트, 빌드, 배포를 순서대로 자동 실행하는 그림",
+      diagram: svg(360, 160,
+        box(10, 55, 70, 44, "push", { fill: C.hi, bold: true }) + arrow(80, 77, 103, 77) +
+        box(105, 20, 245, 110, "", { fill: C.soft }) + txt(227, 38, "GitHub Actions (.github/workflows)", { size: 10, bold: true }) +
+        box(117, 58, 66, 40, "테스트", { size: 10 }) + arrow(183, 78, 194, 78) +
+        box(195, 58, 66, 40, "빌드", { size: 10 }) + arrow(261, 78, 272, 78) +
+        box(273, 58, 66, 40, "배포", { size: 10, fill: C.okSoft }) +
+        txt(227, 116, "커밋 옆에 ✔ / ✖ 로 결과 표시", { size: 10, color: C.muted }) +
+        txt(180, 150, "푸시하면 정해 둔 일을 GitHub가 자동으로 해요", { size: 11, color: C.muted })),
+      related: ["deploy", "push", "build"],
+    },
+
+    // ───────── JavaScript 기초 ─────────
+    {
+      id: "variable", part: "JavaScript 기초", term: "변수", en: "Variable (let · const)",
+      definition: "값에 이름을 붙여 담아 두는 상자예요. 이름으로 값을 꺼내 쓰고 바꿀 수 있어요.\n• let: 나중에 다른 값을 다시 넣을 수 있어요. let count = 3; count = 4; ✔\n• const: 한 번 넣으면 다른 값으로 바꿀 수 없어요. const name = \"민지\"; name = \"준호\"; ✖\n기본은 const로 쓰고, 바뀌어야 하는 값만 let으로 써요. 옛날 방식인 var는 헷갈리는 동작이 있어서 요즘은 잘 안 써요.\n(const에 담은 객체·배열은 안의 내용은 바꿀 수 있어요. 상자 자체를 바꿀 수 없는 거예요.)",
+      analogy: "이름표 붙인 상자예요. let 상자는 내용물을 꺼내고 다른 걸 넣을 수 있고, const 상자는 테이프로 봉해 둬서 다른 걸로 바꿔 넣을 수 없어요.",
+      diagramLabel: "let 상자는 값을 바꿀 수 있고 const 상자는 다시 넣을 수 없는 비교 그림",
+      diagram: svg(360, 145,
+        txt(90, 25, "let count", { bold: true, color: C.accent }) + box(20, 38, 140, 60, "3 → 4 ✔", { fill: C.hi, size: 15, bold: true }) +
+        txt(270, 25, "const name 🔒", { bold: true, color: C.accent }) + box(200, 38, 140, 60, "\"민지\" → ✖", { fill: C.soft, size: 15, bold: true }) +
+        txt(180, 125, "let은 바꿀 수 있고, const는 다시 넣을 수 없어요", { size: 11, color: C.muted })),
+      related: ["datatype", "object"],
+    },
+    {
+      id: "datatype", part: "JavaScript 기초", term: "자료형", en: "Data Types",
+      definition: "값의 종류예요. 종류에 따라 할 수 있는 일이 달라요.\n• 문자열(string): \"민지\", '안녕' — 글자. 따옴표로 감싸요.\n• 숫자(number): 20, 3.14\n• 불리언(boolean): true / false — 참·거짓\n• null: 일부러 \"없음\"이라고 넣은 값\n• undefined: 아직 아무 값도 안 넣은 상태\n• 객체·배열: 여러 값을 묶은 것\n\"2\" + 3은 \"23\"(글자 이어 붙이기)이 되니, 숫자와 글자가 섞이지 않게 조심해요. typeof 값으로 종류를 확인할 수 있어요.",
+      analogy: "재료의 종류예요. 밀가루(문자열)와 달걀(숫자)은 다루는 방법이 달라요. 밀가루 2컵 + 달걀 3개를 \"2컵3개\"라고 붙여 버리면 엉뚱한 요리가 되죠.",
+      diagramLabel: "문자열, 숫자, 불리언, null, undefined, 객체와 배열 여섯 가지 자료형",
+      diagram: svg(360, 145,
+        [["문자열\n\"민지\"", C.hi], ["숫자\n20, 3.14", C.soft], ["불리언\ntrue / false", C.okSoft], ["null\n일부러 비움", C.gray], ["undefined\n아직 안 정함", C.gray], ["객체 · 배열\n{ }  [ ]", C.noSoft]].map(([s, f], i) =>
+          box(10 + (i % 3) * 115, 12 + Math.floor(i / 3) * 66, 110, 58, s, { fill: f, size: 11 })).join("")),
+      related: ["variable", "null", "json"],
+    },
+    {
+      id: "array", part: "JavaScript 기초", term: "배열", en: "Array",
+      definition: "여러 값을 순서대로 담은 목록이에요. 대괄호 [ ]로 만들고, 번호(인덱스)로 꺼내요. 번호는 0부터 시작해요.\nconst fruits = [\"사과\", \"배\", \"귤\"]; fruits[1] → \"배\", fruits.length → 3\n자주 쓰는 것: push(끝에 추가), map(하나씩 바꿔 새 배열), filter(조건에 맞는 것만), find(처음 맞는 하나).\nSupabase에서 select()로 받은 data도 배열이에요.",
+      analogy: "번호가 매겨진 사물함 줄이에요. 첫 칸이 1번이 아니라 0번이라는 것만 기억하면, 번호로 원하는 칸을 바로 열 수 있어요.",
+      diagramLabel: "사과, 배, 귤, 감이 0번부터 번호가 붙은 칸에 들어 있고 1번 칸이 배인 그림",
+      diagram: svg(360, 140,
+        txt(180, 20, "const fruits = [\"사과\", \"배\", \"귤\", \"감\"]", { size: 11 }) +
+        ["사과", "배", "귤", "감"].map((s, i) => box(40 + i * 75, 38, 65, 40, s, { fill: i === 1 ? C.hi : C.box, size: 12 }) +
+          txt(72 + i * 75, 92, `[${i}]`, { size: 11, bold: true, color: C.accent })).join("") +
+        txt(180, 125, "fruits[1] → \"배\"  (번호는 0부터)", { size: 11, color: C.muted })),
+      related: ["object", "datatype"],
+    },
+    {
+      id: "object", part: "JavaScript 기초", term: "객체", en: "Object",
+      definition: "이름(키)과 값을 짝지어 묶은 것이에요. 중괄호 { }로 만들어요.\nconst user = { name: \"민지\", age: 20 };\n점(.)으로 꺼내고 바꿔요. user.name → \"민지\", user.age = 21\n관련된 정보를 하나로 묶을 때 써요. DB의 행 하나가 JavaScript에서는 객체 하나로 오고, 여러 행은 객체들의 배열로 와요. JSON도 이 모양을 글자로 쓴 거예요.",
+      analogy: "신상 카드예요. \"이름: 민지\", \"나이: 20\"처럼 항목 이름과 내용이 짝지어 적혀 있어서, 항목 이름만 대면 내용을 바로 찾을 수 있어요.",
+      diagramLabel: "name, age, done 키와 값이 묶인 user 객체와 점으로 꺼내는 방법",
+      diagram: svg(360, 140,
+        txt(20, 14, "const user = {", { anchor: "start", bold: true, size: 11 }) +
+        box(20, 24, 170, 88, "", { fill: C.box }) +
+        [["name", "\"민지\""], ["age", "20"], ["done", "false"]].map(([k, v], i) =>
+          txt(35, 46 + i * 26, k + ":", { anchor: "start", size: 12, bold: true, color: C.accent }) + txt(95, 46 + i * 26, v, { anchor: "start", size: 12 })).join("") +
+        txt(20, 128, "}", { anchor: "start", bold: true, size: 11 }) +
+        txt(210, 50, "user.name\n→ \"민지\"", { anchor: "start", size: 11, bold: true, color: C.ok }) +
+        txt(210, 96, "user.age = 21\n→ 값 바꾸기", { anchor: "start", size: 11, color: C.muted })),
+      related: ["array", "json", "row-column"],
+    },
+    {
+      id: "function", part: "JavaScript 기초", term: "함수", en: "Function",
+      definition: "여러 줄의 코드를 하나로 묶어 이름을 붙인 것이에요. 한 번 만들어 두면 이름만 불러서 몇 번이든 다시 쓸 수 있어요.\nfunction add(a, b) { return a + b; } → add(2, 3)은 5\n• 매개변수(a, b): 함수가 받는 재료 자리\n• 인자(2, 3): 부를 때 실제로 넣는 재료\n• return: 결과를 돌려줘요\n화살표 함수로 짧게 쓸 수도 있어요: const add = (a, b) => a + b;",
+      analogy: "믹서기예요. 재료(인자)를 넣고 버튼을 누르면(호출) 주스(결과)가 나와요. 믹서기 안이 어떻게 생겼는지 몰라도, 넣고 누르는 방법만 알면 돼요.",
+      diagramLabel: "인자 2와 3을 add 함수에 넣으면 결과 5가 나오는 그림",
+      diagram: svg(360, 140,
+        box(10, 45, 85, 50, "재료 (인자)\n2, 3", { fill: C.hi, size: 11 }) + arrow(95, 70, 128, 70) +
+        box(130, 30, 100, 80, "function add\n(a, b)\nreturn a + b", { fill: C.soft, size: 11 }) + arrow(230, 70, 263, 70, { color: C.ok }) +
+        box(265, 45, 85, 50, "결과\n5", { fill: C.okSoft, size: 12, bold: true }) +
+        txt(180, 128, "한 번 만들어 두고 여러 번 불러 쓰기", { size: 11, color: C.muted })),
+      related: ["variable", "event", "function-trigger"],
+    },
+    {
+      id: "if-loop", part: "JavaScript 기초", term: "조건문과 반복문", en: "if · for",
+      definition: "코드의 흐름을 정하는 두 가지 도구예요.\n• 조건문(if / else): 조건이 참이면 이 코드, 거짓이면 저 코드를 실행해요.\n  if (score >= 60) { 합격 } else { 재시험 }\n• 반복문(for, while): 같은 일을 여러 번 해요.\n  for (let i = 0; i < 3; i++) { … } → 3번\n  for (const item of list) { … } → 목록의 항목마다 한 번씩\n비교할 때는 ===(같다), !==(다르다)를 써요. ==는 종류를 마음대로 바꿔 비교해서 헷갈려요.",
+      analogy: "조건문은 갈림길 표지판(\"비 오면 우산 챙기기\"), 반복문은 운동 루틴(\"스쿼트 10번\")이에요.",
+      diagramLabel: "점수가 60 이상이면 합격, 아니면 재시험으로 갈리는 조건문과, 같은 일을 세 번 하는 반복문 그림",
+      diagram: svg(360, 160,
+        box(10, 12, 150, 36, "if (점수 >= 60)", { fill: C.soft, size: 11 }) +
+        arrow(55, 48, 45, 84, { color: C.ok }) + arrow(115, 48, 125, 84, { color: C.no }) +
+        txt(32, 66, "참", { size: 10, bold: true, color: C.ok }) + txt(140, 66, "거짓", { size: 10, bold: true, color: C.no }) +
+        box(10, 86, 70, 34, "합격", { fill: C.okSoft, size: 11 }) + box(90, 86, 70, 34, "재시험", { fill: C.noSoft, size: 11 }) +
+        box(195, 12, 155, 36, "for (i = 0; i < 3; i++)", { fill: C.hi, size: 10 }) + arrow(272, 48, 272, 84) +
+        ln(225, 104, 320, 104) + dot(225, 104, "0") + dot(272, 104, "1") + dot(320, 104, "2") +
+        txt(272, 138, "같은 일을 3번 반복", { size: 10, color: C.muted }) + txt(85, 138, "조건에 따라 갈림", { size: 10, color: C.muted })),
+      related: ["function", "array"],
+    },
+    {
+      id: "dom", part: "JavaScript 기초", term: "DOM", en: "Document Object Model",
+      definition: "브라우저가 HTML을 읽어서 만든, JavaScript로 다룰 수 있는 페이지 구조(나무 모양)예요. JavaScript는 DOM을 통해 화면을 바꿔요.\n• 찾기: document.querySelector('button'), document.getElementById('list')\n• 바꾸기: el.textContent = '저장됨', el.classList.add('done')\n• 만들기·붙이기: document.createElement('li'), list.append(li)\n이 공부집의 카드도 app.js가 DOM에 하나씩 만들어 붙인 거예요.",
+      analogy: "가계도예요. html 아래에 body, body 아래에 제목과 버튼… 이렇게 위아래로 이어져 있어서, \"body의 자식 중 버튼\"처럼 찾아가서 바꿀 수 있어요.",
+      diagramLabel: "document 아래 body, 그 아래 h1과 button이 나무 모양으로 이어진 DOM 구조 그림",
+      diagram: svg(360, 160,
+        box(140, 8, 80, 26, "document", { fill: C.soft, size: 10, bold: true }) + ln(180, 34, 180, 50) +
+        box(140, 50, 80, 26, "body", { size: 10 }) + ln(180, 76, 90, 100) + ln(180, 76, 270, 100) +
+        box(40, 100, 100, 26, "<h1> 할 일", { size: 10 }) + box(220, 100, 100, 26, "<button>", { fill: C.hi, size: 10 }) +
+        txt(180, 148, "document.querySelector('button')로 찾아서 바꾸기", { size: 10, color: C.muted })),
+      related: ["event", "frontend-backend"],
+    },
+    {
+      id: "event", part: "JavaScript 기초", term: "이벤트", en: "Event (addEventListener)",
+      definition: "클릭, 입력, 스크롤, 키보드 누름처럼 페이지에서 일어나는 일이에요. \"이 일이 생기면 이 함수를 실행해\"라고 미리 등록해 두는 걸 이벤트 리스너라고 해요.\nbutton.addEventListener('click', () => { … });\n자주 쓰는 이벤트: click, input(글자 입력), submit(폼 제출), keydown, load\nHTML에 onclick=\"…\"을 직접 쓰는 방식도 있지만, oddz.click처럼 보안 규칙(CSP)이 있는 사이트에서는 막혀서 addEventListener를 써요.",
+      analogy: "초인종이에요. \"초인종이 울리면 문 열어 주기\"를 정해 두면, 언제 손님이 올지 몰라도 울리는 순간 그 일을 해요.",
+      diagramLabel: "버튼을 클릭하면 등록해 둔 함수가 실행되어 화면이 바뀌는 그림",
+      diagram: svg(360, 140,
+        box(10, 45, 80, 50, "버튼\n클릭!", { fill: C.hi, size: 11, bold: true }) + arrow(90, 70, 118, 70) +
+        box(120, 35, 120, 70, "addEventListener\n('click', 함수)", { fill: C.soft, size: 10 }) + arrow(240, 70, 268, 70, { color: C.ok }) +
+        box(270, 45, 80, 50, "화면\n바뀜", { fill: C.okSoft, size: 11 }) +
+        txt(180, 128, "일이 생기면(이벤트) → 정해 둔 함수 실행", { size: 11, color: C.muted })),
+      related: ["dom", "function"],
+    },
+    {
+      id: "async", part: "JavaScript 기초", term: "Promise와 async/await", en: "비동기 처리",
+      definition: "서버 요청처럼 시간이 걸리는 일을 기다리는 방법이에요(비동기).\n• Promise: \"나중에 결과를 줄게\"라는 약속 상자. 기다리는 중 → 성공(resolve) 또는 실패(reject)\n• await: Promise의 결과가 올 때까지 그 함수 안에서만 기다려요. 그동안 화면은 멈추지 않아요.\n• await는 async가 붙은 함수 안에서 써요.\nconst { data, error } = await supabase.from('todos').select();\nawait를 빼먹으면 결과 대신 아직 비어 있는 Promise를 받아서 \"왜 데이터가 없지?\"가 돼요. 실패는 try/catch나 error 확인으로 처리해요.",
+      analogy: "카페 진동벨이에요. 주문하면 진동벨(Promise)을 받고 자리에 가서 다른 일을 해요. 벨이 울리면(결과 도착) 그때 음료를 받으러 가요(await 다음 줄 실행).",
+      diagramLabel: "await로 요청 결과를 기다린 뒤 다음 줄을 실행하고, Promise는 대기 중에서 성공 또는 실패로 바뀌는 그림",
+      diagram: svg(360, 160,
+        box(10, 15, 160, 36, "await supabase…select()", { fill: C.soft, size: 10 }) +
+        arrow(90, 51, 90, 103, { color: C.muted }) + txt(100, 77, "기다리는 중…\n(화면은 안 멈춤)", { anchor: "start", size: 10, color: C.muted }) +
+        box(10, 105, 160, 36, "data 도착 → 다음 줄", { fill: C.okSoft, size: 10 }) +
+        box(200, 15, 150, 36, "Promise: 대기 중", { fill: C.gray, size: 11 }) +
+        arrow(245, 51, 237, 83, { color: C.ok }) + arrow(305, 51, 313, 83, { color: C.no }) +
+        box(200, 85, 72, 40, "성공\nresolve", { fill: C.okSoft, size: 10 }) + box(278, 85, 72, 40, "실패\nreject", { fill: C.noSoft, size: 10 })),
+      related: ["function", "supabase-js", "client-server"],
+    },
+    {
+      id: "module", part: "JavaScript 기초", term: "모듈 (import / export)", en: "ES Modules",
+      definition: "코드를 여러 파일로 나누고, 필요한 것만 주고받는 방식이에요.\n• export: 이 파일의 것을 밖에서 쓸 수 있게 내놓기. export function add() {…}\n• import: 다른 파일이 내놓은 것을 가져오기. import { add } from './math.js';\n• npm 패키지도 같은 방식: import { createClient } from '@supabase/supabase-js';\n브라우저에서 바로 쓰려면 <script type=\"module\">이 필요하고, Vite 같은 도구를 쓰면 알아서 처리해 줘요.",
+      analogy: "레고 세트를 상자별로 나눠 두는 거예요. 바퀴 상자에서 바퀴만 꺼내(import) 자동차를 조립하고, 각 상자는 자기 부품을 \"꺼내 써도 됨\"(export)이라고 표시해 둬요.",
+      diagramLabel: "math.js가 add 함수를 export하고 app.js가 import해서 쓰는 그림",
+      diagram: svg(360, 140,
+        box(10, 30, 150, 70, "math.js\nexport function add()", { fill: C.soft, size: 10 }) +
+        arrow(160, 65, 198, 65, { color: C.ok }) +
+        box(200, 30, 150, 70, "app.js\nimport { add }\nfrom './math.js'", { fill: C.hi, size: 10 }) +
+        txt(180, 125, "파일을 나눠 만들고 필요한 것만 가져다 쓰기", { size: 11, color: C.muted })),
+      related: ["npm", "function"],
+    },
+
+    // ───────── 개발 도구 ─────────
+    {
+      id: "terminal", part: "개발 도구", term: "터미널", en: "Terminal / CLI",
+      definition: "마우스 대신 글자로 컴퓨터에 명령을 내리는 창이에요. 명령줄(CLI)이라고도 해요. Windows에서는 PowerShell, Git Bash 등을 쓰고, VS Code 안에도 터미널이 있어요.\n자주 쓰는 명령: cd 폴더(이동), ls(목록), git status, npm install, npm run dev\n명령을 실행하는 '현재 폴더'가 중요해요. 엉뚱한 폴더에서 명령하면 \"파일이 없다\"는 오류가 나요.",
+      analogy: "식당에서 메뉴판을 손가락으로 가리키는 대신(마우스) 직원에게 정확한 주문을 말로 하는(글자 명령) 거예요. 익숙해지면 훨씬 빠르고 정확해요.",
+      diagramLabel: "검은 터미널 창에 git status, npm run dev 같은 명령을 입력하는 그림",
+      diagram: svg(360, 150,
+        box(10, 10, 340, 120, "", { fill: "#1d1d1f", stroke: "#1d1d1f" }) +
+        `<circle cx="26" cy="24" r="5" fill="#ff5f57"/><circle cx="42" cy="24" r="5" fill="#febc2e"/><circle cx="58" cy="24" r="5" fill="#28c840"/>` +
+        txt(24, 52, "$ git status", { anchor: "start", size: 12, color: "#e8e8e8" }) +
+        txt(24, 74, "$ npm run dev", { anchor: "start", size: 12, color: "#e8e8e8" }) +
+        txt(24, 96, "  ➜ Local: http://localhost:5173/", { anchor: "start", size: 11, color: "#7ee2a8" }) +
+        txt(24, 116, "$ ▌", { anchor: "start", size: 12, color: "#e8e8e8" }) +
+        txt(180, 143, "글자로 명령을 내리는 창", { size: 10, color: C.muted })),
+      related: ["nodejs", "npm"],
+    },
+    {
+      id: "nodejs", part: "개발 도구", term: "Node.js", en: "JavaScript 런타임",
+      definition: "브라우저 밖, 내 컴퓨터나 서버에서 JavaScript를 실행하게 해 주는 프로그램이에요.\n원래 JavaScript는 브라우저 안에서만 돌았는데, Node.js 덕분에 파일 읽기, 서버 만들기, 개발 도구 실행 같은 일도 JavaScript로 할 수 있어요.\nnpm, Vite, Supabase CLI 같은 개발 도구도 Node.js 위에서 돌아가요. 이 공부집의 test.js도 node test.js로 실행해요.",
+      analogy: "같은 레시피(JavaScript)를 집 주방(브라우저)뿐 아니라 큰 식당 주방(내 컴퓨터·서버)에서도 쓸 수 있게 해 주는 조리 도구 세트예요.",
+      diagramLabel: "JavaScript가 브라우저에서는 화면을, Node.js에서는 파일과 서버와 도구를 다루는 그림",
+      diagram: svg(360, 150,
+        box(130, 10, 100, 34, "JavaScript", { fill: C.hi, bold: true }) +
+        arrow(160, 44, 100, 78) + arrow(200, 44, 260, 78, { color: C.ok }) +
+        box(10, 80, 160, 54, "브라우저에서\n화면 · 버튼 다루기", { fill: C.soft, size: 11 }) +
+        box(190, 80, 160, 54, "Node.js에서\n파일 · 서버 · 도구", { fill: C.okSoft, size: 11 })),
+      related: ["npm", "terminal"],
+    },
+    {
+      id: "npm", part: "개발 도구", term: "npm과 패키지", en: "npm / Package",
+      definition: "패키지는 남이 만들어 공개한 코드 묶음이에요(라이브러리). npm은 그 패키지를 내려받고 관리하는 도구예요. Node.js를 설치하면 같이 깔려요.\n• npm install 패키지이름: 내려받아 node_modules/ 폴더에 넣고, package.json에 기록해요.\n• npm install: package.json에 적힌 걸 전부 설치해요(clone 직후에 해요).\nnode_modules/는 다시 설치하면 되니 .gitignore에 넣어요. package-lock.json은 정확한 버전을 고정하니 커밋해요.",
+      analogy: "앱 스토어예요. 필요한 기능(패키지)을 검색해서 설치하면 내 폰(node_modules)에 깔리고, \"설치한 앱 목록\"(package.json)에 기록돼요. 새 폰에서는 목록만 보고 한꺼번에 다시 깔면 돼요.",
+      diagramLabel: "npm 저장소에서 npm install로 패키지를 받아 node_modules에 넣고 package.json에 기록하는 그림",
+      diagram: svg(360, 150,
+        box(115, 10, 130, 42, "npm 저장소\n(패키지 창고)", { fill: C.soft, size: 11, rx: 21 }) +
+        arrow(160, 52, 95, 88) + arrow(200, 52, 265, 88, { color: C.ok }) +
+        txt(180, 72, "npm install", { size: 11, bold: true, color: C.accent }) +
+        box(10, 90, 160, 44, "node_modules/\n(실제 코드)", { fill: C.hi, size: 11 }) +
+        box(190, 90, 160, 44, "package.json\n(설치 목록 기록)", { fill: C.okSoft, size: 11 })),
+      related: ["package-json", "nodejs", "gitignore"],
+    },
+    {
+      id: "package-json", part: "개발 도구", term: "package.json", en: "프로젝트 설정 파일",
+      definition: "Node.js 프로젝트의 신분증 같은 파일이에요.\n• name, version: 프로젝트 이름과 버전\n• scripts: 자주 쓰는 명령에 별명 붙이기. \"dev\": \"vite\"라고 적어 두면 npm run dev로 실행\n• dependencies: 앱이 실제로 쓰는 패키지와 버전\n• devDependencies: 개발할 때만 쓰는 도구(빌드·테스트 등)\n버전 앞의 ^는 \"이 버전과 호환되는 새 버전까지 허용\"이라는 뜻이에요.",
+      analogy: "요리책 첫 장의 \"재료 목록과 조리 순서 요약\"이에요. 재료(dependencies)와 \"굽기 = 오븐 180도 20분\" 같은 단축 순서(scripts)가 적혀 있어요.",
+      diagramLabel: "name, scripts, dependencies가 들어 있는 package.json 예시와 각 부분 설명",
+      diagram: svg(360, 160,
+        box(10, 10, 225, 140, "", { fill: C.box }) +
+        ["{", "\u00a0\u00a0\"name\": \"my-app\",", "\u00a0\u00a0\"scripts\": { \"dev\": \"vite\" },", "\u00a0\u00a0\"dependencies\": {", "\u00a0\u00a0\u00a0\u00a0\"@supabase/supabase-js\": \"^2\"", "\u00a0\u00a0}", "}"].map((l, i) =>
+          txt(20, 28 + i * 18, l, { anchor: "start", size: 10 })).join("") +
+        txt(243, 64, "◀ npm run dev", { anchor: "start", size: 10, bold: true, color: C.accent }) +
+        txt(243, 100, "◀ 쓰는 패키지", { anchor: "start", size: 10, bold: true, color: C.ok })),
+      related: ["npm", "json", "build"],
+    },
+    {
+      id: "library-framework", part: "개발 도구", term: "라이브러리와 프레임워크", en: "Library / Framework",
+      definition: "둘 다 남이 만든 코드지만, 누가 주도하느냐가 달라요.\n• 라이브러리: 내 코드가 필요할 때 불러 써요. 주도권이 나에게 있어요. 예) supabase-js, 날짜 계산 라이브러리\n• 프레임워크: 정해진 틀이 있고, 틀이 정해진 때에 내 코드를 불러요. 나는 빈칸을 채워요. 예) Next.js, SvelteKit\nReact는 스스로를 라이브러리라고 부르지만, 많이 쓰다 보면 틀처럼 느껴지기도 해요.",
+      analogy: "라이브러리는 공구함이에요. 내가 필요할 때 망치를 꺼내 써요. 프레임워크는 조립식 집 키트예요. 키트의 설계와 순서대로, 정해진 자리에 내 가구를 채워 넣어요.",
+      diagramLabel: "내 코드가 라이브러리를 부르는 경우와 프레임워크가 내 코드를 부르는 경우 비교",
+      diagram: svg(360, 145,
+        box(10, 15, 115, 40, "내 코드", { fill: C.hi, bold: true }) + box(235, 15, 115, 40, "라이브러리", { fill: C.soft, bold: true }) +
+        arrow(125, 35, 233, 35, { label: "필요할 때 부름" }) +
+        box(10, 80, 115, 40, "내 코드", { fill: C.hi, bold: true }) + box(235, 80, 115, 40, "프레임워크", { fill: C.okSoft, bold: true }) +
+        arrow(233, 100, 127, 100, { color: C.ok, label: "정해진 때 부름" }) +
+        txt(180, 137, "주도권이 누구에게 있나", { size: 11, color: C.muted })),
+      related: ["npm", "supabase-js"],
+    },
+    {
+      id: "build", part: "개발 도구", term: "빌드", en: "Build (npm run build)",
+      definition: "개발할 때 쓰던 여러 파일을 배포하기 좋게 변환·압축해서 묶는 과정이에요.\n• 여러 JS 파일과 패키지를 몇 개 파일로 합치기(번들)\n• 공백·주석을 지워 크기 줄이기(압축)\n• 최신 문법이나 JSX를 브라우저가 이해하는 코드로 바꾸기\nVite 프로젝트는 npm run build를 하면 dist/ 폴더에 결과가 생기고, 그 폴더를 호스팅에 올려요. 이 공부집은 빌드 없이 바로 열리게 만들었어요.",
+      analogy: "이사 짐 싸기예요. 방 곳곳에 흩어진 물건(소스 파일)을 정리해서 상자 몇 개(dist)에 꽉꽉 압축해 담으면, 옮기기(배포)가 훨씬 쉬워요.",
+      diagramLabel: "여러 소스 파일과 패키지가 빌드를 거쳐 dist 폴더의 작은 파일 몇 개로 묶이는 그림",
+      diagram: svg(360, 150,
+        ["App.jsx", "style.css", "utils.js", "node_modules"].map((s, i) => box(10, 12 + i * 30, 100, 24, s, { size: 10, fill: C.hi })).join("") +
+        arrow(112, 63, 213, 63, { color: C.ok, label: "npm run build" }) +
+        box(215, 25, 135, 76, "dist/\nindex.html\nassets/index-a1b2.js", { fill: C.okSoft, size: 10 }) +
+        txt(180, 140, "배포하기 좋게 묶고 줄이기", { size: 11, color: C.muted })),
+      related: ["deploy", "dev-server", "package-json"],
+    },
+    {
+      id: "dev-server", part: "개발 도구", term: "개발 서버와 localhost", en: "Dev Server / localhost",
+      definition: "개발하는 동안 내 컴퓨터에서만 사이트를 띄워 주는 임시 서버예요. npm run dev를 하면 http://localhost:5173 같은 주소가 나와요.\n• localhost: '이 컴퓨터 자신'이라는 뜻의 주소라서 다른 사람은 들어올 수 없어요.\n• 5173 같은 숫자는 포트(같은 컴퓨터 안의 문 번호)예요.\n• 코드를 저장하면 화면이 자동으로 새로고침돼요(핫 리로드).\n터미널을 닫으면 개발 서버도 꺼져요. 남에게 보여 주려면 배포해야 해요.",
+      analogy: "집에서 혼자 해 보는 리허설이에요. 거울 앞에서 바로바로 고쳐 볼 수 있지만, 관객은 아무도 못 봐요. 공연(배포)을 해야 다른 사람이 볼 수 있어요.",
+      diagramLabel: "코드를 저장하면 개발 서버가 localhost 주소의 화면을 바로 새로고침하는 그림",
+      diagram: svg(360, 145,
+        box(10, 40, 90, 50, "코드 저장", { fill: C.hi, size: 11 }) + arrow(100, 65, 128, 65) +
+        box(130, 30, 100, 70, "개발 서버\nnpm run dev", { fill: C.soft, size: 11 }) + arrow(230, 65, 258, 65, { color: C.ok }) +
+        box(260, 40, 90, 50, "localhost\n:5173", { fill: C.okSoft, size: 11 }) +
+        txt(180, 125, "고치면 바로 새로고침 · 나만 볼 수 있음", { size: 11, color: C.muted })),
+      related: ["build", "terminal", "url"],
+    },
+    {
+      id: "devtools", part: "개발 도구", term: "개발자 도구", en: "DevTools (F12)",
+      definition: "브라우저에 들어 있는 개발용 도구예요. F12(또는 Ctrl+Shift+I)로 열어요.\n• Console: console.log로 찍은 값과 오류 메시지를 봐요. 빨간 줄이 오류예요.\n• Elements: 지금 화면의 HTML·CSS를 보고 임시로 고쳐 봐요.\n• Network: 페이지가 보낸 모든 요청과 상태 코드(200, 403…)를 봐요. Supabase 요청이 실패했는지, 무엇이 돌아왔는지 확인할 때 좋아요.\n• Application: localStorage, 쿠키를 봐요.\n\"안 돼요\" 할 때 가장 먼저 Console과 Network부터 열어 보세요.",
+      analogy: "자동차 정비소의 진단기예요. 겉으로는 \"차가 이상해\"밖에 모르지만, 진단기를 꽂으면 어느 부품이 어떤 오류를 내는지 정확히 보여요.",
+      diagramLabel: "개발자 도구 Console 탭에 출력 값과 빨간 403 오류가 보이는 그림",
+      diagram: svg(360, 150,
+        box(10, 10, 340, 125, "", { fill: C.box }) + box(10, 10, 340, 26, "", { fill: C.gray, rx: 0 }) +
+        txt(45, 23, "Elements", { size: 10, color: C.muted }) + txt(115, 23, "Console", { size: 10, bold: true, color: C.accent }) + txt(185, 23, "Network", { size: 10, color: C.muted }) +
+        txt(22, 55, "> console.log(data)", { anchor: "start", size: 11 }) +
+        txt(22, 77, "[{ id: 1, title: '장보기' }]", { anchor: "start", size: 11, color: C.ok }) +
+        `<rect x="11" y="90" width="338" height="24" fill="${C.noSoft}"/>` +
+        txt(22, 102, "✖ 403 Forbidden · POST /rest/v1/todos", { anchor: "start", size: 10, color: C.no, bold: true }) +
+        txt(180, 145, "안 되면 F12 → Console · Network부터", { size: 10, color: C.muted })),
+      related: ["status-code", "cookie-storage"],
     },
   ];
 })();
