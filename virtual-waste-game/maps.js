@@ -1,14 +1,14 @@
 import * as T from './vendor/three.module.min.js'
-import {scene,draw} from './room.js'
-import {snap,updateSound} from './audio.js'
 
-const configs=[
+
+
+export const configs=[
  {file:'./street.png',items:['탄산 캔','거스름돈','왕사탕'],action:'자판기 털기',special:'자판기 흔들기',label:'쏟아낸 물건',joke:'잔돈 대신 자판기가 나올 기세예요'},
  {file:'./office.png',items:['보고서','포스트잇','종이비행기'],action:'무한 출력',special:'송풍기 켜기',label:'출력한 종이',joke:'최종_진짜최종_이게진짜최종.pdf'},
  {file:'./gym.png',items:['농구공','테니스공','훌라후프'],action:'마구 던지기',special:'바닥 튕기기',label:'꺼낸 운동용품',joke:'오늘 체육은 자유 시간입니다'}
 ]
 const colors=[0xef413d,0x228eee,0xfec32e,0x68cb7c,0xf898c2]
-const rand=(a,b)=>a+(b-a)*Math.random()
+
 function art(kind){
  const c=document.createElement('canvas')
  c.width=512;c.height=256
@@ -41,7 +41,7 @@ function art(kind){
  return tex
 }
 const material=(color,opt={})=>new T.MeshStandardMaterial({color,roughness:.5,...opt})
-function device(index,world,items){
+export function device(index,world,items){
  const group=new T.Group()
  world.add(group)
  group.position.set(-.66,0,-.58);group.rotation.y=.52
@@ -102,7 +102,7 @@ function device(index,world,items){
  }
  return group
 }
-function makeItems(index){
+export function makeItems(index){
  const sphere=r=>new T.SphereGeometry(r,24,14)
  const cylinder=(r,h)=>new T.CylinderGeometry(r,r,h,24)
  const plane=new T.BufferGeometry()
@@ -120,106 +120,10 @@ function makeItems(index){
   return batch
  })
 }
-const dummy=new T.Object3D(),color=new T.Color()
-export function createMap(index){
- const config=configs[index],world=new T.Scene()
- world.background=new T.TextureLoader().load(config.file)
- world.background.colorSpace=T.SRGBColorSpace
- for(const obj of scene.children)if(obj.isLight)world.add(obj.clone())
- const floor=new T.Mesh(new T.PlaneGeometry(12,12),new T.ShadowMaterial({opacity:.36}))
- floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;world.add(floor)
- const items=makeItems(index)
- world.add(...items)
- const machine=device(index,world,items)
- const state={...config,total:0,selected:0,hold:0,aim:0,clock:0,kick:0,delay:0,objects:[]}
- const origin=[.32,.85,.97][index]
- function spawn(){
-  const k=state.selected
-  const soft=index===1
-  const n=state.total++
-  const size=state.hold>4&&n%13===0?2.6:1
-  const r=[[.055,.015,.064],[.008,.005,.036],[.12,.058,.022]][index][k]*size
-  const bounce=[[.33,.51,.63],[0,0,.08],[.79,.89,.43]][index][k]
-  const colorful=(index===0&&k!==1)||(index===1&&k===1)||(index===2&&k===2)
-  state.objects.push({k,size,x:-.45,y:origin,z:-.23,vx:rand(.15,2.4)+state.aim,vy:rand(1.7,soft?2.8:4.75),vz:rand(-2.7,.55),
-   r,bounce,phase:n*2.4,age:0,spin:rand(3,11),rest:Math.min(.94,n*.002)*rand(.06,.89),color:colorful?colors[n%5]:0xffffff})
-  if(state.objects.length>600)state.objects.shift()
- }
- function step(dt,held){
-  state.clock+=dt
-  state.kick=Math.max(0,state.kick-dt)
-  if(held){
-   state.hold+=dt;state.delay-=dt
-   if(state.delay<=0){
-    const tier=Math.min(6,Math.floor(state.hold))
-    for(let i=0;i<=tier;i++)spawn()
-    state.delay=.16/(1+tier*.45)
-    snap([2300,990,235][index]+state.selected*380,.075)
-   }
-  }else{state.hold=state.delay=0}
-  for(const o of state.objects){
-   const soft=index===1
-   o.age+=dt
-   const ground=o.r+o.rest*Math.min(1,o.age)
-   if(o.y<=ground&&o.vy===0){o.y=ground;continue}
-   if(soft&&state.kick>0){
-    o.vx+=dt*state.kick*(-o.z-1)*12
-    o.vz+=dt*state.kick*o.x*12
-   }
-   if(soft){
-    o.vx+=dt*(Math.sin(o.age*5+o.phase)*2-o.vx*.9)
-    o.vz*=1-dt*.42
-   }
-   o.vy-=dt*(soft?3.4:9)
-   if(soft)o.vy=Math.max(-.68,o.vy)
-   o.x+=dt*o.vx;o.y+=dt*o.vy;o.z+=dt*o.vz
-   if(Math.abs(o.x)>1.7){o.x=Math.sign(o.x)*1.7;o.vx*=-.82}
-   if(o.z< -2.45||o.z>.26){o.z=T.MathUtils.clamp(o.z,-2.45,.26);o.vz*=-.72}
-   if(o.y<=ground&&o.vy<0){
-    o.y=ground;o.vy=-o.vy*o.bounce;o.vx*=.7;o.vz*=.7
-    if(o.vy<.48)o.vy=0
-   }
-  }
- }
- function render(){
-  const kick=state.kick
-  machine.rotation.z=Math.sin(state.clock*39)*(.12*kick+.005*Math.min(5,state.hold))
-  machine.position.y=kick*.1
-  for(const item of items)item.count=0
-  for(const o of state.objects){
-   const item=items[o.k],n=item.count++
-   dummy.position.set(o.x,o.y,o.z)
-   dummy.scale.setScalar(o.size)
-   const a=o.age*o.spin
-   const flat=index===2&&o.k===2?Math.PI/2:0
-   if(index===1&&o.k===2)dummy.rotation.set(.08,Math.atan2(-o.vx,-o.vz),o.vy?.3*Math.sin(a):0)
-   else if(index===1)dummy.rotation.set(o.vy?.55*Math.sin(a):0,o.phase+(o.vy?a*.13:0),o.vy?.5*Math.cos(a):0)
-   else dummy.rotation.set(o.vy?a:flat,o.phase,o.vy?a*.4:0)
-   dummy.updateMatrix();item.setMatrixAt(n,dummy.matrix);item.setColorAt(n,color.setHex(o.color))
-  }
-  for(const item of items){
-   item.instanceMatrix.needsUpdate=true
-   if(item.instanceColor)item.instanceColor.needsUpdate=true
-  }
-  updateSound(kick*3,Math.min(4,state.hold))
-  draw(world)
- }
- function shake(){
-  state.kick=1;snap(210,.36)
-  if(!state.objects.length||index===0)for(let i=0;i<8;i++)spawn()
-  for(const o of state.objects){
-   if(index===0){
-    o.vy=rand(1.4,4);o.vx=rand(1.5,4);o.vz=rand(-2,1)
-   }else if(index===1){
-    o.vy=rand(1.6,2.8);o.vx=-o.z-1;o.vz=o.x
-   }else{
-    o.vy=4.6;o.vx=rand(-.65,.65);o.vz=rand(-.55,.55)
-   }
-  }
- }
- function reset(){
-  Object.assign(state,{total:0,hold:0,aim:0,clock:0,kick:0,delay:0,objects:[]})
- }
- return {state,step,render,shake,reset}
-}
-export const outdoor=new T.TextureLoader().load(configs[0].file);outdoor.colorSpace=T.SRGBColorSpace
+
+export const locations=configs.map(({file})=>{
+ const map=new T.TextureLoader().load(file)
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=8
+ return map
+})
