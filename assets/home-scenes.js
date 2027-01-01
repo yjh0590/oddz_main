@@ -204,6 +204,11 @@
     return url.href
   }
 
+  if (v === 0 && new URLSearchParams(location.search).get('view') !== 'explore' && window.oddzMotionHome) {
+    window.oddzMotionHome({ worlds, initial: k, hero, link })
+    return
+  }
+
   function controls() {
     const area = document.createElement('div')
     area.id = 'play'
