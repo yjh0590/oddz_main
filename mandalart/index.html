@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <div class="newyear">
@@ -69,6 +69,7 @@
   <div class="toolbar head">
     <h2 id="sheet-title">내 만다라트</h2>
     <p id="status" role="status"></p>
+    <button type="button" class="undo">↶ 되돌리기</button>
     <div class="modes" role="group" aria-label="모드">
       <button type="button" id="mode-write" aria-pressed="true">적기</button>
       <button type="button" id="mode-stamp" aria-pressed="false">도장 찍기</button>
@@ -124,6 +125,7 @@
   <dialog id="editor" aria-label="칸 작성">
     <div class="editor-top">
       <input id="edit" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="직접 적거나 아래에서 고르세요">
+      <button type="button" class="undo">↶ 되돌리기</button>
       <button type="button" id="edit-close" class="primary">완료</button>
     </div>
     <div id="editor-body"></div>
@@ -157,6 +159,6 @@
   <script src="sets.js?v=6"></script>
   <script src="logic.js?v=7"></script>
   <script src="export.js?v=3"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

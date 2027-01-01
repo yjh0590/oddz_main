@@ -21,7 +21,26 @@ const cells = []; // { input, slot, block }
 const same = (x, y) => x.type === y.type && x.a === y.a && x.i === y.i;
 const hasContent = () => state.goal || state.areas.some(Boolean) || state.acts.flat().some(Boolean) || totalStamps(state) > 0;
 
-function save() {
+// 되돌리기: 모든 변경이 save()를 거치므로 여기서 직전 모습을 쌓는다. 새로고침하면 비워진다
+const past = [];
+let last = JSON.stringify(state);
+let lastTag = ''; // 같은 칸에 이어서 타자하는 동안은 한 번으로 묶는다
+document.addEventListener('focusout', () => { lastTag = ''; });
+const showUndo = () => document.querySelectorAll('.undo').forEach(b => { b.disabled = !past.length; });
+
+function save(tag = '') {
+  const next = JSON.stringify(state);
+  if (next !== last) {
+    if (!tag || tag !== lastTag) past.push(last);
+    if (past.length > 50) past.shift();
+    last = next;
+    lastTag = tag;
+    showUndo();
+  }
+  persist();
+}
+
+function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
     showProgress('저장됨');
@@ -61,7 +80,7 @@ function buildSheet() {
       input.addEventListener('input', () => {
         setValue(state, slot, input.value.replace(/\n/g, ' '));
         sync(input);
-        save();
+        save('type:' + label(slot));
         renderHelp();
       });
       input.addEventListener('keydown', e => {
@@ -173,7 +192,7 @@ narrow.addEventListener('change', layout);
 $('edit').addEventListener('input', () => {
   setValue(state, selected, $('edit').value);
   sync();
-  save();
+  save('type:' + label(selected));
   renderHelp();
 });
 $('edit').addEventListener('keydown', e => {
@@ -400,6 +419,20 @@ function setMode(stamp) {
 $('mode-write').addEventListener('click', () => setMode(false));
 $('mode-stamp').addEventListener('click', () => setMode(true));
 
+/* 되돌리기 */
+function undo() {
+  if (!past.length) return;
+  last = past.pop();
+  lastTag = '';
+  state = parseState(last);
+  drawn = [];
+  persist();
+  sync();
+  renderHelp();
+  showUndo();
+}
+document.querySelectorAll('.undo').forEach(b => b.addEventListener('click', undo));
+
 /* 글씨체 */
 for (const [id, f] of Object.entries(FONTS)) $('font').append(el('option', { value: id, textContent: f.label }));
 const refit = () => cells.forEach(c => fit(c.input));
@@ -425,7 +458,7 @@ $('font').addEventListener('change', () => {
 $('name').addEventListener('input', () => {
   state.name = $('name').value;
   $('sheet-title').textContent = title();
-  save();
+  save('name');
 });
 
 function download(blob, name) {
@@ -541,5 +574,6 @@ buildSheet();
 layout();
 sync();
 select({ type: 'goal' }, 4);
+showUndo();
 showProgress(raw && !saved ? '저장된 내용을 읽지 못해 따로 보관했어요' : '');
 if (hasContent()) $('begin').textContent = '이어서 쓰기';
