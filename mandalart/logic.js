@@ -20,9 +20,21 @@ function zodiac(year) {
   };
 }
 
+// scale: 글꼴마다 같은 px에서 보이는 크기가 달라 맞춰 주는 값
+const FONTS = {
+  gaegu: { label: '개구 손글씨', family: "Gaegu, 'Malgun Gothic', cursive", scale: 1 },
+  pen: { label: '나눔 펜글씨', family: "'Nanum Pen Script', 'Malgun Gothic', cursive", scale: 1.18 },
+  melody: { label: '멜로디 손글씨', family: "'Hi Melody', 'Malgun Gothic', cursive", scale: 1.05 },
+  jua: { label: '둥근 주아', family: "Jua, 'Malgun Gothic', sans-serif", scale: 0.9 },
+  dodum: { label: '고운 돋움', family: "'Gowun Dodum', 'Malgun Gothic', sans-serif", scale: 0.86 },
+  batang: { label: '고운 바탕', family: "'Gowun Batang', 'Batang', serif", scale: 0.84 },
+  gothic: { label: '깔끔한 고딕', family: "'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif", scale: 0.84 }
+};
+
 const emptyState = (year = planYear()) => ({
   year,
   name: '',
+  font: 'gaegu',
   goal: '',
   areas: Array(8).fill(''),
   acts: Array.from({ length: 8 }, () => Array(8).fill('')),
@@ -89,6 +101,7 @@ function parseState(raw) {
     return {
       year: Number.isInteger(s.year) ? s.year : planYear(),
       name: typeof s.name === 'string' ? s.name.slice(0, 12) : '',
+      font: Object.hasOwn(FONTS, s.font) ? s.font : 'gaegu',
       goal: s.goal, areas: s.areas, acts: s.acts, log
     };
   } catch {
@@ -97,6 +110,6 @@ function parseState(raw) {
 }
 
 if (typeof module !== 'undefined') module.exports = {
-  ring, slotOf, planYear, zodiac, emptyState, getValue, setValue,
+  FONTS, ring, slotOf, planYear, zodiac, emptyState, getValue, setValue,
   dayKey, stampedOn, toggleStamp, stampCount, totalStamps, streak, pickActions, parseState
 };

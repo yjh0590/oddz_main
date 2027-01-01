@@ -15,7 +15,8 @@ function wrapText(ctx, text, max) {
 }
 
 async function drawPng(state, title) {
-  const hand = size => `700 ${size}px Gaegu, "Malgun Gothic", sans-serif`;
+  const { family, scale } = FONTS[state.font];
+  const hand = size => `700 ${Math.round(size * scale)}px ${family}`;
   try { await document.fonts.load(hand(32), title + state.goal + state.areas.join('') + state.acts.flat().join('')); } catch { /* 글꼴을 못 받으면 기본 글꼴 */ }
 
   const CELL = 184, GAP = 16, BLOCK = CELL * 3 + 2, PAD = 60, TOP = 200;
@@ -55,9 +56,9 @@ async function drawPng(state, title) {
       do {
         ctx.font = hand(size -= 2);
         lines = wrapText(ctx, text, CELL - 20);
-      } while (lines.length * size * 1.1 > CELL - 20 && size > 18);
+      } while (lines.length * size * scale * 1.1 > CELL - 20 && size > 18);
       ctx.fillStyle = slot.type === 'goal' ? '#fff' : slot.type === 'area' ? '#1f2a2c' : '#17357a';
-      lines.forEach((line, i) => ctx.fillText(line, x + CELL / 2, y + CELL / 2 + (i - (lines.length - 1) / 2) * size * 1.1));
+      lines.forEach((line, i) => ctx.fillText(line, x + CELL / 2, y + CELL / 2 + (i - (lines.length - 1) / 2) * size * scale * 1.1));
 
       const count = slot.type === 'act' ? stampCount(state, `${slot.a}-${slot.i}`) : 0;
       if (count) {

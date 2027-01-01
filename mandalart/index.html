@@ -8,9 +8,9 @@
   <meta name="description" content="뭘 적을지 몰라도 예시를 골라 가며 채우는 만다라트 작성지. 인쇄와 PDF 저장 가능.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%233d6b60' d='M0 0h3v3H0z'/%3E%3Cpath fill='%23ffe866' d='M1 1h1v1H1z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div class="newyear">
@@ -69,6 +69,7 @@
   <div class="toolbar">
     <h2 id="sheet-title">내 만다라트</h2>
     <p id="status" role="status"></p>
+    <label class="name">글씨체 <select id="font"></select></label>
     <label class="name">이름 <input id="name" maxlength="12" autocomplete="off"></label>
   </div>
   <div class="toolbar">
@@ -142,9 +143,9 @@
     </form>
   </dialog>
 
-  <script src="data.js"></script>
-  <script src="logic.js"></script>
-  <script src="export.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=2"></script>
+  <script src="logic.js?v=2"></script>
+  <script src="export.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

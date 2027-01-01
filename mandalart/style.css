@@ -10,6 +10,8 @@
   --ui: 'Pretendard Variable', Pretendard, system-ui, 'Malgun Gothic', sans-serif;
   --hand: Gaegu, 'Malgun Gothic', cursive;
   --red: #b3392b;       /* 새해, 도장 */
+  --sheet-font: Gaegu, 'Malgun Gothic', cursive; /* 작성지 글씨체, 고르면 바뀜 */
+  --scale: 1;
 }
 [data-color="0"] { --mark: #ffe866; }
 [data-color="1"] { --mark: #ffc48c; }
@@ -74,6 +76,11 @@ td:last-child { font-weight: 700; color: var(--pen); }
 .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 #status { margin: 0 auto 0 12px; color: var(--soft); font-size: 13px; }
 .name { font-size: 13px; color: var(--soft); }
+#font { font: inherit; color: var(--ink); padding: 3px 6px; border: 1px solid #8fa39e; border-radius: 3px; background: var(--paper); margin-right: 8px; }
+#sheet-title { font-family: var(--sheet-font) !important; }
+#ideas.grouped h3 { margin: 12px 0 6px; font-size: 13px; color: var(--form); }
+#ideas.grouped ul { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 0; }
+#ideas.grouped button { width: auto; border: 1px solid var(--hair); border-radius: 3px; padding: 3px 8px; font-size: 13px; }
 #name { width: 10em; font: 700 18px var(--hand); color: var(--pen); border: 0; border-bottom: 2px solid var(--form); background: transparent; }
 .modes { display: flex; margin-right: auto; }
 .modes button { border-radius: 0; }
@@ -93,12 +100,12 @@ footer { padding-block: 20px 36px; color: var(--soft); font-size: 13px; }
 .cell { display: flex; flex-direction: column; justify-content: center; aspect-ratio: 1; min-width: 0; overflow: hidden; background: var(--paper); cursor: text; padding: 2px; }
 .cell textarea {
   width: 100%; max-height: 100%; resize: none; overflow: hidden; border: 0; outline: 0; padding: 0; background: transparent;
-  position: relative; z-index: 1; text-align: center; font: 400 clamp(15px, 2vmin, 19px)/1.1 var(--hand); color: var(--pen);
+  position: relative; z-index: 1; text-align: center; font: 400 calc(clamp(15px, 2vmin, 19px) * var(--scale))/1.1 var(--sheet-font); color: var(--pen);
   word-break: keep-all; overflow-wrap: anywhere;
 }
 .cell textarea::placeholder { color: #7d8f8b; }
-.cell textarea[data-len="mid"] { font-size: 14px; }
-.cell textarea[data-len="long"] { font-size: 11.5px; line-height: 1.05; }
+.cell textarea[data-len="mid"] { font-size: calc(14px * var(--scale)); }
+.cell textarea[data-len="long"] { font-size: calc(11.5px * var(--scale)); line-height: 1.05; }
 .cell.area { background: var(--mark); }
 .cell.area textarea, .cell.goal textarea { font-weight: 700; color: var(--ink); }
 .cell.goal { background: var(--ink); }
@@ -124,7 +131,7 @@ dt { font-size: 12px; color: var(--soft); }
 dd { margin: 0; font: 700 26px var(--hand); color: var(--red); }
 #draw { width: 100%; }
 #drawn, #bars { list-style: none; margin: 10px 0 0; padding: 0; }
-#drawn button { width: 100%; margin-bottom: 6px; text-align: left; font: 700 18px var(--hand); }
+#drawn button { width: 100%; margin-bottom: 6px; text-align: left; font: 700 calc(18px * var(--scale)) var(--sheet-font); }
 #drawn button[aria-pressed="true"] { text-decoration: line-through; color: var(--red); border-color: var(--red); }
 aside h3 { margin: 18px 0 0; font-size: 14px; }
 #bars li { display: grid; grid-template-columns: 6em 1fr 2em; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 13px; }
@@ -176,9 +183,9 @@ label[for="goal-input"] { display: block; font-size: 13px; color: var(--soft); }
   #tabs button[aria-pressed="true"] { border-color: var(--pen); font-weight: 700; }
   body:not(.printing) #sheet { width: 100%; grid-template-columns: 1fr; padding: 8px; }
   body:not(.printing) .block:not(.current) { display: none; }
-  body:not(.printing) .cell textarea { font-size: 18px; }
-  body:not(.printing) .cell textarea[data-len="mid"] { font-size: 16px; }
-  body:not(.printing) .cell textarea[data-len="long"] { font-size: 14px; }
+  body:not(.printing) .cell textarea { font-size: calc(18px * var(--scale)); }
+  body:not(.printing) .cell textarea[data-len="mid"] { font-size: calc(16px * var(--scale)); }
+  body:not(.printing) .cell textarea[data-len="long"] { font-size: calc(13px * var(--scale)); }
   .toolbar button { padding: 5px 8px; font-size: 13px; }
   .toolbar h2 { font-size: 24px; }
   aside { position: static; max-height: none; }
@@ -200,9 +207,9 @@ label[for="goal-input"] { display: block; font-size: 13px; color: var(--soft); }
   .work { display: block; }
   #sheet, body #sheet { width: 188mm; grid-template-columns: repeat(3, minmax(0, 1fr)); box-shadow: none; padding: 0; }
   body .block { display: grid !important; }
-  body .cell textarea { font-size: 11pt !important; field-sizing: content; height: auto !important; }
-  body .cell textarea[data-len="mid"] { font-size: 10pt !important; }
-  body .cell textarea[data-len="long"] { font-size: 8pt !important; }
+  body .cell textarea { font-size: calc(11pt * var(--scale)) !important; field-sizing: content; height: auto !important; }
+  body .cell textarea[data-len="mid"] { font-size: calc(10pt * var(--scale)) !important; }
+  body .cell textarea[data-len="long"] { font-size: calc(8pt * var(--scale)) !important; }
   .cell textarea::placeholder { color: transparent; }
   .cell.selected, .cell.goal.selected { box-shadow: none; }
   .cell.act.selected { background: #fff; }

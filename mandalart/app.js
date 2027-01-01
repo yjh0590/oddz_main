@@ -91,6 +91,7 @@ function sync(source) {
   }
   $('sheet-title').textContent = title();
   if ($('name') !== document.activeElement) $('name').value = state.name;
+  applyFont();
   renderStamps();
   renderTabs();
 }
@@ -134,7 +135,7 @@ function renderHelp() {
   if (s.type === 'goal') {
     title = '핵심 목표';
     question = '이 표를 다 채우면 무엇이 되어 있고 싶은가요? 떠오르지 않으면 아래에서 골라 시작해도 돼요.';
-    ideas = PRESETS.map(p => p.goal);
+    ideas = GOALS;
   } else if (s.type === 'area') {
     title = label(s);
     question = '핵심 목표를 이루려면 무엇이 받쳐줘야 할까요?';
@@ -145,7 +146,6 @@ function renderHelp() {
     title = name || `영역 ${s.a + 1}`;
     if (cat) {
       question = cat.q;
-      ideas = cat.ideas.filter(x => !state.acts[s.a].includes(x));
     } else {
       question = name ? '직접 만든 영역이네요. 이 질문에 답하면서 채워 보세요.' : '영역 이름부터 적으면 어울리는 예시를 보여 드려요.';
     }
@@ -154,17 +154,27 @@ function renderHelp() {
   $('help-title').textContent = title;
   $('help-question').textContent = question;
 
-  const custom = s.type === 'act' && state.areas[s.a] && !CATEGORIES[state.areas[s.a]];
-  $('ideas').className = custom ? 'questions' : s.type;
-  $('ideas').replaceChildren(...(custom
-    ? OWN_QUESTIONS.map(q => el('li', { textContent: q }))
-    : ideas.map(text => {
-        const btn = el('button', { type: 'button', textContent: text });
-        btn.addEventListener('click', () => use(text));
-        const li = el('li');
-        li.append(btn);
-        return li;
-      })));
+  const cat = s.type === 'act' ? CATEGORIES[state.areas[s.a]] : null;
+  const custom = s.type === 'act' && state.areas[s.a] && !cat;
+  const chip = text => {
+    const btn = el('button', { type: 'button', textContent: text });
+    btn.addEventListener('click', () => use(text));
+    const li = el('li');
+    li.append(btn);
+    return li;
+  };
+  // 실천 예시는 매일·매주·가끔으로 묶고, 이미 적은 것은 뺀다
+  const grouped = () => cat.groups.flatMap((group, g) => {
+    const rest = group.filter(x => !state.acts[s.a].includes(x));
+    if (!rest.length) return [];
+    const list = el('ul');
+    list.append(...rest.map(chip));
+    const li = el('li');
+    li.append(el('h3', { textContent: GROUP_NAMES[g] }), list);
+    return [li];
+  });
+  $('ideas').className = custom ? 'questions' : cat ? 'grouped' : s.type;
+  $('ideas').replaceChildren(...(custom ? OWN_QUESTIONS.map(q => el('li', { textContent: q })) : cat ? grouped() : ideas.map(chip)));
 }
 
 // 선택한 칸이 비었으면 거기에, 아니면 같은 묶음의 다음 빈칸에 넣는다. 적은 글은 덮어쓰지 않는다.
@@ -288,6 +298,27 @@ function setMode(stamp) {
 $('mode-write').addEventListener('click', () => setMode(false));
 $('mode-stamp').addEventListener('click', () => setMode(true));
 
+/* 글씨체 */
+for (const [id, f] of Object.entries(FONTS)) $('font').append(el('option', { value: id, textContent: f.label }));
+const refit = () => cells.forEach(c => fit(c.input));
+
+function applyFont() {
+  const f = FONTS[state.font];
+  const root = document.documentElement.style;
+  if (root.getPropertyValue('--sheet-font') === f.family) return;
+  root.setProperty('--sheet-font', f.family);
+  root.setProperty('--scale', f.scale);
+  $('font').value = state.font;
+  refit();
+  // 글꼴 파일은 처음 쓸 때 받으므로, 다 받은 뒤 한 번 더 맞춘다
+  document.fonts?.load(`20px ${f.family}`, state.goal + state.areas.join('') + state.acts.flat().join('') || '가').then(refit, () => {});
+}
+$('font').addEventListener('change', () => {
+  state.font = $('font').value;
+  save();
+  applyFont();
+});
+
 /* 이름, 이미지, 백업 */
 $('name').addEventListener('input', () => {
   state.name = $('name').value;
@@ -385,12 +416,13 @@ for (const name of Object.keys(CATEGORIES)) {
 
 $('goal-input').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
 $('back').addEventListener('click', () => showStep(false));
-$('blank').addEventListener('click', () => replaceState(emptyState()));
+$('blank').addEventListener('click', () => replaceState({ ...emptyState(), name: state.name, font: state.font }));
 $('make').addEventListener('click', () => {
   const next = emptyState();
   next.goal = $('goal-input').value.trim();
   next.areas = [...picked];
   next.name = state.name;
+  next.font = state.font;
   replaceState(next);
 });
 function openStart() { showStep(false); $('start').showModal(); }
@@ -399,8 +431,9 @@ $('begin').addEventListener('click', () => (hasContent() ? $('write').scrollInto
 $('print').addEventListener('click', () => window.print());
 addEventListener('beforeprint', () => { document.body.classList.add('printing'); cells.forEach(c => fit(c.input)); });
 addEventListener('afterprint', () => { document.body.classList.remove('printing'); cells.forEach(c => fit(c.input)); });
-addEventListener('resize', () => cells.forEach(c => fit(c.input)));
-document.fonts?.ready.then(() => cells.forEach(c => fit(c.input)));
+addEventListener('resize', refit);
+document.fonts?.ready.then(refit);
+document.fonts?.addEventListener('loadingdone', refit);
 
 buildSheet();
 sync();
