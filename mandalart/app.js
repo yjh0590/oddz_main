@@ -144,9 +144,21 @@ function openEditor(slot) {
   select(slot);
   fillEditor();
   $('editor').showModal();
+  aboveKeyboard();
   $('help-title').focus(); // 바로 키보드가 뜨지 않게
   $('editor').scrollTop = 0;
 }
+
+// 키보드는 화면을 줄이지 않고 덮기 때문에, 가린 높이만큼 작성창을 올리고 남은 높이에 맞춘다
+function aboveKeyboard() {
+  const vv = window.visualViewport;
+  if (!vv || vv.scale > 1.01) return; // 손가락으로 확대한 상태는 키보드가 아니다
+  const covered = Math.max(0, innerHeight - vv.height - vv.offsetTop);
+  $('editor').style.bottom = covered ? `${covered}px` : '';
+  $('editor').style.maxHeight = covered ? `${vv.height - 8}px` : '';
+}
+window.visualViewport?.addEventListener('resize', aboveKeyboard);
+window.visualViewport?.addEventListener('scroll', aboveKeyboard);
 
 function layout() {
   if (narrow.matches) $('editor-body').append($('helper'));
