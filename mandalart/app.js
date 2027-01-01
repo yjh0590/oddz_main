@@ -187,6 +187,7 @@ $('editor').addEventListener('click', e => {
 
 function renderHelp() {
   renderFill();
+  if ($('editor').open) fillEditor(); // 채우기·바꾸기 뒤에도 입력창이 칸의 글과 같아야 한다
   const s = selected;
   let title, question, ideas = [];
 
