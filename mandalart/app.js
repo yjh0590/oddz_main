@@ -1,0 +1,409 @@
+const KEY = 'mandalart.v1';
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+
+let raw = null;
+try { raw = localStorage.getItem(KEY); } catch { /* 저장소를 막은 브라우저 */ }
+const saved = raw && parseState(raw);
+if (raw && !saved) {
+  try { localStorage.setItem(KEY + '.broken', raw); } catch { /* 백업 실패해도 앱은 연다 */ }
+}
+
+let state = saved || emptyState();
+let selected = { type: 'goal' };
+let block = 4; // 좁은 화면에서 보여주는 블록
+let stampMode = false;
+let drawn = [];
+const cells = []; // { input, slot, block }
+
+const same = (x, y) => x.type === y.type && x.a === y.a && x.i === y.i;
+const hasContent = () => state.goal || state.areas.some(Boolean) || state.acts.flat().some(Boolean) || totalStamps(state) > 0;
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    showProgress('저장됨');
+  } catch {
+    showProgress('저장할 수 없어요. 닫기 전에 ‘백업 저장’을 눌러 주세요');
+  }
+}
+
+function showProgress(note) {
+  const n = state.acts.flat().filter(v => v.trim()).length;
+  $('status').textContent = `실천 64칸 중 ${n}칸${note ? ' · ' + note : ''}`;
+}
+
+function fit(input) {
+  // 긴 글은 글씨를 줄여 칸 안에 다 보이게 한다
+  input.dataset.len = input.value.length > 24 ? 'long' : input.value.length > 12 ? 'mid' : '';
+  input.style.height = 'auto';
+  if (input.scrollHeight) input.style.height = input.scrollHeight + 'px';
+}
+
+function label(slot) {
+  if (slot.type === 'goal') return '핵심 목표';
+  const area = state.areas[slot.a] || `영역 ${slot.a + 1}`;
+  return slot.type === 'area' ? `영역 ${slot.a + 1}` : `${area}의 실천 ${slot.i + 1}`;
+}
+
+function buildSheet() {
+  for (let b = 0; b < 9; b++) {
+    const box = el('div', { className: 'block' });
+    box.dataset.block = b;
+    for (let p = 0; p < 9; p++) {
+      const slot = slotOf(b, p);
+      const cell = el('label', { className: 'cell ' + slot.type });
+      if (slot.type !== 'goal') cell.dataset.color = slot.a;
+      const input = el('textarea', { rows: 1, maxLength: 40, spellcheck: false });
+      input.addEventListener('focus', () => select(slot));
+      input.addEventListener('input', () => {
+        setValue(state, slot, input.value.replace(/\n/g, ' '));
+        sync(input);
+        save();
+        renderHelp();
+      });
+      input.addEventListener('keydown', e => {
+        if (!stampMode && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); input.blur(); }
+      });
+      cell.addEventListener('click', e => {
+        if (!stampMode) return;
+        e.preventDefault();
+        stamp(slot);
+      });
+      input.addEventListener('keydown', e => {
+        if (stampMode && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); stamp(slot); }
+      });
+      cell.append(input);
+      box.append(cell);
+      cells.push({ input, slot, block: b });
+    }
+    $('sheet').append(box);
+  }
+}
+
+function sync(source) {
+  for (const { input, slot } of cells) {
+    const v = getValue(state, slot);
+    if (input !== source && input.value !== v) input.value = v;
+    input.setAttribute('aria-label', label(slot));
+    input.placeholder = slot.type === 'goal' ? '핵심 목표' : slot.type === 'area' ? `영역 ${slot.a + 1}` : '';
+    fit(input);
+  }
+  $('sheet-title').textContent = title();
+  if ($('name') !== document.activeElement) $('name').value = state.name;
+  renderStamps();
+  renderTabs();
+}
+
+function renderTabs() {
+  const tabs = $('tabs');
+  if (!tabs.children.length) {
+    for (let b = 0; b < 9; b++) {
+      const btn = el('button', { type: 'button' });
+      if (b !== 4) btn.dataset.color = ring(b);
+      btn.addEventListener('click', () => {
+        const slot = slotOf(b, 4);
+        select(slot, b);
+      });
+      tabs.append(btn);
+    }
+  }
+  [...tabs.children].forEach((btn, b) => {
+    btn.textContent = b === 4 ? '가운데' : state.areas[ring(b)] || `영역 ${ring(b) + 1}`;
+    btn.setAttribute('aria-pressed', b === block);
+  });
+  document.querySelectorAll('.block').forEach(x => x.classList.toggle('current', +x.dataset.block === block));
+}
+
+function select(slot, showBlock) {
+  selected = slot;
+  const here = showBlock ?? cells.find(c => c.input === document.activeElement)?.block;
+  if (here !== undefined) block = here;
+  cells.forEach(c => c.input.parentElement.classList.toggle('selected', same(c.slot, slot)));
+  $('help-note').textContent = '';
+  renderTabs();
+  cells.filter(c => c.block === block).forEach(c => fit(c.input));
+  renderHelp();
+}
+
+function renderHelp() {
+  renderFill();
+  const s = selected;
+  let title, question, ideas = [];
+
+  if (s.type === 'goal') {
+    title = '핵심 목표';
+    question = '이 표를 다 채우면 무엇이 되어 있고 싶은가요? 떠오르지 않으면 아래에서 골라 시작해도 돼요.';
+    ideas = PRESETS.map(p => p.goal);
+  } else if (s.type === 'area') {
+    title = label(s);
+    question = '핵심 목표를 이루려면 무엇이 받쳐줘야 할까요?';
+    ideas = Object.keys(CATEGORIES).filter(n => !state.areas.includes(n));
+  } else {
+    const name = state.areas[s.a];
+    const cat = CATEGORIES[name];
+    title = name || `영역 ${s.a + 1}`;
+    if (cat) {
+      question = cat.q;
+      ideas = cat.ideas.filter(x => !state.acts[s.a].includes(x));
+    } else {
+      question = name ? '직접 만든 영역이네요. 이 질문에 답하면서 채워 보세요.' : '영역 이름부터 적으면 어울리는 예시를 보여 드려요.';
+    }
+  }
+
+  $('help-title').textContent = title;
+  $('help-question').textContent = question;
+
+  const custom = s.type === 'act' && state.areas[s.a] && !CATEGORIES[state.areas[s.a]];
+  $('ideas').className = custom ? 'questions' : s.type;
+  $('ideas').replaceChildren(...(custom
+    ? OWN_QUESTIONS.map(q => el('li', { textContent: q }))
+    : ideas.map(text => {
+        const btn = el('button', { type: 'button', textContent: text });
+        btn.addEventListener('click', () => use(text));
+        const li = el('li');
+        li.append(btn);
+        return li;
+      })));
+}
+
+// 선택한 칸이 비었으면 거기에, 아니면 같은 묶음의 다음 빈칸에 넣는다. 적은 글은 덮어쓰지 않는다.
+function use(text) {
+  let target = selected;
+  if (getValue(state, target).trim()) {
+    const free = target.type === 'area' ? state.areas.findIndex(v => !v.trim())
+      : target.type === 'act' ? state.acts[target.a].findIndex(v => !v.trim()) : -1;
+    if (free < 0) {
+      $('help-note').textContent = '빈칸이 없어요. 바꾸고 싶은 칸을 지운 뒤 눌러 주세요.';
+      return;
+    }
+    target = target.type === 'area' ? { type: 'area', a: free } : { type: 'act', a: target.a, i: free };
+  }
+  setValue(state, target, text);
+  sync();
+  save();
+  select(target);
+}
+
+// 영역 이름이 예시 목록에 있고 빈칸이 있으면 한 번에 채우기
+function fillable() {
+  const a = selected.a;
+  const cat = a === undefined ? null : CATEGORIES[state.areas[a]];
+  if (!cat) return null;
+  const free = state.acts[a].flatMap((v, i) => (v.trim() ? [] : [i]));
+  const rest = cat.ideas.filter(x => !state.acts[a].includes(x));
+  const n = Math.min(free.length, rest.length);
+  return n ? { a, free: free.slice(0, n), rest } : null;
+}
+
+function renderFill() {
+  const f = fillable();
+  $('fill').hidden = !f;
+  if (f) $('fill').textContent = `빈칸 ${f.free.length}개를 예시로 채우기`;
+}
+
+$('fill').addEventListener('click', () => {
+  const f = fillable();
+  if (!f) return;
+  f.free.forEach((i, n) => { state.acts[f.a][i] = f.rest[n]; });
+  sync();
+  save();
+  renderHelp();
+});
+
+/* 도장 */
+const title = () => `${state.year}년 ${state.name.trim() || '나'}의 만다라트`;
+const textOf = key => { const [a, i] = key.split('-'); return state.acts[a][i]; };
+
+function stamp(slot) {
+  if (slot.type !== 'act') return;
+  if (!getValue(state, slot).trim()) {
+    showProgress('빈칸에는 도장을 찍을 수 없어요');
+    return;
+  }
+  toggleStamp(state, dayKey(), `${slot.a}-${slot.i}`);
+  save();
+  renderStamps();
+}
+
+function renderStamps() {
+  const day = dayKey();
+  for (const { input, slot } of cells) {
+    if (slot.type !== 'act') continue;
+    const key = `${slot.a}-${slot.i}`;
+    const count = input.value.trim() ? stampCount(state, key) : 0;
+    const today = count > 0 && stampedOn(state, day, key);
+    const cell = input.parentElement;
+    if (count) cell.dataset.count = count; else delete cell.dataset.count;
+    cell.classList.toggle('today', today);
+    if (count) input.setAttribute('aria-label', `${label(slot)}, 도장 ${count}번${today ? ', 오늘 완료' : ''}`);
+    else input.setAttribute('aria-label', label(slot));
+  }
+  renderToday();
+}
+
+function renderToday() {
+  const day = dayKey();
+  const now = new Date();
+  $('today-title').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일`;
+  $('n-today').textContent = `${state.log[day]?.length || 0}개`;
+  $('n-streak').textContent = `${streak(state)}일`;
+  $('n-total').textContent = `${totalStamps(state)}개`;
+  $('drawn').replaceChildren(...drawn.filter(k => textOf(k).trim()).map(key => {
+    const btn = el('button', { type: 'button', textContent: textOf(key) });
+    btn.setAttribute('aria-pressed', stampedOn(state, day, key));
+    btn.addEventListener('click', () => { toggleStamp(state, day, key); save(); renderStamps(); });
+    const li = el('li');
+    li.append(btn);
+    return li;
+  }));
+  const counts = state.areas.map((_, a) => Object.values(state.log).flat().filter(k => k.startsWith(a + '-')).length);
+  const max = Math.max(1, ...counts);
+  $('bars').replaceChildren(...counts.map((n, a) => {
+    const li = el('li');
+    li.dataset.color = a;
+    const bar = el('i');
+    bar.style.width = `${(n / max) * 100}%`;
+    li.append(el('span', { textContent: state.areas[a] || `영역 ${a + 1}` }), bar, el('b', { textContent: n }));
+    return li;
+  }));
+}
+
+$('draw').addEventListener('click', () => {
+  drawn = pickActions(state, dayKey(), 3);
+  if (!drawn.length) showProgress('뽑을 실천이 없어요. 칸을 먼저 적거나, 오늘 것을 이미 다 했어요');
+  renderToday();
+});
+
+function setMode(stamp) {
+  stampMode = stamp;
+  document.body.classList.toggle('stamping', stamp);
+  $('mode-write').setAttribute('aria-pressed', !stamp);
+  $('mode-stamp').setAttribute('aria-pressed', stamp);
+  $('helper').hidden = stamp;
+  $('today').hidden = !stamp;
+  cells.forEach(c => { c.input.readOnly = stamp; });
+  renderStamps();
+}
+$('mode-write').addEventListener('click', () => setMode(false));
+$('mode-stamp').addEventListener('click', () => setMode(true));
+
+/* 이름, 이미지, 백업 */
+$('name').addEventListener('input', () => {
+  state.name = $('name').value;
+  $('sheet-title').textContent = title();
+  save();
+});
+
+function download(blob, name) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$('png').addEventListener('click', async () => {
+  try {
+    download(await drawPng(state, title()), `mandalart-${state.year}.png`);
+  } catch {
+    showProgress('이미지를 만들지 못했어요. ‘인쇄 · PDF’를 써 주세요');
+  }
+});
+$('backup').addEventListener('click', () =>
+  download(new Blob([JSON.stringify(state)], { type: 'application/json' }), `mandalart-${state.year}-${dayKey()}.json`));
+$('restore').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  const file = $('file').files[0];
+  $('file').value = '';
+  if (!file) return;
+  const next = file.size < 1e6 ? parseState(await file.text()) : null;
+  if (!next) showProgress('만다라트 백업 파일이 아니에요');
+  else replaceState(next);
+});
+
+/* 새해 문구 */
+{
+  const year = planYear();
+  const z = zodiac(year);
+  $('year').textContent = year;
+  $('hanja').textContent = z.hanja;
+  $('zodiac').textContent = `${z.name}년 ${z.color} ${z.animal}의 해`;
+  const now = new Date();
+  const left = Math.round((new Date(year + 1, 0, 1) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  $('dday').textContent = now.getFullYear() === year ? `${year}년은 오늘을 포함해 ${left}일 남았어요.` : `${year}년을 미리 준비해 보세요.`;
+}
+
+/* 시작 화면 */
+const picked = new Set();
+
+function showStep(areas) {
+  $('step-purpose').hidden = areas;
+  $('step-areas').hidden = !areas;
+}
+
+function updateCount() {
+  $('count').textContent = `${picked.size} / 8`;
+  $('make').disabled = picked.size !== 8;
+  document.querySelectorAll('#pool button').forEach(b => {
+    const on = picked.has(b.textContent);
+    b.setAttribute('aria-pressed', on);
+    b.disabled = !on && picked.size === 8;
+  });
+}
+
+function replaceState(next) {
+  if (hasContent() && !confirm('지금 적은 내용과 도장 기록이 모두 바뀌어요. 계속할까요?\n남겨 두려면 먼저 ‘백업 저장’을 눌러 주세요.')) return;
+  state = next;
+  drawn = [];
+  save();
+  $('start').close();
+  sync();
+  select({ type: 'goal' }, 4);
+  $('write').scrollIntoView();
+}
+
+for (const p of PRESETS) {
+  const btn = el('button', { type: 'button' });
+  btn.append(el('strong', { textContent: p.name }), el('span', { textContent: p.areas.slice(0, 4).join(', ') + ' 등' }));
+  btn.addEventListener('click', () => {
+    picked.clear();
+    p.areas.forEach(a => picked.add(a));
+    $('goal-input').value = p.goal;
+    showStep(true);
+    updateCount();
+  });
+  $('presets').append(btn);
+}
+
+for (const name of Object.keys(CATEGORIES)) {
+  const btn = el('button', { type: 'button', textContent: name });
+  btn.addEventListener('click', () => {
+    picked.has(name) ? picked.delete(name) : picked.add(name);
+    updateCount();
+  });
+  $('pool').append(btn);
+}
+
+$('goal-input').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+$('back').addEventListener('click', () => showStep(false));
+$('blank').addEventListener('click', () => replaceState(emptyState()));
+$('make').addEventListener('click', () => {
+  const next = emptyState();
+  next.goal = $('goal-input').value.trim();
+  next.areas = [...picked];
+  next.name = state.name;
+  replaceState(next);
+});
+function openStart() { showStep(false); $('start').showModal(); }
+$('restart').addEventListener('click', openStart);
+$('begin').addEventListener('click', () => (hasContent() ? $('write').scrollIntoView() : openStart()));
+$('print').addEventListener('click', () => window.print());
+addEventListener('beforeprint', () => { document.body.classList.add('printing'); cells.forEach(c => fit(c.input)); });
+addEventListener('afterprint', () => { document.body.classList.remove('printing'); cells.forEach(c => fit(c.input)); });
+addEventListener('resize', () => cells.forEach(c => fit(c.input)));
+document.fonts?.ready.then(() => cells.forEach(c => fit(c.input)));
+
+buildSheet();
+sync();
+select({ type: 'goal' }, 4);
+showProgress(raw && !saved ? '저장된 내용을 읽지 못해 따로 보관했어요' : '');
+if (hasContent()) $('begin').textContent = '이어서 쓰기';

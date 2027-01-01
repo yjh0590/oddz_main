@@ -5,7 +5,7 @@
  * 소개 페이지가 없는 카드는 url에 개발일지(/journal/…)를 연결합니다.
  */
 // 사진·아이콘(assets/shots, assets/icons)을 바꾸면 이 값을 올린다. 진열대가 주소 뒤에 ?v=값을 붙여 브라우저의 옛 사진을 새로 받게 한다
-window.ODDZ_ASSET_VERSION = '20261231-collage4';
+window.ODDZ_ASSET_VERSION = '20270101-mandalart';
 
 window.ODDZ_PROJECTS = Object.freeze([
   {
@@ -1258,6 +1258,34 @@ window.ODDZ_PROJECTS = Object.freeze([
     "dateBasis": "저장소 첫 커밋",
     "app": "/collage/",
     "appLabel": "콜라주 만들기"
+  },
+  {
+    "id": "pj-54",
+    "no": "PJ 54",
+    "icon": "/assets/icons/pj-54.png",
+    "tile": [
+      "#e0604a",
+      "#9d2b20"
+    ],
+    "shot": "/assets/shots/pj-54.jpg",
+    "stage": "done",
+    "type": "Web App",
+    "name": "2027 만다라트",
+    "desc": "뭘 적을지 몰라도 예시를 골라 가며 채우는 새해 만다라트 작성지. 해낸 날에는 도장을 찍는다.",
+    "feat": "상황별 영역 8개와 실천 예시, 도장과 연속 기록, 오늘 할 일 뽑기, 이미지·인쇄·백업",
+    "current": "첫 버전 공개",
+    "next": "실제 휴대폰에서 써 보며 다듬기",
+    "tags": [
+      "새해",
+      "목표",
+      "만다라트"
+    ],
+    "url": "/journal/mandalart.html",
+    "link": "개발일지",
+    "date": "2027.01.01",
+    "dateBasis": "저장소 첫 커밋",
+    "app": "/mandalart/",
+    "appLabel": "만다라트 쓰기"
   }
 ]);
 

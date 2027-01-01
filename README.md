@@ -69,6 +69,7 @@
 | `bungeobbang/` | PJ 52 겨울 붕어빵 노점 | make-booong-a-BBang | `index.html`(복사 후 CSP 추가), `src/`, `assets/` |
 | `study/` | 카드 없음 | studycoding | `index.html`, `style.css`, `app.js`, `terms.js` (`test.js`·`docs/` 제외) |
 | `collage/` | PJ 53 무료 콜라주 메이커 | collage-maker | `index.html`, `style.css`, `app.js` |
+| `mandalart/` | PJ 54 2027 만다라트 | Mandal-Art | `index.html`, `style.css`, `app.js`, `data.js`, `logic.js`, `export.js` (`test.js` 제외) |
 | `rps/` | PJ 02 연쇄 가위바위보 | Rock-paper-scissors-shoot- | `index.html`, `game.js`, `img/` |
 | `companion/` | PJ 19 반려 페이지 키우기 | companion_page | `public/` 안의 파일 |
 | `poke-route/` | PJ 50 로토무 맨홀 도감 | poke-manhole- | `public/` 안의 파일 |
