@@ -14,6 +14,7 @@ let selected = { type: 'goal' };
 let block = 4; // 좁은 화면에서 보여주는 블록
 let stampMode = false;
 let drawn = [];
+const narrow = matchMedia('(max-width: 820px)'); // 휴대폰: 아래에서 올라오는 작성창을 쓴다
 const cells = []; // { input, slot, block }
 
 const same = (x, y) => x.type === y.type && x.a === y.a && x.i === y.i;
@@ -63,15 +64,19 @@ function buildSheet() {
         renderHelp();
       });
       input.addEventListener('keydown', e => {
-        if (!stampMode && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); input.blur(); }
+        if (!input.readOnly && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); input.blur(); }
       });
       cell.addEventListener('click', e => {
-        if (!stampMode) return;
+        if (!stampMode && !narrow.matches) return;
         e.preventDefault();
-        stamp(slot);
+        if (stampMode) stamp(slot);
+        else openEditor(slot);
       });
       input.addEventListener('keydown', e => {
-        if (stampMode && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); stamp(slot); }
+        if (!input.readOnly || (e.key !== 'Enter' && e.key !== ' ') || e.repeat) return;
+        e.preventDefault();
+        if (stampMode) stamp(slot);
+        else openEditor(slot);
       });
       cell.append(input);
       box.append(cell);
@@ -125,7 +130,47 @@ function select(slot, showBlock) {
   renderTabs();
   cells.filter(c => c.block === block).forEach(c => fit(c.input));
   renderHelp();
+  if ($('editor').open) fillEditor();
 }
+
+/* 휴대폰 작성창 */
+function fillEditor() {
+  const v = getValue(state, selected);
+  if ($('edit').value !== v) $('edit').value = v;
+  $('edit').setAttribute('aria-label', label(selected));
+}
+
+function openEditor(slot) {
+  select(slot);
+  fillEditor();
+  $('editor').showModal();
+  $('help-title').focus(); // 바로 키보드가 뜨지 않게
+  $('editor').scrollTop = 0;
+}
+
+function layout() {
+  if (narrow.matches) $('editor-body').append($('helper'));
+  else {
+    $('editor').close();
+    document.querySelector('aside').prepend($('helper'));
+  }
+  cells.forEach(c => { c.input.readOnly = stampMode || narrow.matches; });
+}
+narrow.addEventListener('change', layout);
+$('edit').addEventListener('input', () => {
+  setValue(state, selected, $('edit').value);
+  sync();
+  save();
+  renderHelp();
+});
+$('edit').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('editor').close(); }
+});
+$('edit-close').addEventListener('click', () => $('editor').close());
+// 어두운 바깥 부분을 누르면 닫는다
+$('editor').addEventListener('click', e => {
+  if (e.target === $('editor') && e.clientY < $('editor').getBoundingClientRect().top) $('editor').close();
+});
 
 function renderHelp() {
   renderFill();
@@ -292,7 +337,7 @@ function setMode(stamp) {
   $('mode-stamp').setAttribute('aria-pressed', stamp);
   $('helper').hidden = stamp;
   $('today').hidden = !stamp;
-  cells.forEach(c => { c.input.readOnly = stamp; });
+  layout();
   renderStamps();
 }
 $('mode-write').addEventListener('click', () => setMode(false));
@@ -436,6 +481,7 @@ document.fonts?.ready.then(refit);
 document.fonts?.addEventListener('loadingdone', refit);
 
 buildSheet();
+layout();
 sync();
 select({ type: 'goal' }, 4);
 showProgress(raw && !saved ? '저장된 내용을 읽지 못해 따로 보관했어요' : '');

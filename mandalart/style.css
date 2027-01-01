@@ -72,7 +72,7 @@ td { font: 400 18px var(--hand); }
 td:last-child { font-weight: 700; color: var(--pen); }
 .origin { grid-column: 1 / -1; max-width: 48em; font-size: 14px; color: var(--soft); }
 
-#write { padding-block: 32px 24px; border-top: 2px solid var(--form); scroll-margin-top: 0; }
+#write { display: flex; flex-direction: column; padding-block: 32px 24px; border-top: 2px solid var(--form); scroll-margin-top: 0; }
 .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 #status { margin: 0 auto 0 12px; color: var(--soft); font-size: 13px; }
 .name { font-size: 13px; color: var(--soft); }
@@ -82,7 +82,9 @@ td:last-child { font-weight: 700; color: var(--pen); }
 #ideas.grouped ul { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 0; }
 #ideas.grouped button { width: auto; border: 1px solid var(--hair); border-radius: 3px; padding: 3px 8px; font-size: 13px; }
 #name { width: 10em; font: 700 18px var(--hand); color: var(--pen); border: 0; border-bottom: 2px solid var(--form); background: transparent; }
-.modes { display: flex; margin-right: auto; }
+.modes { display: flex; }
+.tools .name:first-child { margin-left: 0; }
+.tools #restart { margin-left: auto; }
 .modes button { border-radius: 0; }
 .modes button + button { border-left: 0; }
 .modes button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -170,26 +172,50 @@ label[for="goal-input"] { display: block; font-size: 13px; color: var(--soft); }
 @media (max-width: 820px) {
   .top, .hero, main, footer { padding-inline: 12px; }
   .hero, .guide, .work { grid-template-columns: minmax(0, 1fr); }
-  .modes { width: 100%; }
-  .modes button { flex: 1; }
+  .modes { order: 2; width: 100%; }
+  .modes button { flex: 1; min-height: 40px; }
+  .tools { order: 1; margin-top: 16px; }
+  .tools #restart { margin-left: 0; }
+  .tools .name { width: 100%; display: flex; align-items: center; gap: 8px; }
+  .tools .name:first-child { width: 100%; }
+  #font, #name { flex: 1; min-height: 38px; font-size: 16px; margin: 0; }
+  .tools button { flex: 1 1 30%; min-height: 40px; }
+  body:not(.stamping) aside { display: none; }
+  .work { gap: 12px; }
+  #write { padding-top: 16px; }
+  .hero { gap: 24px; }
+  .seal #hanja { width: 46px; font-size: 16px; }
+  #presets { grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  dialog#start { padding: 18px; }
+  #start h2 { font-size: 24px; }
   .hero { gap: 32px; padding-block: 20px 40px; }
   .sample { padding: 8px; gap: 8px; rotate: none; }
   .mini span { font-size: 12px; padding: 1px; }
   #status { order: 1; width: 100%; margin: 0; }
   .toolbar h2 { margin-right: auto; }
   body:not(.printing) #tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
-  #tabs button { background: var(--mark, var(--ink)); border: 2px solid transparent; padding: 6px 4px; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #tabs button { background: var(--mark, var(--ink)); border: 2px solid transparent; min-height: 40px; padding: 6px 4px; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #tabs button:not([data-color]) { color: #fff; }
   #tabs button[aria-pressed="true"] { border-color: var(--pen); font-weight: 700; }
-  body:not(.printing) #sheet { width: 100%; grid-template-columns: 1fr; padding: 8px; }
+  body:not(.printing) #sheet { width: 100%; grid-template-columns: 1fr; padding: 4px; }
   body:not(.printing) .block:not(.current) { display: none; }
   body:not(.printing) .cell textarea { font-size: calc(18px * var(--scale)); }
   body:not(.printing) .cell textarea[data-len="mid"] { font-size: calc(16px * var(--scale)); }
   body:not(.printing) .cell textarea[data-len="long"] { font-size: calc(13px * var(--scale)); }
-  .toolbar button { padding: 5px 8px; font-size: 13px; }
+  .toolbar button { padding: 5px 8px; font-size: 14px; }
   .toolbar h2 { font-size: 24px; }
   aside { position: static; max-height: none; }
 }
+
+/* 휴대폰 작성창: 아래에서 올라온다 */
+#editor { width: 100%; max-width: 100%; max-height: 72vh; max-height: 72dvh; margin: auto 0 0; padding: 0 14px 20px; border-width: 2px 0 0; border-radius: 14px 14px 0 0; overflow: auto; overscroll-behavior: contain; }
+#editor::backdrop { background: #1f2a2c59; }
+.editor-top { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding-block: 14px 10px; background: var(--paper); }
+#edit { flex: 1; min-width: 0; font: 700 calc(20px * var(--scale)) var(--sheet-font); color: var(--pen); border: 0; border-bottom: 2px solid var(--form); border-radius: 0; padding: 6px 0; }
+#help-title { font: 700 24px/1.2 var(--hand); outline: 0; }
+#editor #help-question { margin: 4px 0 10px; font-size: 14px; }
+#editor #ideas button { font-size: 15px; min-height: 40px; }
+#editor #ideas.grouped button, #editor #ideas.area button { padding: 6px 12px; }
 
 /* 중간 폭: 칸이 좁아지지 않게 도우미를 아래로 */
 @media (min-width: 821px) and (max-width: 1100px) {
@@ -205,6 +231,7 @@ label[for="goal-input"] { display: block; font-size: 13px; color: var(--soft); }
   main, #write { padding: 0; border: 0; }
   .toolbar { margin-bottom: 6mm; }
   .work { display: block; }
+  #editor { display: none; }
   #sheet, body #sheet { width: 188mm; grid-template-columns: repeat(3, minmax(0, 1fr)); box-shadow: none; padding: 0; }
   body .block { display: grid !important; }
   body .cell textarea { font-size: calc(11pt * var(--scale)) !important; field-sizing: content; height: auto !important; }
