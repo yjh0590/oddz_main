@@ -278,6 +278,7 @@ function use(text) {
 const currentSet = a => SETS[state.areas[a]]?.[setName];
 
 function renderSets(a) {
+  const scrolled = $('sets').scrollLeft; // 다시 그려도 넘겨 본 위치를 유지한다
   const sets = a === undefined ? null : SETS[state.areas[a]];
   $('sets').replaceChildren(...(sets ? ['', ...Object.keys(sets)] : []).map(name => {
     const btn = el('button', { type: 'button', textContent: name || '전체' });
@@ -289,6 +290,7 @@ function renderSets(a) {
     });
     return btn;
   }));
+  $('sets').scrollLeft = scrolled;
 }
 
 // 영역 이름이 예시 목록에 있고 빈칸이 있으면 한 번에 채우기
