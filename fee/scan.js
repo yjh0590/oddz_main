@@ -10,13 +10,24 @@
     가스료: ["가스료", "가스요금"],
   };
 
+  // 고지서에만 있는 항목은 인쇄된 이름 그대로 입력란에 추가한다.
+  const billLabels = ["전기공동료", "전기기본료", "공동수도료", "세대난방료", "기본난방료", "수선유지비",
+    "음식물처리비용", "건물화재보험료", "정화조청소비", "물탱크청소비", "주차기검사비", "승강기검사비",
+    "소방검사비", "전기검사비", "가스검사비", "수질검사비", "방역소독비", "부가세"];
+
   const normalizeLabel = (value) => value.replace(/\s+/g, "");
-  const amountPattern = /^[ \t:：|]*[₩￦]?\s*(\d{1,3}(?:,\s*\d{3})+|\d+)\s*원?[ \t|]*$/u;
+  // OCR은 천 단위 쉼표를 마침표로 읽기도 한다. 원화에는 소수점이 없다.
+  const amountPattern = /^[ \t:：|]*[₩￦]?\s*(\d{1,3}(?:[.,]\s?\d{3})+|\d+)(?![.,]?\d|[%/~-]|(?!원)[가-힣])\s*원?/u;
+  const secondAmount = /^[ \t|]*[₩￦]?(?:\d{1,3}(?:[.,]\d{3})+|\d{3,})/u;
+  // 표의 왼쪽·오른쪽 칸이 한 줄로 합쳐지므로 줄 중간의 항목명도 찾는다.
+  const labelPattern = (label) => new RegExp(
+    `(?<![가-힣] ?)${[...label].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*")}(?![가-힣])`, "gu");
 
   function parse(text, categories) {
     const monthCandidates = new Set();
     const amounts = new Map();
     const ambiguous = new Set();
+    const dueDates = new Set();
     const labels = new Map();
     for (const name of categories) {
       if (typeof name !== "string" || !name.trim()) continue;
@@ -28,41 +39,69 @@
         if (!labels.has(alias)) labels.set(alias, name);
       }
     }
-    const sortedLabels = [...labels].sort(([a], [b]) => b.length - a.length);
+    for (const name of billLabels) if (!labels.has(name)) labels.set(name, name);
+    if (!labels.has("부가세액")) labels.set("부가세액", labels.get("부가세"));
+    const patterns = [...labels].map(([label, name]) => [labelPattern(label), name]);
 
     for (const line of text.normalize("NFKC").split(/\r?\n/)) {
       const compact = normalizeLabel(line);
-      const yearMonth = "(\\d{4})[년./-](0?[1-9]|1[0-2])";
-      const date = compact.match(new RegExp(`(?:청구월|부과월|고지월)[:|]?${yearMonth}(?:월|$)`))
-        ?? compact.match(new RegExp(`${yearMonth}월(?:분)?(?:아파트)?관리비(?:고지서|납부안내)`));
+      // OCR이 "년"을 1이나 11로, "월"을 8이나 영문자로 읽거나 빠뜨리기도 한다.
+      const due = compact.match(/납부기한일?\D{0,6}(20[2-9]\d)(?:년|1{1,2})?(0[1-9]|1[0-2])(?:월|8|[A-Za-z])?\d{1,2}(?:일|%)/);
+      if (due) dueDates.add(`${due[1]}-${due[2]}`);
+      const yearMonth = "(20[2-9]\\d)[년./-](0?[1-9]|1[0-2])";
+      const date = compact.match(new RegExp(`(?:청구월|부과월|고지월|부과년월)[:|]?${yearMonth}(?:월|$)`))
+        ?? compact.match(new RegExp(`${yearMonth}월(?:분|(?:아파트)?관리비(?:고지서|납부안내))`));
       if (date) monthCandidates.add(`${date[1]}-${date[2].padStart(2, "0")}`);
 
-      const match = sortedLabels.find(([label]) => compact.startsWith(label));
-      if (!match) continue;
-      const [label, name] = match;
-      // 금액 열 사이 공백을 보존해 "1000 2000"을 한 금액으로 합치지 않는다.
-      const end = [...line.matchAll(/\S/g)][label.length - 1]?.index + 1;
-      const tail = line.slice(end);
-      const amount = tail.match(amountPattern);
-      if (!amount) {
-        if (/^[\s:|₩￦(+-]*\d/u.test(tail)) ambiguous.add(name);
-        continue;
+      for (const [pattern, name] of patterns) {
+        for (const found of line.matchAll(pattern)) {
+          const tail = line.slice(found.index + found[0].length);
+          const amount = tail.match(amountPattern);
+          if (!amount) {
+            if (/^[\s:|₩￦(+-]*\d/u.test(tail)) ambiguous.add(name);
+            continue;
+          }
+          const value = Number(amount[1].replace(/[.,\s]/g, ""));
+          if (value > 0 && value < 10) continue; // 빈칸의 표 선을 읽은 잡음
+          // 금액이 연달아 두 개면 어느 쪽인지 알 수 없다.
+          if (!Number.isSafeInteger(value) || secondAmount.test(tail.slice(amount[0].length))) {
+            ambiguous.add(name);
+            continue;
+          }
+          if (amounts.has(name) && amounts.get(name) !== value) ambiguous.add(name);
+          amounts.set(name, value);
+        }
       }
-      const value = Number(amount[1].replace(/[,\s]/g, ""));
-      if (!Number.isSafeInteger(value)) {
-        ambiguous.add(name);
-        continue;
-      }
-      if (amounts.has(name) && amounts.get(name) !== value) ambiguous.add(name);
-      amounts.set(name, value);
     }
 
     for (const name of ambiguous) amounts.delete(name);
-    return {
-      month: monthCandidates.size === 1 ? [...monthCandidates][0] : "",
-      amounts,
-      ambiguous: [...ambiguous],
-    };
+    let month = monthCandidates.size === 1 ? [...monthCandidates][0] : "";
+    // 청구 월을 못 읽으면 납부기한의 전달로 추정한다.
+    const monthEstimated = !monthCandidates.size && dueDates.size === 1;
+    if (monthEstimated) {
+      const [year, dueMonth] = [...dueDates][0].split("-").map(Number);
+      month = dueMonth === 1 ? `${year - 1}-12` : `${year}-${String(dueMonth - 1).padStart(2, "0")}`;
+    }
+    return { month, monthEstimated, amounts, ambiguous: [...ambiguous] };
+  }
+
+  // 한쪽만 읽은 금액은 채우고, 두 값이 서로 다르면 비워 두고 확인 대상에 올린다.
+  function parsePasses(texts, categories) {
+    const results = texts.map((text) => parse(text, categories));
+    const amounts = new Map();
+    const ambiguous = new Set();
+    for (const result of results) {
+      for (const [name, value] of result.amounts) {
+        if (!amounts.has(name)) amounts.set(name, value);
+        else if (amounts.get(name) !== value) ambiguous.add(name);
+      }
+    }
+    for (const result of results) {
+      for (const name of result.ambiguous) if (!amounts.has(name)) ambiguous.add(name);
+    }
+    for (const name of ambiguous) amounts.delete(name);
+    const { month, monthEstimated } = parse(texts.join("\n"), categories);
+    return { month, monthEstimated, amounts, ambiguous: [...ambiguous] };
   }
 
   function loadEngine() {
@@ -101,9 +140,22 @@
 
     try {
       const ready = await Promise.race([worker, failed]);
-      await Promise.race([ready.setParameters({ tessedit_pageseg_mode: engine.PSM.AUTO }), failed]);
-      const { data } = await Promise.race([ready.recognize(image), failed]);
-      return data.text;
+      await Promise.race([ready.setParameters({ tessedit_pageseg_mode: engine.PSM.SINGLE_BLOCK }), failed]);
+      const { data } = await Promise.race([ready.recognize(image, {}, { text: true, blocks: true }), failed]);
+      // 표의 숫자는 전체 사진보다 표만 다시 읽을 때 훨씬 정확하다.
+      const words = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
+      const anchor = words.find((_, i) => words.slice(i, i + 3).map((w) => w.text).join("").startsWith("일반관"));
+      if (!anchor) return [data.text];
+      // shortcut: 표 크기를 이 고지서 양식(가로 42%, 세로 27%)으로 고정했다. 양식이 바뀌면 조정한다.
+      const { width, height } = await createImageBitmap(image);
+      const left = Math.max(0, Math.round(anchor.bbox.x0 - width * 0.02));
+      const top = Math.max(0, Math.round(anchor.bbox.y0 - height * 0.01));
+      const table = await Promise.race([ready.recognize(image, { rectangle: {
+        left, top,
+        width: Math.min(width - left, Math.round(width * 0.42)),
+        height: Math.min(height - top, Math.round(height * 0.27)),
+      } }), failed]);
+      return [table.data.text, data.text];
     } finally {
       finished = true;
       clearTimeout(timeout);
@@ -111,7 +163,7 @@
     }
   }
 
-  const Scan = { parse, recognize };
+  const Scan = { parse, parsePasses, recognize };
   if (typeof module !== "undefined" && module.exports) module.exports = Scan;
   else root.Scan = Scan;
 })(globalThis);

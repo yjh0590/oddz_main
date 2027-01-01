@@ -142,13 +142,15 @@
 
   async function prepareScanImage(preview) {
     await preview.decode();
-    const scale = Math.min(1, 3200 / Math.max(preview.naturalWidth, preview.naturalHeight));
+    // 작은 글씨는 2배로 키워야 읽힌다.
+    const scale = Math.min(2, 3200 / Math.max(preview.naturalWidth, preview.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(preview.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(preview.naturalHeight * scale));
     const context = canvas.getContext("2d", { alpha: false });
     context.fillStyle = "#fff";
     context.fillRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingQuality = "high";
     context.drawImage(preview, 0, 0, canvas.width, canvas.height);
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => {
@@ -181,11 +183,12 @@
       preview.src = scanUrl;
       image = await prepareScanImage(preview);
       showScanStatus("문자 인식 파일을 불러오는 중…");
-      const text = (await window.Scan.recognize(image, ({ status, progress }) => {
+      const texts = await window.Scan.recognize(image, ({ status, progress }) => {
         if (status === "recognizing text") showScanStatus(`고지서를 읽는 중… ${Math.round(progress * 100)}%`);
-      })).trim();
-      scanResult = window.Scan.parse(text, names);
-      const { amounts, ambiguous, month } = scanResult;
+      });
+      scanResult = window.Scan.parsePasses(texts, names);
+      const text = texts.join("\n---\n").trim();
+      const { amounts, ambiguous, month, monthEstimated } = scanResult;
       $("scan-month").value = month || selected;
       $("scan-items").replaceChildren(...Array.from(amounts, ([name, amount]) =>
         el("li", {}, `${name} ${won(amount)}`)));
@@ -196,9 +199,10 @@
       preview.hidden = false;
 
       const messages = [amounts.size
-        ? `${amounts.size}개 항목을 읽었습니다. 사진과 금액을 비교해 주세요.`
+        ? `${amounts.size}개 항목, 합계 ${won([...amounts.values()].reduce((a, b) => a + b, 0))}을 읽었습니다. 고지서의 당월부과액과 다르면 빠진 항목을 채워 주세요.`
         : "반영할 금액을 찾지 못했습니다. 사진과 인식한 원문을 확인해 주세요."];
       if (!month && amounts.size) messages.push("청구 월을 확인해 주세요.");
+      if (monthEstimated) messages.push("청구 월은 납부기한에서 추정했으니 확인해 주세요.");
       if (ambiguous.length) messages.push(`직접 확인할 항목: ${ambiguous.join(", ")}`);
       showScanStatus(messages.join(" "));
     } catch {
