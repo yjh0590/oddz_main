@@ -286,12 +286,37 @@ function renderFill() {
   const f = fillable();
   $('fill').hidden = !f;
   if (f) $('fill').textContent = `빈칸 ${f.free.length}개를 예시로 채우기`;
+  const s = swappable();
+  $('swap').hidden = !s;
+  if (s) $('swap').textContent = setName && currentSet(s.a) ? `이 영역을 ‘${setName}’ 세트로 바꾸기` : '이 영역을 새 예시 8개로 바꾸기';
+}
+
+// 뭔가 적혀 있는 영역은 8칸을 한 번에 갈아 끼울 수 있다. '전체'에서는 지금 없는 예시를 고른다
+function swappable() {
+  const a = selected.a;
+  const cat = a === undefined ? null : CATEGORIES[state.areas[a]];
+  if (!cat || !state.acts[a].some(v => v.trim())) return null;
+  const items = (currentSet(a) || cat.ideas.filter(x => !state.acts[a].includes(x))).slice(0, 8);
+  return items.length === 8 && items.join('\n') !== state.acts[a].join('\n') ? { a, items } : null;
 }
 
 $('fill').addEventListener('click', () => {
   const f = fillable();
   if (!f) return;
   f.free.forEach((i, n) => { state.acts[f.a][i] = f.rest[n]; });
+  sync();
+  save();
+  renderHelp();
+});
+
+$('swap').addEventListener('click', () => {
+  const s = swappable();
+  if (!s) return;
+  const stamps = Object.values(state.log).flat().filter(k => k.startsWith(s.a + '-')).length;
+  const warn = stamps ? `\n이 영역의 도장 ${stamps}개도 함께 지워져요.` : '';
+  if (!confirm(`‘${state.areas[s.a]}’ 영역의 8칸을 새 예시로 바꿀까요? 지금 적은 글은 사라져요.${warn}`)) return;
+  replaceArea(state, s.a, s.items);
+  drawn = [];
   sync();
   save();
   renderHelp();

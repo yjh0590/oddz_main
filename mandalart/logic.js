@@ -63,6 +63,16 @@ function toggleStamp(s, day, key) {
   else delete s.log[day];
 }
 
+// 영역의 실천 8칸을 새것으로 바꾼다. 도장은 옛 글의 기록이라 함께 지운다
+function replaceArea(s, a, items) {
+  s.acts[a] = Array.from({ length: 8 }, (_, i) => items[i] || '');
+  for (const [day, list] of Object.entries(s.log)) {
+    const rest = list.filter(k => !k.startsWith(a + '-'));
+    if (rest.length) s.log[day] = rest;
+    else delete s.log[day];
+  }
+}
+
 const stampCount = (s, key) => Object.values(s.log).filter(list => list.includes(key)).length;
 const totalStamps = s => Object.values(s.log).reduce((n, list) => n + list.length, 0);
 
@@ -111,5 +121,5 @@ function parseState(raw) {
 
 if (typeof module !== 'undefined') module.exports = {
   FONTS, ring, slotOf, planYear, zodiac, emptyState, getValue, setValue,
-  dayKey, stampedOn, toggleStamp, stampCount, totalStamps, streak, pickActions, parseState
+  dayKey, stampedOn, toggleStamp, replaceArea, stampCount, totalStamps, streak, pickActions, parseState
 };
