@@ -14,6 +14,7 @@ let selected = { type: 'goal' };
 let block = 4; // 좁은 화면에서 보여주는 블록
 let stampMode = false;
 let drawn = [];
+let setName = ''; // 고른 예시 세트. ''는 전체(매일·매주·가끔)
 const narrow = matchMedia('(max-width: 820px)'); // 휴대폰: 아래에서 올라오는 작성창을 쓴다
 const cells = []; // { input, slot, block }
 
@@ -230,8 +231,10 @@ function renderHelp() {
     li.append(el('h3', { textContent: GROUP_NAMES[g] }), list);
     return [li];
   });
-  $('ideas').className = custom ? 'questions' : cat ? 'grouped' : s.type;
-  $('ideas').replaceChildren(...(custom ? OWN_QUESTIONS.map(q => el('li', { textContent: q })) : cat ? grouped() : ideas.map(chip)));
+  const set = cat ? currentSet(s.a) : null;
+  renderSets(cat ? s.a : undefined);
+  $('ideas').className = custom ? 'questions' : set ? 'area' : cat ? 'grouped' : s.type;
+  $('ideas').replaceChildren(...(custom ? OWN_QUESTIONS.map(q => el('li', { textContent: q })) : set ? set.filter(x => !state.acts[s.a].includes(x)).map(chip) : cat ? grouped() : ideas.map(chip)));
 }
 
 // 선택한 칸이 비었으면 거기에, 아니면 같은 묶음의 다음 빈칸에 넣는다. 적은 글은 덮어쓰지 않는다.
@@ -252,13 +255,29 @@ function use(text) {
   select(target);
 }
 
+const currentSet = a => SETS[state.areas[a]]?.[setName];
+
+function renderSets(a) {
+  const sets = a === undefined ? null : SETS[state.areas[a]];
+  $('sets').replaceChildren(...(sets ? ['', ...Object.keys(sets)] : []).map(name => {
+    const btn = el('button', { type: 'button', textContent: name || '전체' });
+    btn.setAttribute('aria-pressed', name === (sets[setName] ? setName : ''));
+    btn.addEventListener('click', () => {
+      setName = name;
+      renderHelp();
+      [...$('sets').children].find(b => b.textContent === (name || '전체'))?.focus();
+    });
+    return btn;
+  }));
+}
+
 // 영역 이름이 예시 목록에 있고 빈칸이 있으면 한 번에 채우기
 function fillable() {
   const a = selected.a;
   const cat = a === undefined ? null : CATEGORIES[state.areas[a]];
   if (!cat) return null;
   const free = state.acts[a].flatMap((v, i) => (v.trim() ? [] : [i]));
-  const rest = cat.ideas.filter(x => !state.acts[a].includes(x));
+  const rest = (currentSet(a) || cat.ideas).filter(x => !state.acts[a].includes(x));
   const n = Math.min(free.length, rest.length);
   return n ? { a, free: free.slice(0, n), rest } : null;
 }
